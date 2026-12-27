@@ -1,0 +1,13 @@
+{
+ "lines": [
+  "(b) one token, 8 experts: graphs off 31.9 ms, graphs on 21.4 ms, GPU work alone 22.8 ms",
+  "(c) tree of 8, 8 experts: graphs off 33.4 ms, graphs on 25.8 ms, GPU work alone 26.6 ms",
+  "(a) tree of 8, all experts: graphs off 57.5 ms, graphs on 56.2 ms, GPU work alone 57.1 ms"
+ ],
+ "gone": [
+  true,
+  true,
+  true
+ ],
+ "floor_gone_for_all": true
+}

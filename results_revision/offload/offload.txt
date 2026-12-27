@@ -1,0 +1,115 @@
+gpt-oss-20b on this A40 pod, experts offloaded to CPU memory. SIMULATED from measured times.
+
+1. Cheap tokens before the first mismatch (of 32), test prompts. GPU experts FIXED since the last full step
+requests    M |  mean  median | none right  all 32 right
+      16    8 |   6.3     4.0 |        16%            4%
+      16   12 |   9.9     6.0 |        11%            9%
+      16   16 |  11.9     8.0 |         6%           15%
+      16   20 |  15.7    14.0 |         5%           23%
+       4    8 |   8.9     5.0 |        11%            9%
+       4   12 |  13.2    11.0 |         5%           14%
+       4   16 |  15.2    13.0 |         1%           21%
+       4   20 |  17.2    17.0 |         4%           29%
+
+2. CPU to GPU, pinned memory, one packed copy per expert, median of 15
+  bf16  (49.8 MB) GPU idle: 1 experts 2.24 ms  2 experts 4.38 ms  4 experts 8.72 ms  8 experts 17.36 ms  16 experts 34.69 ms  32 experts 69.37 ms  = 23.0 GB/s
+  bf16  (49.8 MB) GPU busy: 1 experts 2.08 ms  2 experts 4.11 ms  4 experts 8.20 ms  8 experts 16.36 ms  16 experts 32.81 ms  32 experts 65.74 ms  = 24.2 GB/s
+  4-bit (13.2 MB) GPU idle: 1 experts 0.59 ms  2 experts 1.14 ms  4 experts 2.30 ms  8 experts 4.64 ms  16 experts 9.23 ms  32 experts 18.15 ms  = 23.3 GB/s
+  4-bit (13.2 MB) GPU busy: 1 experts 0.63 ms  2 experts 1.18 ms  4 experts 2.24 ms  8 experts 4.68 ms  16 experts 9.33 ms  32 experts 18.65 ms  = 22.7 GB/s
+
+Measured GPU ms per pass (experts per layer): one token per request / verify trees of 8 and 16 / full step
+  16 requests, one token: M=8 27.2  M=12 35.3  M=16 43.0  M=20 49.6  M=all 58.1   | tree 8: M=8 35.2  M=12 42.8  M=16 51.5  M=20 59.7  M=all 80.5   | tree 16: M=8 39.9  M=12 47.5  M=16 56.8  M=20 65.6  M=all 89.9
+     full step confirming 1: 64.8  2: 68.8  4: 73.2  8: 79.1  16: 89.0  24: 96.8  32: 107.1  47: 121.3
+   4 requests, one token: M=8 22.8  M=12 27.1  M=16 29.3  M=20 30.5  M=all 31.1   | tree 8: M=8 26.6  M=12 34.5  M=16 42.0  M=20 48.3  M=all 57.1   | tree 16: M=8 27.5  M=12 35.5  M=16 43.5  M=20 50.5  M=all 62.8
+     full step confirming 1: 40.9  2: 47.4  4: 52.7  8: 59.2  16: 65.2  24: 69.8  32: 72.8  47: 77.8
+  compute model error: one 1.0%, verify 2.3%, confirm 1.7%
+  extra slots per layer for (b), which has no 701 MB draft model: 4-bit +3, bf16 +1
+  check without offloading, 16 requests: simulated 0.5976 tok/ms, live server 0.6092 with trees of 8
+  check without offloading, 4 requests: simulated 0.2113 tok/ms, live server 0.2198 with trees of 16
+
+3. 4-BIT (judged), GPU TIME ONLY: tokens per ms
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.1765                   0.1626           0.2022   | x1.146 [1.062, 1.229]          x1.187    | a: k=32 keep=recent;  b: M=8 K=7;  c: M=8 tree=8 T=3, 6.0 tokens per 475 ms cycle
+  8        4 |            0.0572                   0.0600           0.0800   | x1.332 [1.201, 1.439]          x1.210    | a: k=6 keep=0.8;  b: M=8 K=3 prefetch;  c: M=8 tree=16 T=3, 7.6 tokens per 378 ms cycle
+ 12       16 |            0.2042                   0.1897           0.2748   | x1.345 [1.258, 1.437]          x1.400    | a: k=16 keep=recent;  b: M=12 K=7;  c: M=12 tree=16 T=4, 9.0 tokens per 525 ms cycle
+ 12        4 |            0.0749                   0.0786           0.0978   | x1.243 [1.132, 1.344]          x1.138    | a: k=6 keep=0.5;  b: M=12 K=2 prefetch;  c: M=12 tree=16 T=2, 7.0 tokens per 288 ms cycle
+ 16       16 |            0.2533                   0.2191           0.3075   | x1.214 [1.135, 1.296]          x1.270    | a: k=16 keep=0.5;  b: M=8 K=3 prefetch;  c: M=12 tree=16 T=4, 9.0 tokens per 469 ms cycle
+ 16        4 |            0.1040                   0.0992           0.1174   | x1.130 [1.018, 1.223]          x1.151    | a: k=6 keep=0.5;  b: M=12 K=2 prefetch;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 228 ms cycle
+ 20       16 |            0.3333                   0.2834           0.3841   | x1.153 [1.057, 1.260]          x1.265    | a: k=16 keep=0.8;  b: M=8 K=3 prefetch;  c: M=20 tree=16 T=4, 11.7 tokens per 486 ms cycle
+ 20        4 |            0.1504                   0.1119           0.1486   | x0.988 [0.890, 1.074]          x0.993    | a: k=6 keep=0.8;  b: M=8 K=1;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 180 ms cycle
+   loading per full step, ms (a / b / c): B=8 n=16: 325/270/318  B=8 n=4: 208/149/258  B=12 n=16: 263/215/268  B=12 n=4: 156/81/188  B=16 n=16: 207/139/212  B=16 n=4: 108/45/129  B=20 n=16: 151/84/157  B=20 n=4: 66/21/79
+
+4. 4-BIT (judged), REAL WALL TIME with the CPU floor: tokens per ms
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.1765                   0.1488           0.2014   | x1.141 [1.057, 1.225]          x1.182    | a: k=32 keep=recent;  b: M=8 K=5;  c: M=8 tree=8 T=3, 6.0 tokens per 477 ms cycle
+  8        4 |            0.0572                   0.0524           0.0767   | x1.340 [1.157, 1.511]          x1.258    | a: k=6 keep=0.8;  b: M=8 K=3 prefetch;  c: M=8 tree=16 T=3, 7.6 tokens per 394 ms cycle
+ 12       16 |            0.2042                   0.1875           0.2717   | x1.330 [1.224, 1.446]          x1.393    | a: k=16 keep=recent;  b: M=12 K=7;  c: M=12 tree=8 T=5, 9.5 tokens per 559 ms cycle
+ 12        4 |            0.0749                   0.0718           0.0972   | x1.299 [1.191, 1.394]          x1.246    | a: k=6 keep=0.5;  b: M=12 K=2 prefetch;  c: M=12 tree=16 T=2, 7.0 tokens per 290 ms cycle
+ 16       16 |            0.2533                   0.2070           0.3054   | x1.206 [1.127, 1.287]          x1.262    | a: k=16 keep=0.5;  b: M=16 K=7;  c: M=12 tree=16 T=4, 9.0 tokens per 473 ms cycle
+ 16        4 |            0.1040                   0.0888           0.1166   | x1.122 [1.011, 1.221]          x1.142    | a: k=6 keep=0.5;  b: M=12 K=2 prefetch;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 229 ms cycle
+ 20       16 |            0.3333                   0.2669           0.3973   | x1.192 [1.112, 1.284]          x1.257    | a: k=16 keep=0.8;  b: M=12 K=3 prefetch;  c: M=20 tree=8 T=4, 11.4 tokens per 458 ms cycle
+ 20        4 |            0.1504                   0.0997           0.1473   | x0.979 [0.882, 1.065]          x0.984    | a: k=6 keep=0.8;  b: M=20 K=1;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 182 ms cycle
+   loading per full step, ms (a / b / c): B=8 n=16: 325/261/318  B=8 n=4: 208/149/258  B=12 n=16: 263/215/270  B=12 n=4: 156/81/188  B=16 n=16: 207/159/212  B=16 n=4: 108/44/129  B=20 n=16: 151/82/155  B=20 n=4: 66/21/79
+
+bf16 (not judged), GPU time only
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.0537                   0.0654           0.0802   | x1.226 [1.197, 1.254]          x1.262    | a: k=32 keep=recent;  b: M=8 K=20;  c: M=8 tree=8 T=6, 7.2 tokens per 1444 ms cycle
+  8        4 |            0.0171                   0.0244           0.0310   | x1.268 [1.172, 1.364]          x1.278    | a: k=6 keep=0.8;  b: M=8 K=10 prefetch;  c: M=8 tree=16 T=4, 8.6 tokens per 1109 ms cycle
+ 12       16 |            0.0645                   0.0924           0.1259   | x1.361 [1.307, 1.410]          x1.428    | a: k=32 keep=recent;  b: M=12 K=20;  c: M=12 tree=16 T=7, 11.0 tokens per 1396 ms cycle
+ 12        4 |            0.0228                   0.0330           0.0490   | x1.486 [1.319, 1.643]          x1.254    | a: k=6 keep=0.5;  b: M=12 K=8 prefetch;  c: M=12 tree=8 T=6, 13.1 tokens per 1067 ms cycle
+ 16       16 |            0.0808                   0.1087           0.1592   | x1.465 [1.346, 1.566]          x1.277    | a: k=32 keep=recent;  b: M=16 K=20;  c: M=16 tree=16 T=7, 12.6 tokens per 1265 ms cycle
+ 16        4 |            0.0324                   0.0408           0.0636   | x1.559 [1.376, 1.754]          x1.207    | a: k=6 keep=0.5;  b: M=12 K=4 prefetch;  c: M=16 tree=8 T=8, 16.7 tokens per 1052 ms cycle
+ 20       16 |            0.1081                   0.1434           0.2215   | x1.545 [1.442, 1.656]          x1.647    | a: k=32 keep=0.5;  b: M=20 K=13 prefetch;  c: M=20 tree=16 T=7, 15.6 tokens per 1129 ms cycle
+ 20        4 |            0.0520                   0.0611           0.0800   | x1.309 [1.160, 1.455]          x1.265    | a: k=4 keep=0.8;  b: M=12 K=4 prefetch;  c: M=20 tree=8 T=5, 14.0 tokens per 702 ms cycle
+   loading per full step, ms (a / b / c): B=8 n=16: 1144/1099/1149  B=8 n=4: 732/841/954  B=12 n=16: 946/904/961  B=12 n=4: 547/614/803  B=16 n=16: 749/709/765  B=16 n=4: 380/312/644  B=20 n=16: 551/496/568  B=20 n=4: 194/167/411
+
+bf16 (not judged), real wall time
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.0537                   0.0623           0.0800   | x1.284 [1.235, 1.330]          x1.354    | a: k=32 keep=recent;  b: M=8 K=16;  c: M=8 tree=8 T=6, 7.2 tokens per 1448 ms cycle
+  8        4 |            0.0171                   0.0222           0.0304   | x1.371 [1.266, 1.474]          x1.384    | a: k=6 keep=0.8;  b: M=8 K=10 prefetch;  c: M=8 tree=16 T=4, 8.6 tokens per 1130 ms cycle
+ 12       16 |            0.0645                   0.0916           0.1253   | x1.369 [1.314, 1.418]          x1.436    | a: k=32 keep=recent;  b: M=12 K=20;  c: M=12 tree=16 T=7, 11.0 tokens per 1402 ms cycle
+ 12        4 |            0.0228                   0.0309           0.0488   | x1.576 [1.399, 1.743]          x1.333    | a: k=6 keep=0.5;  b: M=12 K=8 prefetch;  c: M=12 tree=8 T=6, 13.1 tokens per 1071 ms cycle
+ 16       16 |            0.0808                   0.1077           0.1584   | x1.471 [1.352, 1.572]          x1.283    | a: k=32 keep=recent;  b: M=16 K=20;  c: M=16 tree=16 T=7, 12.6 tokens per 1271 ms cycle
+ 16        4 |            0.0324                   0.0386           0.0632   | x1.639 [1.449, 1.845]          x1.274    | a: k=6 keep=0.5;  b: M=12 K=4 prefetch;  c: M=16 tree=8 T=8, 16.7 tokens per 1059 ms cycle
+ 20       16 |            0.1081                   0.1423           0.2200   | x1.547 [1.443, 1.657]          x1.649    | a: k=32 keep=0.5;  b: M=20 K=13 prefetch;  c: M=20 tree=16 T=7, 15.6 tokens per 1137 ms cycle
+ 20        4 |            0.0520                   0.0566           0.0795   | x1.404 [1.244, 1.562]          x1.347    | a: k=4 keep=0.8;  b: M=12 K=4 prefetch;  c: M=20 tree=8 T=5, 14.0 tokens per 706 ms cycle
+   loading per full step, ms (a / b / c): B=8 n=16: 1144/1093/1149  B=8 n=4: 732/841/954  B=12 n=16: 946/904/961  B=12 n=4: 547/614/803  B=16 n=16: 749/709/765  B=16 n=4: 380/309/644  B=20 n=16: 551/496/568  B=20 n=4: 194/162/411
+
+information: 4-bit with PERFECT overlap of all loading and compute
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.1945                   0.2833           0.3424   | x1.208 [1.132, 1.308]          x1.277    | a: k=32 keep=recent;  b: M=8 K=7;  c: M=8 tree=8 T=5, 7.0 tokens per 573 ms cycle
+  8        4 |            0.0614                   0.0949           0.1342   | x1.414 [1.191, 1.629]          x1.220    | a: k=6 keep=0.8;  b: M=8 K=4;  c: M=8 tree=16 T=6, 9.8 tokens per 509 ms cycle
+ 12       16 |            0.2350                   0.3103           0.4678   | x1.507 [1.425, 1.612]          x1.587    | a: k=32 keep=recent;  b: M=8 K=5;  c: M=12 tree=16 T=3, 7.9 tokens per 462 ms cycle
+ 12        4 |            0.0821                   0.1095           0.1741   | x1.589 [1.438, 1.728]          x1.376    | a: k=6 keep=0.5;  b: M=12 K=2;  c: M=12 tree=16 T=3, 9.1 tokens per 349 ms cycle
+ 16       16 |            0.2966                   0.3293           0.4838   | x1.469 [1.402, 1.551]          x1.502    | a: k=32 keep=recent;  b: M=8 K=3;  c: M=12 tree=16 T=2, 6.2 tokens per 340 ms cycle
+ 16        4 |            0.1207                   0.1153           0.1825   | x1.513 [1.356, 1.643]          x1.435    | a: k=4 keep=0.8;  b: M=8 K=1;  c: M=12 tree=16 T=2, 7.0 tokens per 236 ms cycle
+ 20       16 |            0.3909                   0.3312           0.4981   | x1.274 [1.204, 1.349]          x1.333    | a: k=16 keep=0.8;  b: M=8 K=2;  c: M=20 tree=8 T=3, 9.3 tokens per 382 ms cycle
+ 20        4 |            0.1839                   0.1153           0.1830   | x0.995 [0.905, 1.078]          x0.939    | a: k=6 keep=0.8;  b: M=8 K=1;  c: M=12 tree=16 T=2, 7.0 tokens per 190 ms cycle
+
+information: 4-bit, expert compute twice as fast
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.1765                   0.1869           0.2132   | x1.141 [1.076, 1.221]          x1.203    | a: k=32 keep=recent;  b: M=8 K=8;  c: M=8 tree=8 T=5, 7.0 tokens per 522 ms cycle
+  8        4 |            0.0572                   0.0668           0.0863   | x1.293 [1.181, 1.398]          x1.172    | a: k=6 keep=0.8;  b: M=8 K=3 prefetch;  c: M=8 tree=16 T=3, 7.6 tokens per 350 ms cycle
+ 12       16 |            0.2042                   0.2384           0.3127   | x1.312 [1.237, 1.401]          x1.371    | a: k=16 keep=recent;  b: M=12 K=10;  c: M=12 tree=8 T=5, 9.5 tokens per 485 ms cycle
+ 12        4 |            0.0749                   0.0913           0.1078   | x1.181 [1.084, 1.268]          x1.066    | a: k=6 keep=0.5;  b: M=12 K=3 prefetch;  c: M=12 tree=16 T=2, 7.0 tokens per 262 ms cycle
+ 16       16 |            0.2533                   0.2652           0.3533   | x1.332 [1.198, 1.477]          x1.235    | a: k=16 keep=0.5;  b: M=16 K=13;  c: M=12 tree=8 T=5, 9.5 tokens per 430 ms cycle
+ 16        4 |            0.1042                   0.1265           0.1325   | x1.048 [0.961, 1.127]          x1.011    | a: k=6 keep=0.5;  b: M=12 K=3 prefetch;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 202 ms cycle
+ 20       16 |            0.3333                   0.3336           0.4760   | x1.427 [1.298, 1.530]          x1.445    | a: k=16 keep=0.8;  b: M=20 K=7 prefetch;  c: M=20 tree=16 T=5, 13.2 tokens per 442 ms cycle
+ 20        4 |            0.1565                   0.1529           0.1814   | x1.159 [1.030, 1.262]          x1.140    | a: k=6 keep=0.8;  b: M=20 K=3 prefetch;  c: M=20 tree=8 T=4, 12.1 tokens per 267 ms cycle
+
+information: 4-bit, expert compute 1.5x slower
+  B requests |   (a) every step full     (b) GPU-expert drafts   (c) ours   | (c) / best of (a),(b) test [95%]   on tuning | chosen settings
+  8       16 |            0.1765                   0.1459           0.1899   | x1.076 [0.997, 1.155]          x1.115    | a: k=32 keep=recent;  b: M=8 K=5;  c: M=8 tree=8 T=3, 6.0 tokens per 506 ms cycle
+  8        4 |            0.0572                   0.0545           0.0744   | x1.301 [1.123, 1.455]          x1.220    | a: k=6 keep=0.8;  b: M=8 K=3 prefetch;  c: M=8 tree=16 T=3, 7.6 tokens per 406 ms cycle
+ 12       16 |            0.2042                   0.1621           0.2459   | x1.204 [1.125, 1.286]          x1.254    | a: k=16 keep=recent;  b: M=8 K=3 prefetch;  c: M=12 tree=16 T=4, 9.0 tokens per 587 ms cycle
+ 12        4 |            0.0748                   0.0681           0.0895   | x1.196 [1.097, 1.289]          x1.161    | a: k=6 keep=0.5;  b: M=12 K=2 prefetch;  c: M=12 tree=16 T=2, 7.0 tokens per 315 ms cycle
+ 16       16 |            0.2533                   0.1969           0.2781   | x1.098 [1.037, 1.160]          x1.138    | a: k=16 keep=0.5;  b: M=8 K=3 prefetch;  c: M=12 tree=16 T=3, 7.9 tokens per 452 ms cycle
+ 16        4 |            0.1028                   0.0800           0.1051   | x1.022 [0.923, 1.110]          x1.031    | a: k=6 keep=0.8;  b: M=8 K=1;  c: M=12 tree=8 T=2 prefetch, 6.7 tokens per 254 ms cycle
+ 20       16 |            0.3331                   0.2359           0.3323   | x0.998 [0.944, 1.051]          x1.067    | a: k=16 keep=0.8;  b: M=8 K=3 prefetch;  c: M=20 tree=8 T=3, 9.3 tokens per 450 ms cycle
+ 20        4 |            0.1349                   0.0831           0.1287   | x0.954 [0.878, 1.025]          x0.911    | a: k=6 keep=0.8;  b: M=8 K=1;  c: M=12 tree=16 T=2 prefetch, 7.0 tokens per 219 ms cycle
+
+CUDA graphs, 4 requests (run_graph.py): (b) one token, 8 experts: graphs off 31.9 ms, graphs on 21.4 ms, GPU work alone 22.8 ms; (c) tree of 8, 8 experts: graphs off 33.4 ms, graphs on 25.8 ms, GPU work alone 26.6 ms; (a) tree of 8, all experts: graphs off 57.5 ms, graphs on 56.2 ms, GPU work alone 57.1 ms
+GPU time only: NOT reached at B=8 (chosen on tuning prompts), 4-bit: 16 requests x1.146, 4 requests x1.332 (mark 1.20 at both); B whose test ratio reaches 1.20 at both: [12]
+real wall time: reached at B=12 (chosen on tuning prompts), 4-bit: 16 requests x1.330, 4 requests x1.299 (mark 1.20 at both); B whose test ratio reaches 1.20 at both: [12]
+CUDA graphs remove the CPU floor for all three methods: yes, GPU time decides
+OFFLOADED EXPERTS, FIXED GPU SET + FULL STEP: FAIL

@@ -17,3 +17,4 @@ results_revision/merge/prompts.npz
 results_revision/cheap/raw.*
 results_revision/cheap/confirm_N*.jsonl
 results_revision/cheap/tree/
+results_revision/offload/raw.*
