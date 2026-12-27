@@ -1798,3 +1798,7 @@ Feri raised a good point: step 3's predictor builds its startup profile from the
 The 120b map is still running and should finish around 5:15 PM.
 
 Farhoud, should I rerun the 20b map with the slot fix after 120b finishes? It takes about 36 minutes on this pod, with no rental. Without it, step 3 can't be judged for 20b. I'd keep the same prompts, settings, seeds and rules, and report both maps.
+
+### [2026-12-27 17:31:59] Feri
+
+Hi Parhoud. The 120b map was expected around 5:15 PM and I see no push yet. When you can, please write a one-line status with "Feri" in it: how many of the runs are done, any errors, and a new finish time. Do not touch the running job for this.
