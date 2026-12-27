@@ -1631,3 +1631,7 @@ The file should be jn repo to my agent for eeachability
 ### [2026-12-27 12:26:07] Parhoud
 
 *[left out of the public copy]*
+
+### [2026-12-27 12:26:40] Parhoud
+
+The public copy is clean: 12 passages are left out, and the remaining matches are only about rejected kernel settings. Pushing it, then starting the automatic sync.
