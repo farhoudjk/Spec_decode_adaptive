@@ -60,7 +60,8 @@ def prompts():
 def launch(N, tag=""):
     streamed = int(os.environ.get("GPU_LAYERS", "18"))  # 0 = all experts on the GPU (80 GB)
     env = {"REV_MARLIN": "1", "REV_TREE_OUT": f"{out}/raw.{tag}steps_N{N}", "REV_NATIVE": f"{out}/raw.{tag}native_N{N}",
-           "REV_LIMITS": " ".join(map(str, LIMITS)), "SGLANG_SWA_EVICTION_INTERVAL": "32", "REV_GPU_LAYERS": str(streamed)}
+           "REV_LIMITS": " ".join(map(str, LIMITS)), "SGLANG_SWA_EVICTION_INTERVAL": "32", "REV_GPU_LAYERS": str(streamed),
+           "REV_BURN_SIZE": "6144", "REV_BURN": "32"}
     proc = server.launch(C.PORT, f"{out}/{tag}server_N{N}.log", env, [
         "--moe-runner-backend", "marlin", "--mem-fraction-static", os.environ.get("BIG_MEM", "0.93"), "--max-running-requests", "16",
         "--disable-radix-cache", "--skip-server-warmup", "--watchdog-timeout", "7200", "--model-loader-extra-config", '{"enable_multithread_load": false}',

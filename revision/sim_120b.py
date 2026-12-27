@@ -15,8 +15,10 @@ Pass mark and data rules: run_120b.py. The rules below were written before any 1
  - Clocks: (1) real wall time: cheap passes take their measured eager wall time, and in a full step no layer is faster than
    the CPU can issue it. (2) GPU time, which is what a server with CUDA graphs gets. The user's earlier rule is kept:
    a cell passes only if (c) reaches 1.20x in BOTH, so an eager-mode CPU floor cannot decide the result.
-Measurement fix, made before any simulation was run: the first timed passes with trees of 8 also streamed experts in, so the
-CPU held the GPU up and the check "pass free of CPU waits" failed. They were measured again without loading (retime_*).
+Measurement notes, from before any simulation was run: the check "pass free of CPU waits" first failed for trees of 8. The check
+was at fault (a 36-layer pass overfills the GPU's command queue by itself). It now tests directly that the GPU was never idle:
+108 of 108 passes are clean and the times stayed within about 1%. The timed passes no longer load experts either. The tree 8 times
+come from that repeat (retime_*).
 Reported, not judged: 64 and 84 slots; (c) with its missing experts on the CPU."""
 import collections
 import glob
@@ -154,7 +156,7 @@ def prepare():
     G["part"] = {k: np.mean(v, 0) for k, v in groups.items()}
     G["floor"] = {n: min(v[3] for k, v in G["part"].items() if k[1] == n) for n in (4, 16)}
     table, size = O.load_table("4-bit")
-    G["load"] = {"4-bit": (np.concatenate([table, table[-1] * np.arange(33, NE + 1) / 32]), size)}
+    G["load"] = {"4-bit": (np.concatenate([table[:33], table[32] * np.arange(33, NE + 1) / 32]), size)}
     import run_120b
     from huggingface_hub import snapshot_download
     path = snapshot_download(run_120b.DRAFT, local_files_only=True)

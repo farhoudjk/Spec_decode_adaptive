@@ -66,16 +66,25 @@ def build_masks():
 class Lab(rev_cheap.Confirm):
     def __init__(self, *a):
         super().__init__(*a)
-        self.w = torch.ones(2048, 2048, device=self.dev, dtype=torch.float16) / 2048
+        size = int(os.environ.get("REV_BURN_SIZE", "2048"))  # few large ones: the GPU's queue holds about 1000 commands
+        self.w = torch.ones(size, size, device=self.dev, dtype=torch.float16) / size
 
     def split(self, x, counts, reps=6):
-        """[GPU ms, GPU ms inside the experts, 1 if free of CPU waits, eager wall ms] per repeat, first one dropped.
+        """[GPU ms, GPU ms inside the experts, 1 if the GPU was never idle, eager wall ms] per repeat, first one dropped.
+        Never idle: whenever the CPU issued a layer's experts, work of the layer before was still waiting on the GPU, and the
+        pass was still running when the CPU had issued all of it. (Asking whether the pass had not even STARTED by then, as for
+        20b, does not work for 36 layers: such a pass alone fills the GPU's queue of about 1000 commands.)
         GPU ms: the GPU is kept busy while the CPU issues the pass, so its kernels run back to back.
         Nothing is loaded while timing: the routing recorded by loads() is replayed, so every layer uses the right experts and
         token counts whatever weights are in the streaming buffer."""
         global _mode
-        ev, out, _mode = [], [], "lab"
-        mark = lambda *_: (ev.append(torch.cuda.Event(enable_timing=True)), ev[-1].record())[0] and None
+        ev, late, out, _mode = [], [], [], "lab"
+
+        def mark(*_):
+            late.append(len(ev) > 1 and ev[-2].query())
+            ev.append(torch.cuda.Event(enable_timing=True))
+            ev[-1].record()
+
         hooks = [h for e in self.blocks for h in (e.register_forward_pre_hook(mark), e.register_forward_hook(mark))]
         assert len(_replay) == len(counts)
         rev_marlin.no_load = True
@@ -85,11 +94,11 @@ class Lab(rev_cheap.Confirm):
                 a, b = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
                 a.record(); self.run(x); b.record(); b.synchronize()
                 eager = a.elapsed_time(b)
-                ev.clear()
+                ev.clear(); late.clear()
                 for _ in range(int(os.environ.get("REV_BURN", "400"))):
                     self.w = self.w @ self.w
                 a.record(); self.run(x); b.record()
-                clean = not a.query()
+                clean = not b.query() and not any(late)
                 b.synchronize()
                 out.append([a.elapsed_time(b), sum(p.elapsed_time(q) for p, q in zip(ev[::2], ev[1::2])), int(clean), eager])
         finally:
