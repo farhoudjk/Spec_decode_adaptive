@@ -6,3 +6,9 @@ results_gpu*/
 hf-cache/
 pip-cache/
 axis4_analysis.json
+# revision: raw tree traces (tens of MB per cell) and server logs stay out of git
+results_revision/**/*.pkl.*
+results_revision/**/*.log
+results_revision/*.log
+results_revision/*.out
+results_revision/bench.trigger
