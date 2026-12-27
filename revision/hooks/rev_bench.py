@@ -116,7 +116,14 @@ def install(module):
                 and not torch.cuda.is_current_stream_capturing()):
             state["done"] = True
             with torch.no_grad():
-                result = _run(self, hidden_states)
+                if os.environ.get("REV_RETIME"):
+                    import rev_retime
+                    result = rev_retime.run(self, hidden_states)
+                elif os.environ.get("REV_TUNE"):
+                    import rev_tune
+                    result = rev_tune.run(self, hidden_states)
+                else:
+                    result = _run(self, hidden_states)
             with open(os.environ["REV_BENCH_OUT"], "w") as f:
                 json.dump(result, f, indent=1)
         return original(self, hidden_states)
