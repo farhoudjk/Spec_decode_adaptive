@@ -14,3 +14,6 @@ results_revision/*.out
 results_revision/bench.trigger
 results_revision/merge/raw.*
 results_revision/merge/prompts.npz
+results_revision/cheap/raw.*
+results_revision/cheap/confirm_N*.jsonl
+results_revision/cheap/tree/

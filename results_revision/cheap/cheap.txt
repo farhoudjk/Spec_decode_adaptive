@@ -1,0 +1,66 @@
+gpt-oss-20b, A40, tuned kernels, real batches. Start states exact, cheap steps limited to M experts per layer.
+batches where some requests began verifying before the others: 2 of 336
+
+1. Cheap tokens before the first mismatch with the full model (at most 32); test prompts
+requests tree    M |  mean  median | none right  all 32 right | per-token mismatch rate before the first one
+      16    8    8 |   7.4     5.0 |        14%            5% |  11.4%
+      16    8   12 |  11.3     8.0 |        11%           12% |   7.2%
+      16    8   16 |  14.8    11.5 |         4%           22% |   5.0%
+      16    8  all |  27.1    32.0 |         1%           69% |   1.1%
+      16   16    8 |   7.6     5.0 |        14%            5% |  11.2%
+      16   16   12 |  11.3     8.0 |         9%           12% |   7.2%
+      16   16   16 |  14.0    11.0 |         6%           20% |   5.4%
+      16   16  all |  26.7    32.0 |         1%           65% |   1.3%
+       4    8    8 |  11.7     7.0 |        15%           14% |   6.9%
+       4    8   12 |  14.1    11.0 |         9%           20% |   5.4%
+       4    8   16 |  18.3    18.5 |         5%           31% |   3.6%
+       4    8  all |  27.3    32.0 |         1%           76% |   0.9%
+       4   16    8 |  10.8     7.0 |        11%           12% |   7.5%
+       4   16   12 |  15.6    14.0 |         6%           21% |   4.8%
+       4   16   16 |  18.3    19.0 |         5%           35% |   3.4%
+       4   16  all |  27.2    32.0 |         1%           74% |   1.0%
+control (all experts): 208 texts differ at some token; log-prob gap there: median 0.125, 90% below 0.250
+
+2. Measured passes on the same real batches: mean over batches of the median of 5 runs
+  16 requests, tree  8, 4 batches: M=8 45.3 ms (E 8.0)  M=12 53.4 ms (E 12.0)  M=16 61.7 ms (E 16.0)  M=all 80.7 ms (E 29.7)
+  16 requests, tree 16, 4 batches: M=8 49.7 ms (E 8.0)  M=12 58.0 ms (E 12.0)  M=16 66.8 ms (E 16.0)  M=all 90.0 ms (E 30.5)
+  16 requests, full step confirming 8: 78.4 ms  16: 88.9 ms  24: 97.0 ms  32: 107.4 ms   (reproduces the full model's text at 99.0% of tokens)
+   4 requests, tree  8, 4 batches: M=8 36.8 ms (E 8.0)  M=12 44.9 ms (E 12.0)  M=16 53.1 ms (E 16.0)  M=all 59.6 ms (E 24.4)
+   4 requests, tree 16, 4 batches: M=8 37.2 ms (E 8.0)  M=12 45.4 ms (E 12.0)  M=16 53.6 ms (E 16.0)  M=all 63.9 ms (E 26.1)
+   4 requests, full step confirming 8: 61.5 ms  16: 66.7 ms  24: 71.6 ms  32: 73.9 ms   (reproduces the full model's text at 99.7% of tokens)
+  live steps, first 8 of each run: verify ms / whole step ms (draft + verify + draft update)
+  16 requests, tree 16: M=8 47.7/58.2  M=12 55.8/66.3  M=16 64.8/75.2  M=all 88.6/99.2
+  16 requests, tree  8: M=8 43.0/52.8  M=12 51.0/60.7  M=16 59.6/69.2  M=all 79.3/88.9
+   4 requests, tree 16: M=8 37.2/44.1  M=12 45.2/52.2  M=16 53.5/60.5  M=all 63.1/70.1
+   4 requests, tree  8: M=8 37.1/44.2  M=12 44.7/51.7  M=16 52.9/59.7  M=all 58.2/65.0
+
+3. After the first mismatch, with that token fixed: cheap tokens after it that equal the full model's new text
+requests    M | texts  positions left | equal until the next difference  equal in total
+      16    8 |   304            24.8 |                             1.2             2.7 (11%)
+      16   12 |   278            22.8 |                             1.3             2.7 (12%)
+      16   16 |   252            21.4 |                             1.1             3.0 (14%)
+      16  all |   106            14.4 |                             1.1             1.8 (12%)
+       4    8 |   139            22.8 |                             1.0             2.4 (10%)
+       4   12 |   126            20.8 |                             0.9             2.6 (13%)
+       4   16 |   107            19.5 |                             1.9             3.4 (17%)
+       4  all |    39            18.5 |                             2.7             3.4 (19%)
+
+4. Tokens per ms. M, tree and T (cheap steps per full step) chosen on tuning prompts
+
+ 16 requests: best fixed tree with all experts N=8: 0.6092 tok/ms; no-experts / best fixed tree in the replay (13.9 requests/step) x1.001  ->  no-experts baseline 0.6097 tok/ms
+     M tree  T | tokens to confirm  output/request  cycle ms   tok/ms | vs no-experts [95%]      vs same fixed tree run
+     8    8  2 |               6.7             5.5     186.0   0.4757 | x0.780 [0.719, 0.837]   x0.781
+    12    8  2 |               6.7             6.2     201.7   0.4914 | x0.806 [0.762, 0.850]   x0.807
+    16    8  3 |              10.3             9.1     292.3   0.4957 | x0.813 [0.739, 0.886]   x0.814   <- chosen on tuning prompts
+   for information (added after the results): if no cheap token were ever wrong: M=8 x1.36  M=12 x1.26  M=16 x1.13
+   for information: best setting picked on the test prompts themselves (16, 8, 2): x0.820; if cheap steps also gained the no-experts tree ratio: x0.814
+
+ 4 requests: best fixed tree with all experts N=16: 0.2198 tok/ms; no-experts / best fixed tree in the replay (3.7 requests/step) x1.021  ->  no-experts baseline 0.2244 tok/ms
+     M tree  T | tokens to confirm  output/request  cycle ms   tok/ms | vs no-experts [95%]      vs same fixed tree run
+     8   16  2 |               7.5             6.2     152.0   0.1635 | x0.729 [0.641, 0.813]   x0.744   <- chosen on tuning prompts
+    12   16  3 |              11.2             9.4     222.5   0.1695 | x0.755 [0.683, 0.823]   x0.771
+    16   16  3 |              11.3            10.2     247.4   0.1643 | x0.732 [0.674, 0.785]   x0.748
+   for information (added after the results): if no cheap token were ever wrong: M=8 x1.29  M=12 x1.13  M=16 x1.00
+   for information: best setting picked on the test prompts themselves (12, 16, 3): x0.755; if cheap steps also gained the no-experts tree ratio: x0.744
+
+FEW-EXPERT CHEAP STEPS: FAIL  16 requests x0.813 (mark 1.20); 4 requests x0.729 (not judged)
