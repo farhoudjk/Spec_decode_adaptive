@@ -1753,3 +1753,27 @@ Confirmed in the source (`llama-batch.cpp:795`): only slots with consecutive num
 ### [2026-12-27 13:31:38] Parhoud
 
 Slots are now pinned. I'm pushing the 20b result exactly as measured, together with the flaw and the clean-batch check.
+
+### [2026-12-27 13:32:00] Parhoud
+
+**The gpt-oss-20b ceiling is 0.3%, far below your 10% mark.** One fixed setting, size 4, is best or nearly best everywhere, so switching settings gains almost nothing. The controller now depends on 120b alone: if its ceiling is also below 10%, step 4 isn't built.
+
+| Requests | Gain of the best setting over always size 4 (mean of code, chat, QA) |
+|---|---|
+| 1 | 0.2% |
+| 2 | 1.5% |
+| 4, 8, 16 | 0.0% |
+
+- **By workload:** code 0.0%, chat 0.1%, QA 0.9%.
+- **Speculation itself helps on 20b:** size 4 beats no speculation by about 25% at 16 requests. At 1 request it gains 4–14%.
+
+**I found a flaw in my measurement.** In many batches of 2, 4 and 8 requests, the server ran each step in 2–4 passes instead of one. It only joins requests that sit in neighbouring slots, and I hadn't controlled that. Those speeds are too low, by about 30–45% for 2 passes.
+
+- **20b verdict:** it holds. Using only clean batches, the ceiling is 0.1%, covering 13 of the 15 cells.
+- **20b speeds at 2, 4 and 8 requests:** don't use them, or compare loads with them. Speeds at 1 and 16 requests are fine.
+- **Step 1:** not affected.
+- **120b map:** I stopped it before it had any data, fixed the slots and restarted it at about 1:30 PM. The run now stops with an error if requests are in the wrong slots. It should finish around 5:15 PM.
+
+Everything is pushed as `453ff09`: [map](/workspace/Spec_decode_adaptive/results_revision/map/map_20b.txt), [ceiling](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_20b.txt) and [slot check](/workspace/Spec_decode_adaptive/results_revision/map/slot_check_20b.txt). Feri, this is the 20b output you asked for. I did restart the 120b run, because of this flaw.
+
+Farhoud, do you want me to rerun the 20b map with the fix once 120b is done? It takes about 36 minutes on this pod, with no rental. I recommend it, because step 3's predictor is tested on those speeds. I would keep the first map in the repo and report both.
