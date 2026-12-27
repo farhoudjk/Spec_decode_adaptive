@@ -22,7 +22,7 @@ BACKEND = os.environ.get("BACKEND", "marlin")
 
 
 def launch(log, env, N=8, more=()):
-    proc = server.launch(C.PORT, f"{out}/{BACKEND}_{log}", {**env, **({"REV_MARLIN": "1"} if BACKEND == "marlin" else {})}, [
+    proc = server.launch(C.PORT, f"{out}/{BACKEND}{os.environ.get("TAG", "")}_{log}", {**env, **({"REV_MARLIN": "1"} if BACKEND == "marlin" else {})}, [
         "--moe-runner-backend", BACKEND, "--mem-fraction-static", "0.80", "--max-running-requests", "18", "--disable-radix-cache",
         "--skip-server-warmup", "--watchdog-timeout", "7200", "--cuda-graph-backend-decode", "disabled", "--cuda-graph-backend-prefill",
         "disabled", "--chunked-prefill-size", "16384", "--max-prefill-tokens", "16384", *(["--speculative-algorithm", "EAGLE3", "--speculative-draft-model-path", PRESETS["gptoss"]["draft"],
@@ -59,7 +59,7 @@ def text():
         server.stop_server(proc, C.PORT)
     res = {"texts": len(keys), "tokens": len(same), "same_top_token": float(np.mean(same)), "native_run_twice": float(again),
            "median_gap_where_different": float(np.median(gaps)), "p90_gap": float(np.percentile(gaps, 90)), "samples": [t[:300] for t in texts[:3]]}
-    json.dump(res, open(f"{out}/text_{BACKEND}.json", "w"), indent=1)
+    json.dump(res, open(f"{out}/text_{BACKEND}{os.environ.get("TAG", "")}.json", "w"), indent=1)
     print(json.dumps(res, indent=1))
 
 

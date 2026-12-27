@@ -1,0 +1,13 @@
+{
+ "texts": 240,
+ "tokens": 11520,
+ "same_top_token": 0.9715277777777778,
+ "native_run_twice": 0.9880208333333333,
+ "median_gap_where_different": 0.0,
+ "p90_gap": 0.125,
+ "samples": [
+  "In DMs. Provide parameters for choosing good podcasts: audience, relevance, size, engagement, host credibility, format, episode length, etc. Provide a list of 50-100 potential podcasts. Should be tailored to cyber security, business/tech, M&A. Provide a template for outreach email, DM. Provide a spr",
+  " are not divisible by three, while its values at the indices that are divisible by three are equal to the values of the corresponding indices of l, but sorted.\" So we need to take elements at indices divisible by 3 (0-based? likely 0-based). Then sort those values, and place them back into those ind",
+  " in the odd indices, while its values at the even indices are equal to the values of the even indices of l, but sorted. So we need to sort the elements at even indices (0,2,4,...) and keep odd indices unchanged. Example: [5,6,3,4] -> even indices: 0->5, 2->3. Sorted ascending: [3,5]. Then place back"
+ ]
+}

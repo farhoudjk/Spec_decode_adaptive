@@ -35,10 +35,7 @@ def load(layer_id, topk_ids):
     for name, src in layers[layer_id].items():
         dst = stage[name]
         for a, b in _runs(sorted(ids)):
-            if src.dtype == torch.uint8 and name.endswith("scale"):
-                dst[a:b].copy_((src[a:b].to(dst.device, non_blocking=True).to(torch.int16) << 7).view(torch.bfloat16))
-            else:
-                dst[a:b].copy_(src[a:b], non_blocking=True)
+            dst[a:b].copy_(src[a:b], non_blocking=True)
     if ev:
         ev[1].record()
         load_events.append(ev)
@@ -67,13 +64,7 @@ def install(module):
         for name in NAMES:
             t = getattr(layer, name).data
             assert t.is_cuda and t.shape[0] == layer.num_local_experts
-            if name.endswith("scale"):  # powers of two in bf16: only the exponent byte is kept on the CPU
-                bits = t.view(torch.int16)
-                assert t.dtype == torch.bfloat16 and not (bits & 127).any() and (bits >= 0).all()
-                small = (bits >> 7).to(torch.uint8)
-            else:
-                small = t
-            mine[name] = torch.empty(small.shape, dtype=small.dtype, pin_memory=True).copy_(small)
+            mine[name] = torch.empty(t.shape, dtype=t.dtype, pin_memory=True).copy_(t)
             if name not in stage:
                 stage[name] = torch.empty_like(t)
             assert stage[name].shape == t.shape

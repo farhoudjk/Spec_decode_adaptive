@@ -1,0 +1,68 @@
+STEP 1: gpt-oss-20b on its native 4-bit (MXFP4) weights, A40. No bf16 conversion. No pass mark here except: does it work?
+
+Result: it works. SGLang's Marlin MXFP4 kernel runs on the A40 (14 GB instead of 39 GB). SGLang only allows it from Hopper on; revision/hooks/rev_marlin.py lifts that check.
+Text: 240 texts, 11,520 positions scored; same top token as the bf16 model at 97.2%. Where they differ the two top tokens are ties or near-ties (median gap 0.00, p90 0.125 log prob).
+  The native model run twice agrees with itself at 98.8%, so part of the difference is not from the format. (triton_kernel: 97.3%.)
+The other native kernel (triton_kernel, default settings) is also correct but 4x slower on this GPU for full passes: 162 ms against 41 ms (tree of 8, 16 requests).
+Earlier offload simulation assumed 4-bit compute = bf16 compute. Real 4-bit passes take 0.43 to 1.12 of the bf16 time. That old result is not re-judged.
+
+GPU ms per pass [ms inside experts], native 4-bit (marlin) against bf16 with tuned kernels, same batches
+  confirm  16 requests x  2 tokens, M=all: 4-bit   30.0 [ 20.6] wall   33.2 | bf16   64.8 [ 55.4] | 4-bit/bf16 0.46 [0.37]  experts 26.7  clean 1
+  confirm  16 requests x  3 tokens, M=all: 4-bit   34.7 [ 25.3] wall   36.4 | bf16   68.8 [ 59.4] | 4-bit/bf16 0.50 [0.43]  experts 28.3  clean 1
+  confirm  16 requests x  5 tokens, M=all: 4-bit   35.3 [ 25.3] wall   36.3 | bf16   73.2 [ 63.2] | 4-bit/bf16 0.48 [0.40]  experts 29.9  clean 1
+  confirm  16 requests x  9 tokens, M=all: 4-bit   39.3 [ 29.1] wall   40.4 | bf16   79.1 [ 68.9] | 4-bit/bf16 0.50 [0.42]  experts 30.9  clean 1
+  confirm  16 requests x 17 tokens, M=all: 4-bit   52.7 [ 39.2] wall   54.1 | bf16   89.0 [ 75.5] | 4-bit/bf16 0.59 [0.52]  experts 31.4  clean 1
+  confirm  16 requests x 25 tokens, M=all: 4-bit   64.7 [ 47.7] wall   66.5 | bf16   96.8 [ 79.8] | 4-bit/bf16 0.67 [0.60]  experts 31.6  clean 1
+  confirm  16 requests x 33 tokens, M=all: 4-bit   82.0 [ 60.1] wall   83.3 | bf16  107.1 [ 85.0] | 4-bit/bf16 0.77 [0.71]  experts 31.7  clean 1
+  confirm  16 requests x 48 tokens, M=all: 4-bit  107.4 [ 83.2] wall  108.6 | bf16  121.3 [ 96.8] | 4-bit/bf16 0.89 [0.86]  experts 31.9  clean 1
+  confirm   4 requests x  2 tokens, M=all: 4-bit   18.6 [ 11.2] wall   33.0 | bf16   40.9 [ 33.7] | 4-bit/bf16 0.45 [0.33]  experts 16.1  clean 1
+  confirm   4 requests x  3 tokens, M=all: 4-bit   20.6 [ 13.2] wall   33.2 | bf16   47.4 [ 40.2] | 4-bit/bf16 0.43 [0.33]  experts 19.3  clean 1
+  confirm   4 requests x  5 tokens, M=all: 4-bit   22.7 [ 15.6] wall   33.5 | bf16   52.7 [ 45.7] | 4-bit/bf16 0.43 [0.34]  experts 21.9  clean 1
+  confirm   4 requests x  9 tokens, M=all: 4-bit   28.1 [ 21.0] wall   34.0 | bf16   59.2 [ 52.2] | 4-bit/bf16 0.47 [0.40]  experts 24.8  clean 1
+  confirm   4 requests x 17 tokens, M=all: 4-bit   30.3 [ 22.7] wall   34.0 | bf16   65.2 [ 57.7] | 4-bit/bf16 0.47 [0.39]  experts 27.3  clean 1
+  confirm   4 requests x 25 tokens, M=all: 4-bit   35.5 [ 28.0] wall   36.9 | bf16   69.8 [ 62.3] | 4-bit/bf16 0.51 [0.45]  experts 28.3  clean 1
+  confirm   4 requests x 33 tokens, M=all: 4-bit   35.2 [ 27.3] wall   36.6 | bf16   72.8 [ 65.0] | 4-bit/bf16 0.48 [0.42]  experts 29.2  clean 1
+  confirm   4 requests x 48 tokens, M=all: 4-bit   41.3 [ 32.8] wall   42.6 | bf16   77.8 [ 69.3] | 4-bit/bf16 0.53 [0.47]  experts 30.6  clean 1
+  one      16 requests x  1 tokens, M=8: 4-bit   18.2 [  8.4] wall   33.5 | bf16   27.2 [ 17.2] | 4-bit/bf16 0.67 [0.49]  experts 8.0  clean 1
+  one      16 requests x  1 tokens, M=12: 4-bit   19.2 [  9.4] wall   33.4 | bf16   35.3 [ 25.3] | 4-bit/bf16 0.54 [0.37]  experts 11.9  clean 1
+  one      16 requests x  1 tokens, M=16: 4-bit   21.1 [ 11.3] wall   33.3 | bf16   43.0 [ 33.0] | 4-bit/bf16 0.49 [0.34]  experts 15.7  clean 1
+  one      16 requests x  1 tokens, M=20: 4-bit   23.0 [ 13.2] wall   34.6 | bf16   49.6 [ 39.6] | 4-bit/bf16 0.46 [0.33]  experts 19.0  clean 1
+  one      16 requests x  1 tokens, M=all: 4-bit   25.5 [ 15.8] wall   32.8 | bf16   58.1 [ 48.5] | 4-bit/bf16 0.44 [0.33]  experts 23.3  clean 1
+  one       4 requests x  1 tokens, M=8: 4-bit   13.1 [  5.7] wall   33.9 | bf16   22.8 [ 15.1] | 4-bit/bf16 0.57 [0.38]  experts 7.1  clean 1
+  one       4 requests x  1 tokens, M=12: 4-bit   14.4 [  7.0] wall   34.0 | bf16   27.1 [ 19.5] | 4-bit/bf16 0.53 [0.36]  experts 9.2  clean 1
+  one       4 requests x  1 tokens, M=16: 4-bit   15.0 [  7.6] wall   34.0 | bf16   29.3 [ 21.7] | 4-bit/bf16 0.51 [0.35]  experts 10.3  clean 1
+  one       4 requests x  1 tokens, M=20: 4-bit   15.4 [  8.0] wall   33.8 | bf16   30.5 [ 22.9] | 4-bit/bf16 0.50 [0.35]  experts 10.8  clean 1
+  one       4 requests x  1 tokens, M=all: 4-bit   15.6 [  8.3] wall   33.0 | bf16   31.1 [ 23.9] | 4-bit/bf16 0.50 [0.35]  experts 11.3  clean 1
+  verify   16 requests x  8 tokens, M=8: 4-bit   31.0 [ 16.6] wall   34.9 | bf16   35.2 [ 20.5] | 4-bit/bf16 0.88 [0.81]  experts 8.0  clean 1
+  verify   16 requests x  8 tokens, M=12: 4-bit   31.7 [ 17.4] wall   36.4 | bf16   42.8 [ 28.1] | 4-bit/bf16 0.74 [0.62]  experts 12.0  clean 1
+  verify   16 requests x  8 tokens, M=16: 4-bit   33.1 [ 18.7] wall   35.4 | bf16   51.5 [ 36.8] | 4-bit/bf16 0.64 [0.51]  experts 16.0  clean 1
+  verify   16 requests x  8 tokens, M=20: 4-bit   35.0 [ 20.6] wall   36.3 | bf16   59.7 [ 45.0] | 4-bit/bf16 0.59 [0.46]  experts 20.0  clean 1
+  verify   16 requests x  8 tokens, M=all: 4-bit   41.1 [ 26.8] wall   42.4 | bf16   80.5 [ 66.3] | 4-bit/bf16 0.51 [0.40]  experts 29.9  clean 1
+  verify   16 requests x 16 tokens, M=8: 4-bit   44.7 [ 28.3] wall   45.4 | bf16   39.9 [ 23.1] | 4-bit/bf16 1.12 [1.23]  experts 8.0  clean 1
+  verify   16 requests x 16 tokens, M=12: 4-bit   44.6 [ 28.3] wall   45.4 | bf16   47.5 [ 30.8] | 4-bit/bf16 0.94 [0.92]  experts 12.0  clean 1
+  verify   16 requests x 16 tokens, M=16: 4-bit   46.2 [ 29.9] wall   47.0 | bf16   56.8 [ 40.1] | 4-bit/bf16 0.81 [0.75]  experts 16.0  clean 1
+  verify   16 requests x 16 tokens, M=20: 4-bit   48.9 [ 32.5] wall   49.7 | bf16   65.6 [ 48.9] | 4-bit/bf16 0.75 [0.67]  experts 20.0  clean 1
+  verify   16 requests x 16 tokens, M=all: 4-bit   54.0 [ 37.8] wall   54.9 | bf16   89.9 [ 73.6] | 4-bit/bf16 0.60 [0.51]  experts 30.7  clean 1
+  verify    4 requests x  8 tokens, M=8: 4-bit   21.4 [ 13.0] wall   32.9 | bf16   26.6 [ 18.0] | 4-bit/bf16 0.80 [0.72]  experts 8.0  clean 1
+  verify    4 requests x  8 tokens, M=12: 4-bit   21.2 [ 12.8] wall   33.3 | bf16   34.5 [ 25.9] | 4-bit/bf16 0.61 [0.49]  experts 12.0  clean 1
+  verify    4 requests x  8 tokens, M=16: 4-bit   23.9 [ 15.6] wall   33.3 | bf16   42.0 [ 33.4] | 4-bit/bf16 0.57 [0.47]  experts 15.7  clean 1
+  verify    4 requests x  8 tokens, M=20: 4-bit   24.7 [ 16.3] wall   33.1 | bf16   48.3 [ 39.7] | 4-bit/bf16 0.51 [0.41]  experts 18.8  clean 1
+  verify    4 requests x  8 tokens, M=all: 4-bit   27.1 [ 18.9] wall   32.6 | bf16   57.1 [ 48.9] | 4-bit/bf16 0.48 [0.39]  experts 23.4  clean 1
+  verify    4 requests x 16 tokens, M=8: 4-bit   21.9 [ 13.4] wall   36.0 | bf16   27.5 [ 18.7] | 4-bit/bf16 0.80 [0.72]  experts 8.0  clean 1
+  verify    4 requests x 16 tokens, M=12: 4-bit   22.7 [ 14.2] wall   35.3 | bf16   35.5 [ 26.7] | 4-bit/bf16 0.64 [0.53]  experts 12.0  clean 1
+  verify    4 requests x 16 tokens, M=16: 4-bit   24.8 [ 16.3] wall   35.3 | bf16   43.5 [ 34.7] | 4-bit/bf16 0.57 [0.47]  experts 15.9  clean 1
+  verify    4 requests x 16 tokens, M=20: 4-bit   26.2 [ 17.7] wall   36.2 | bf16   50.5 [ 41.8] | 4-bit/bf16 0.52 [0.42]  experts 19.5  clean 1
+  verify    4 requests x 16 tokens, M=all: 4-bit   30.0 [ 21.6] wall   35.1 | bf16   62.8 [ 54.4] | 4-bit/bf16 0.48 [0.40]  experts 25.9  clean 1
+full step reproduces the bf16 model's text at {16: 0.9877, 4: 0.9819}
+
+Missing experts on this pod's CPU (Xeon Gold 6342, 7.65 cores allowed), llama.cpp MXFP4 kernels, best setting: 8 threads, repacked weights. Median ms for one MoE layer; output error against float arithmetic 1.1%
+experts |    1 tok    2 tok    4 tok    8 tok   16 tok   32 tok   | loading them instead
+      1 |     0.33     0.49     0.79     1.34     2.49     4.78   | 0.6 ms
+      2 |     0.58     0.90     1.46     2.64     4.94     9.56   | 1.2 ms
+      4 |     1.11     1.72     2.88     5.21    10.37    19.09   | 2.3 ms
+      8 |     2.13     3.35     7.53    10.80    19.44    39.93   | 4.6 ms
+     16 |     3.36     5.32     9.77    16.66    31.74    68.52   | 9.3 ms
+     32 |     6.26    10.85    18.01    34.70    79.27   134.11   | 18.6 ms
+     64 |    13.91    23.12    36.02    73.28   157.43            | 37.1 ms
+tok = tokens per expert. Moving the activations to the CPU and back: 1 tokens 0.03 ms, 4 tokens 0.03 ms, 16 tokens 0.03 ms, 64 tokens 0.05 ms, 128 tokens 0.08 ms, 256 tokens 0.14 ms, 512 tokens 0.26 ms, 768 tokens 0.40 ms
+So the CPU beats loading (0.58 ms per expert) only when a missing expert has about 2 tokens or fewer.
