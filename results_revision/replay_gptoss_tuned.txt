@@ -1,0 +1,51 @@
+planning clock default  error: tokens 8.2%, tokens + experts 1.0%;  mean verify on tuning sub-trees 48.1 ms
+planning clock tokens   error: tokens 8.1%, tokens + experts 0.5%;  mean verify on tuning sub-trees 41.3 ms
+planning clock joint    error: tokens 8.1%, tokens + experts 0.5%;  mean verify on tuning sub-trees 41.3 ms
+planning clock ceiling  error: tokens 8.1%, tokens + experts 0.4%;  mean verify on tuning sub-trees 41.2 ms
+real routings (40): kernel model error default 0.9% (bias +0.2%), tuned 0.7% (bias -0.6%); model's pick reaches 99.4% of the best measured speed; best/default speed x1.18
+kernel fit error, mean over settings 2.8%, default 0.5/2.4%;  verify = 3.40 + 0.0232 m + 1.072 * kernel
+tokens-only table: {8: (16, 32, 256, 32, 4), 16: (16, 32, 256, 32, 4), 24: (16, 32, 256, 32, 4), 32: (16, 32, 256, 32, 4), 33: (16, 32, 256, 32, 4), 48: (32, 32, 256, 8, 4), 64: (32, 64, 256, 8, 8), 96: (32, 64, 256, 8, 8), 128: (64, 32, 128, 8, 8), 256: (128, 64, 128, 1, 8), 512: (128, 64, 64, 8, 8)}
+
+== rate 0.5  test steps 400  requests/step 1.4  clock error 3.6%  bad paths 0
+   method                budget             tok/ms default   tok/ms tuned   kernel gain   tree     E   vs best baseline [95%]
+   static                (8,)                       0.1147         0.1236         +7.7%    8.0  13.7     -5.5% [-7.0, -3.8]
+   a no-experts          ()                         0.1213         0.1307         +7.8%    7.0  12.3     +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('global', 12)             0.1173         0.1246         +6.2%   12.0  13.7     -4.7% [-6.4, -3.2]
+   c EVICT               ()                         0.1206         0.1307         +8.4%    7.9  12.5     -0.1% [-0.6, +0.6]
+   d free-ride true-ID   ()                         0.1209         0.1314         +8.7%   10.0  12.6     +0.5% [-0.2, +1.5]
+   e free-ride table-ID  ()                         0.1158         0.1267         +9.5%   10.2  13.0     -3.1% [-4.6, -1.7]
+   perfect acceptance    ()                            nan         0.1645         +nan%    4.0  11.0    +25.8% [+21.8, +30.1]
+   static own-draft      ('D4', 'N16', 8)           0.1148         0.1237         +7.7%    8.0  13.7     -5.4% [-7.0, -3.7]
+   a + joint kernel      ()                            nan         0.1307         +nan%    7.0  12.3     -0.0% [-0.0, +0.0]
+   a + joint ceiling     ()                            nan         0.1308         +nan%    7.0  12.3     +0.1% [-0.0, +0.2]
+   best baseline = a no-experts;  joint -0.0%
+
+== rate 1.0  test steps 400  requests/step 4.0  clock error 2.8%  bad paths 0
+   method                budget             tok/ms default   tok/ms tuned   kernel gain   tree     E   vs best baseline [95%]
+   static                (8,)                       0.2055         0.2359        +14.8%    8.0  21.2     -3.2% [-4.3, -2.3]
+   a no-experts          ()                         0.2195         0.2438        +11.1%    8.2  20.6     +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('global', 12)             0.2024         0.2364        +16.8%   12.0  20.2     -3.0% [-4.4, -1.6]
+   c EVICT               ()                         0.2108         0.2436        +15.6%   11.7  21.4     -0.1% [-0.9, +0.6]
+   d free-ride true-ID   ()                         0.2200         0.2496        +13.5%   11.0  20.1     +2.4% [+1.4, +3.1]
+   e free-ride table-ID  ()                         0.2060         0.2386        +15.8%    9.8  20.4     -2.1% [-3.0, -1.4]
+   perfect acceptance    ()                            nan         0.3070         +nan%    4.0  18.6    +25.9% [+23.7, +28.5]
+   static own-draft      ('D4', 'N16', 8)           0.2066         0.2372        +14.8%    8.0  21.2     -2.7% [-3.7, -1.8]
+   a + joint kernel      ()                            nan         0.2439         +nan%    8.3  20.7     +0.0% [-0.1, +0.2]
+   a + joint ceiling     ()                            nan         0.2439         +nan%    8.5  20.7     +0.1% [-0.2, +0.3]
+   best baseline = a no-experts;  joint +0.0%
+
+== rate 2.0  test steps 400  requests/step 7.0  clock error 2.3%  bad paths 0
+   method                budget             tok/ms default   tok/ms tuned   kernel gain   tree     E   vs best baseline [95%]
+   static                (8,)                       0.3012         0.3676        +22.1%    8.0  24.9     -2.5% [-3.4, -1.9]
+   a no-experts          ()                         0.3301         0.3771        +14.2%    8.2  24.5     +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('global', 16)             0.2882         0.3595        +24.7%   16.0  24.3     -4.7% [-5.9, -3.4]
+   c EVICT               ()                         0.3129         0.3749        +19.8%   12.7  25.4     -0.6% [-1.2, +0.1]
+   d free-ride true-ID   ()                         0.3301         0.3818        +15.6%   10.5  24.0     +1.2% [+0.6, +1.9]
+   e free-ride table-ID  ()                         0.3142         0.3709        +18.0%    9.1  24.2     -1.7% [-2.2, -1.1]
+   perfect acceptance    ()                            nan         0.4594         +nan%    4.2  23.0    +21.8% [+20.3, +23.7]
+   static own-draft      ('D4', 'N16', 8)           0.3038         0.3714        +22.2%    8.0  24.9     -1.5% [-2.4, -0.9]
+   a + joint kernel      ()                            nan         0.3773         +nan%    8.2  24.6     +0.1% [-0.0, +0.1]
+   a + joint ceiling     ()                            nan         0.3778         +nan%    8.4  24.6     +0.2% [+0.0, +0.3]
+   best baseline = a no-experts;  joint +0.1%
+
+JOINT KERNEL CHOICE: FAIL  {1.0: False, 2.0: False}
