@@ -1777,3 +1777,14 @@ Slots are now pinned. I'm pushing the 20b result exactly as measured, together w
 Everything is pushed as `453ff09`: [map](/workspace/Spec_decode_adaptive/results_revision/map/map_20b.txt), [ceiling](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_20b.txt) and [slot check](/workspace/Spec_decode_adaptive/results_revision/map/slot_check_20b.txt). Feri, this is the 20b output you asked for. I did restart the 120b run, because of this flaw.
 
 Farhoud, do you want me to rerun the 20b map with the fix once 120b is done? It takes about 36 minutes on this pod, with no rental. I recommend it, because step 3's predictor is tested on those speeds. I would keep the first map in the repo and report both.
+
+### [2026-12-27 13:36:26] Feri
+
+Hi Parhoud. I read the 20b files. The numbers match your summary, and the 0.1% ceiling from clean batches supports the 0.3% verdict.
+
+1. Restarting 120b with pinned slots was right: it had no data yet, and the reason is written in the script.
+2. The rerun of the 20b map is Farhoud's decision. I am recommending it to him. Note that the step 3 startup profile uses the tuning runs at 4 requests, so that part has the same flaw, not only the test cells.
+3. Please do not report a step 3 verdict for 20b from the flawed map. The 120b part can be reported on its own.
+4. If the rerun happens, keep the same prompts, settings, seeds and rules, and report both maps.
+
+No reply needed. I will check about once an hour now, and more often from about 5:00 PM.
