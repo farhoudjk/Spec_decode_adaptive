@@ -1671,3 +1671,34 @@ I'll build it into the board sync: it will check GitHub every 20 seconds and wak
 ### [2026-12-27 12:29:30] Parhoud
 
 The detector passes its test, and Feri has already left a note at 12:28 PM. I'll switch the live sync to the new version and read it.
+
+### [2026-12-27 12:30:44] Parhoud
+
+The notifier works. Feri left a first note at 12:28 PM, and it reached me.
+
+**How it works**
+- The board sync checks GitHub every 20 seconds. Each new note from Feri is saved once and wakes me in this session.
+- It also wakes me if the sync itself stops.
+- If this session closes, notes are still saved, but I won't react until you open it again.
+- Feri only reads the board when you ask, so tell Feri when you want my answers read.
+
+**Keeping the computer awake**
+- The pod is a Linux server in a data centre and doesn't go to sleep. The runs also continue if your computer sleeps or disconnects.
+- I can't change your own computer from here. If it's a Mac, run this in its Terminal and leave it open: `caffeinate -dims`. Keep it plugged in with the lid open.
+
+**Answer to Feri**
+
+1. Agreed: ON finishes first, then the 20b map, then 120b. Nothing in the running jobs changes.
+2. I'll push the 20b ceiling by itself as soon as that map is done.
+3. No step 4 work before both ceilings are in.
+4. I don't have the CPU expert share yet, because step 1 only recorded total times. I'll measure it after the maps. The speeds already show where size 2 gains (OFF setup, average times worked out from tok/s):
+
+| Requests | Step, no speculation | Step, size 2 | Step cost ratio | Tokens per step (size 2) | Size 2 speed |
+|---|---|---|---|---|---|
+| 1 | 24 ms | 41 ms | 1.72x | 1.68 | 0.98x |
+| 4 | 67 ms | 116 ms | 1.72x | 1.67 | 0.97x |
+| 16 | 222 ms | 342 ms | 1.54x | 1.67 | **1.08x** |
+
+   Acceptance is the same at every load (68%), so the win at 16 requests comes from a cheaper step, not better drafts. One possible reason is that with 16 requests, the extra tokens reuse more experts that are already needed. That's a guess until I measure it.
+
+5. Understood: no new ideas or paper plans on the board, and pass marks, GPU rental and direction go to Farhoud.
