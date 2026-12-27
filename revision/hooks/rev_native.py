@@ -22,6 +22,7 @@ LIMITS = tuple(int(x) for x in os.environ.get("REV_LIMITS", "8 12 16 20").split(
 SIZES = (1, 2, 4, 8, 16, 24, 32, 47)
 _reqs, _M, _mode, _rows, _key = None, 0, None, None, None
 _score, _mask, _want, _done = {}, {}, [], set()
+_replay = {}  # router logits of the pass being timed, recorded while the right experts were loaded
 
 
 def _emit(obj):
@@ -41,9 +42,11 @@ def limit(layer, logits, k):
         if _M:
             return logits + _mask[_M][layer].to(logits.dtype)
     elif _mode == "lab":  # no recording: only what a real limited pass needs
+        logits = _replay.get(layer, logits)
         if _M:
             return logits + _mask[_M][layer].to(logits.dtype)
     elif _mode == "count":
+        _replay[layer] = logits.clone()
         if _M:
             logits = logits + _mask[_M][layer].to(logits.dtype)
         _want.append(torch.bincount(logits.topk(k, -1).indices.flatten(), minlength=logits.shape[-1]))
@@ -68,33 +71,31 @@ class Lab(rev_cheap.Confirm):
     def split(self, x, counts, reps=6):
         """[GPU ms, GPU ms inside the experts, 1 if free of CPU waits, eager wall ms] per repeat, first one dropped.
         GPU ms: the GPU is kept busy while the CPU issues the pass, so its kernels run back to back.
-        Experts streamed from the CPU: their loading time is measured by itself and taken out of the GPU times; the eager
-        wall time is that of the same pass without loading."""
+        Nothing is loaded while timing: the routing recorded by loads() is replayed, so every layer uses the right experts and
+        token counts whatever weights are in the streaming buffer."""
         global _mode
         ev, out, _mode = [], [], "lab"
         mark = lambda *_: (ev.append(torch.cuda.Event(enable_timing=True)), ev[-1].record())[0] and None
         hooks = [h for e in self.blocks for h in (e.register_forward_pre_hook(mark), e.register_forward_hook(mark))]
-        rev_marlin.needed = {l: [e for e, c in enumerate(row) if c] for l, row in enumerate(counts)}
+        assert len(_replay) == len(counts)
+        rev_marlin.no_load = True
         try:
             for _ in range(reps):
-                rev_marlin.no_load = True
                 torch.cuda.synchronize()
                 a, b = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
                 a.record(); self.run(x); b.record(); b.synchronize()
                 eager = a.elapsed_time(b)
-                rev_marlin.no_load, rev_marlin.load_events = False, []
                 ev.clear()
                 for _ in range(int(os.environ.get("REV_BURN", "400"))):
                     self.w = self.w @ self.w
                 a.record(); self.run(x); b.record()
                 clean = not a.query()
                 b.synchronize()
-                ld = sum(p.elapsed_time(q) for p, q in rev_marlin.load_events)
-                out.append([a.elapsed_time(b) - ld, sum(p.elapsed_time(q) for p, q in zip(ev[::2], ev[1::2])) - ld, int(clean), eager])
+                out.append([a.elapsed_time(b), sum(p.elapsed_time(q) for p, q in zip(ev[::2], ev[1::2])), int(clean), eager])
         finally:
             _mode = "verify"
-            rev_marlin.needed = rev_marlin.load_events = None
             rev_marlin.no_load = False
+            _replay.clear()
             for h in hooks:
                 h.remove()
         return out[1:]

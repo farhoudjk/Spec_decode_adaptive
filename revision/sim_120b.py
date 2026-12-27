@@ -15,6 +15,8 @@ Pass mark and data rules: run_120b.py. The rules below were written before any 1
  - Clocks: (1) real wall time: cheap passes take their measured eager wall time, and in a full step no layer is faster than
    the CPU can issue it. (2) GPU time, which is what a server with CUDA graphs gets. The user's earlier rule is kept:
    a cell passes only if (c) reaches 1.20x in BOTH, so an eager-mode CPU floor cannot decide the result.
+Measurement fix, made before any simulation was run: the first timed passes with trees of 8 also streamed experts in, so the
+CPU held the GPU up and the check "pass free of CPU waits" failed. They were measured again without loading (retime_*).
 Reported, not judged: 64 and 84 slots; (c) with its missing experts on the CPU."""
 import collections
 import glob
@@ -123,6 +125,11 @@ def prepare():
         for r in map(json.loads, open(f"{big}/raw.native_N{N}")):
             if "score" in r:
                 score[N, r["key"]] = np.array(r["score"])
+            for c in r.get("cells", ()) if N != 8 else ():
+                m = np.median(c["ms"], 0)
+                assert m[2] > .5, "pass not free of CPU waits"
+                cells.append(dict(c, n=r["n"], total=m[0], moe=m[1], eager=m[3]))
+        for r in map(json.loads, open(f"{big}/raw.retime_native_N8")) if N == 8 else ():
             for c in r.get("cells", ()):
                 m = np.median(c["ms"], 0)
                 assert m[2] > .5, "pass not free of CPU waits"

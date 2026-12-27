@@ -1,5 +1,5 @@
 """Step 2: gpt-oss-120b, native 4-bit (MXFP4, Marlin kernel), 128 experts, 36 layers, EAGLE3 head lmsys/EAGLE3-gpt-oss-120b-bf16.
-python3 revision/run_120b.py prompts | run 8 | run 16 | run 32      ->  results_revision/big/
+python3 revision/run_120b.py prompts | run 8 | run 16 | run 32 | time 8      ->  results_revision/big/
 
 RULES, written and pushed before any 120b data exists. PASS MARK (fixed by the user): (c) >= 1.20x over the best of a, b, d
 at 32 AND 48 slots, at 4 AND 16 requests: all four cells. Slots are a condition, not a knob. No rescue. Real wall time.
@@ -57,13 +57,14 @@ def prompts():
     print(len(pool), "new prompts, median", int(np.median([len(x) for x in pool])), "tokens")
 
 
-def launch(N):
-    streamed = int(os.environ.get("GPU_LAYERS", "16"))  # 0 = all experts on the GPU (80 GB)
-    env = {"REV_MARLIN": "1", "REV_TREE_OUT": f"{out}/raw.steps_N{N}", "REV_NATIVE": f"{out}/raw.native_N{N}",
+def launch(N, tag=""):
+    streamed = int(os.environ.get("GPU_LAYERS", "18"))  # 0 = all experts on the GPU (80 GB)
+    env = {"REV_MARLIN": "1", "REV_TREE_OUT": f"{out}/raw.{tag}steps_N{N}", "REV_NATIVE": f"{out}/raw.{tag}native_N{N}",
            "REV_LIMITS": " ".join(map(str, LIMITS)), "SGLANG_SWA_EVICTION_INTERVAL": "32", "REV_GPU_LAYERS": str(streamed)}
-    proc = server.launch(C.PORT, f"{out}/server_N{N}.log", env, [
+    proc = server.launch(C.PORT, f"{out}/{tag}server_N{N}.log", env, [
         "--moe-runner-backend", "marlin", "--mem-fraction-static", os.environ.get("BIG_MEM", "0.93"), "--max-running-requests", "16",
-        "--disable-radix-cache", "--skip-server-warmup", "--watchdog-timeout", "7200", "--cuda-graph-backend-decode", "disabled",
+        "--disable-radix-cache", "--skip-server-warmup", "--watchdog-timeout", "7200", "--model-loader-extra-config", '{"enable_multithread_load": false}',
+        "--weight-loader-drop-cache-after-load", "--cuda-graph-backend-decode", "disabled",
         "--cuda-graph-backend-prefill", "disabled", "--chunked-prefill-size", "8192", "--max-prefill-tokens", "8192", "--dtype", "bfloat16",
         "--speculative-algorithm", "EAGLE3", "--speculative-draft-model-path", DRAFT, "--speculative-num-steps", "4",
         "--speculative-eagle-topk", "8", "--speculative-num-draft-tokens", str(N)], model=MODEL)
@@ -132,6 +133,22 @@ def run(N):
         server.stop_server(proc, C.PORT)
 
 
+def timed(N):
+    """only the timed passes, with the corrected timing (loading kept out of the timed passes)"""
+    for f in glob.glob(f"{out}/raw.retime_*_N{N}*"):
+        os.remove(f)
+    proc = launch(N, "retime_")
+    try:
+        plan = json.load(open(f"{out}/raw.plan.json"))
+        for n in (16, 4):
+            for n_, b, ids in [p for p in plan if p[0] == n and p[1].startswith("tune")][:3]:
+                t = time.time()
+                C.post(ids, 8, [f"conf|n{n}|{b}|{i}" for i in range(n)], timeout=3000)
+                print(f"tree {N}, {n} requests, {b}: {time.time() - t:.0f} s", flush=True)
+    finally:
+        server.stop_server(proc, C.PORT)
+
+
 if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
-    prompts() if sys.argv[1] == "prompts" else run(int(sys.argv[2]))
+    prompts() if sys.argv[1] == "prompts" else {"run": run, "time": timed}[sys.argv[1]](int(sys.argv[2]))
