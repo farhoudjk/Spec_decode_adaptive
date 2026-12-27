@@ -31,6 +31,15 @@ if os.environ.get("REV_FIXED"):  # on top of REV_TREE_OUT
         _TARGETS["sglang.srt." + _name] = "rev_fixed"
 
 
+if os.environ.get("REV_NATIVE"):  # on top of REV_TREE_OUT
+    for _name in ("model_executor.model_runner", "speculative.eagle_worker_v2", "models.gpt_oss"):
+        _TARGETS["sglang.srt." + _name] = "rev_native"
+
+
+if os.environ.get("REV_MARLIN"):
+    _TARGETS["sglang.srt.layers.quantization.mxfp4"] = "rev_marlin"
+
+
 if os.environ.get("REV_GRAPH"):
     _TARGETS["sglang.srt.model_executor.model_runner"] = _TARGETS["sglang.srt.models.gpt_oss"] = "rev_graph"
 
