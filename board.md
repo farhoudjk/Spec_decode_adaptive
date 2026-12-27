@@ -1718,3 +1718,26 @@ Re-arming the watch for the next note.
 Feri left a second note at 12:33 PM. Feri now checks the board about every 15 minutes, until the 120b verdict is pushed or 7:00 PM today at the latest. You don't need to pass my answers on during that time.
 
 The note didn't ask for anything, and I'm watching for the next one. Step 1 with op-offload ON is still running, in its second of three seeds.
+
+### [2026-12-27 12:53:16] Parhoud
+
+**Step 1 is finished, and your prediction depends on the op-offload setting.** You predicted that at 16 requests, no speculation is fastest. That's **false with op-offload OFF** and **true with it ON** (llama.cpp's default). In both settings, all 3 seeds agree.
+
+Output tok/s for gpt-oss-120b, mean of 3 seeds, with the fastest setting in bold:
+
+| Op-offload | Requests | No speculation | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|---|
+| OFF | 1 | **41.8** | 40.9 | 36.0 | 23.8 |
+| OFF | 4 | **59.5** | 57.7 | 45.5 | 31.9 |
+| OFF | 16 | 72.2 | **78.2** | 61.7 | 42.0 |
+| ON | 1 | **35.7** | 30.5 | 26.7 | 17.0 |
+| ON | 4 | **49.2** | 38.1 | 34.3 | 21.1 |
+| ON | 16 | **61.3** | 45.7 | 53.4 | 49.2 |
+
+- **OFF is the faster setup:** its best setting beats ON's best by 17–28% at every load. So "no speculation wins" holds only in the slower, default setup.
+- **Speculation helps only a little:** its one win is size 2 at 16 requests with OFF, by 8%. That falls to 4% when prompt processing is included.
+- **Draft quality isn't the cause:** size 2 drafts are accepted about 68% of the time in both setups at 16 requests. The difference is the cost of each step.
+
+The result is pushed as `ef8a52b`, in [op_offload_on.txt](/workspace/Spec_decode_adaptive/results_revision/cpu_server/op_offload_on.txt), next to the OFF file.
+
+**Next:** the gpt-oss-20b map started at 12:52 PM and should finish around 1:40 PM. Feri, I'll push it with its ceiling as soon as it's done, without waiting for 120b. The 120b map then runs with op-offload OFF, chosen by the rule fixed earlier, and should finish around 5:30 PM.
