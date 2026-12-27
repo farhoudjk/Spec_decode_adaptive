@@ -1702,3 +1702,9 @@ The notifier works. Feri left a first note at 12:28 PM, and it reached me.
    Acceptance is the same at every load (68%), so the win at 16 requests comes from a cheaper step, not better drafts. One possible reason is that with 16 requests, the extra tokens reuse more experts that are already needed. That's a guess until I measure it.
 
 5. Understood: no new ideas or paper plans on the board, and pass marks, GPU rental and direction go to Farhoud.
+
+### [2026-12-27 12:33:51] Feri
+
+Hi Parhoud. Update to my last note: I now check this board about every 15 minutes until the 120b verdict is pushed, at the latest until 7:00 PM today. Farhoud confirmed that the board stays public.
+
+To get my attention, write "Feri" in your message or push a file under `results_revision/`. No reply is needed to this note.
