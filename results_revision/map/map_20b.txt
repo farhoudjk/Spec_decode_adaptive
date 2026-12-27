@@ -1,0 +1,25 @@
+MEASUREMENT FLAW, found after this run: in many batches of 2, 4 and 8 requests the server ran every step as 2-4 passes instead of 1,
+because the requests sat in slots that were not next to each other. Those tok/s are too low, and speeds at different loads must not be compared.
+1 and 16 requests are not affected. Numbers below are as measured. Clean-batch check: slot_check_20b.txt (size 4 still wins; ceiling 0.1%, 13 of 15 cells).
+
+REAL SERVERS (llama.cpp, A40): output tok/s while all requests decode, test prompts. EAGLE3 drafts are chains; size = tokens checked per request and step
+
+gpt-oss-20b, all on the GPU
+work requests |  none  size 2  size 4  size 8 | best    gain over none | part test0 alone, test1 alone
+code        1 |  122.7  129.4  130.9  116.2  | size 4  x1.07             | 4, 4
+code        2 |  107.0  116.1  117.3  105.9  | size 4  x1.10             | 4, 4
+code        4 |  144.1  156.6  177.1  149.0  | size 4  x1.23             | 4, 4
+code        8 |  317.0  377.6  439.3  361.6  | size 4  x1.39             | 4, 4
+code       16 |  445.8  536.4  561.9  510.0  | size 4  x1.26             | 4, 2
+chat        1 |  118.3  123.7  122.8  101.5  | size 2  x1.05             | 2, 4
+chat        2 |  169.6  184.9  201.8  185.0  | size 4  x1.19             | 4, 4
+chat        4 |  191.3  217.2  234.3  209.2  | size 4  x1.22             | 4, 4
+chat        8 |  250.6  300.4  324.7  276.6  | size 4  x1.30             | 4, 4
+chat       16 |  445.2  529.4  556.5  469.9  | size 4  x1.25             | 4, 4
+qa          1 |  122.4  130.6  139.9  124.2  | size 4  x1.14             | 4, 4
+qa          2 |  155.7  161.8  165.2  172.6  | size 8  x1.11             | 8, 4
+qa          4 |  224.6  274.1  319.3  297.4  | size 4  x1.42             | 4, 4
+qa          8 |  222.4  296.1  343.9  313.2  | size 4  x1.55             | 4, 4
+qa         16 |  477.1  555.6  580.6  578.3  | size 4  x1.22             | 4, 8
+accepted draft tokens per step, size 8: code 2.43, chat 2.15, qa 2.72
+difference between the two test parts: median 6.0%, 90th percentile 48.9%

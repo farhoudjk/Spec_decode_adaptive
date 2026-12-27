@@ -9,10 +9,15 @@ Settings: no speculation (no draft model loaded), EAGLE3 with 2, 4, 8 tokens che
 Prompts: at most 350 tokens, none used in an earlier run. Three separate parts per workload: "tune", "test0", "test1", with no
  prompt in two parts. Every setting gets the same prompts. A cell's test speed pools test0 and test1.
 Load: closed batches, 256 tokens each, greedy, no early stop. Batches per part: 4, 3, 2, 2, 1 for 1, 2, 4, 8, 16 requests.
-Speed: output tok/s while all requests of the batch are decoding. The server restarts for every part and setting, random order."""
+Speed: output tok/s while all requests of the batch are decoding. The server restarts for every part and setting, random order.
+
+MEASUREMENT FIX, 2026-12-27, after the first 20b map and before any 120b data: llama.cpp puts requests in one pass only if their slot
+numbers are consecutive (llama-batch.cpp, split_equal). The server's own slot choice left gaps, so many batches of 2, 4 and 8 requests ran
+every step as 2-4 passes. Requests of a batch now use slots 0..n-1 (id_slot), and the run stops if a batch did not. Nothing else changed."""
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import threading
@@ -105,7 +110,7 @@ def one(ids, gen, res, i, port=PORT, extra=None):
 
 def batch(ps, gen=GEN, port=PORT):
     res, t0 = [None] * len(ps), time.time()
-    th = [threading.Thread(target=one, args=(p, gen, res, i, port)) for i, p in enumerate(ps)]
+    th = [threading.Thread(target=one, args=(p, gen, res, i, port, {"id_slot": i})) for i, p in enumerate(ps)]
     [t.start() for t in th]
     [t.join() for t in th]
     assert all(r and len(r["times"]) >= gen - 1 for r in res), [r and len(r["times"]) for r in res]
@@ -135,6 +140,11 @@ def run(setup, offload):
                         rows.append({"setup": setup, "offload": offload, "part": part, "size": size, "work": w, "n": n, **batch(ps[w][part][i + j * n:i + (j + 1) * n])})
             finally:
                 R.stop(p)
+            slots, k = [int(m) for m in re.findall(r"launch_slot_: id\s+(\d+)", open(f"{OUT}/server_{setup}_{part}_{size}.log").read())], 2
+            assert len(slots) == 2 + sum(r["n"] for r in rows), "slot log incomplete"
+            for r in rows:
+                assert sorted(slots[k:k + r["n"]]) == list(range(r["n"])), ("requests not in slots 0..n-1", r["work"], r["n"])
+                k += r["n"]
             with open(path, "a") as f:
                 f.writelines(json.dumps(r) + "\n" for r in rows)
             print(f"[{(time.time() - t0) / 60:5.1f} min] {setup} {part} size {size}: {time.time() - t:.0f} s", flush=True)

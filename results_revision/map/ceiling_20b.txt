@@ -1,0 +1,10 @@
+
+20b: best fixed setting from tuning prompts: size 4
+  gain of the best setting over it, %       1 req     2 req     4 req     8 req    16 req     mean
+  code                                        0.0       0.0       0.0       0.0       0.0      0.0
+  chat                                        0.7       0.0       0.0       0.0       0.0      0.1
+  qa                                          0.0       4.5       0.0       0.0       0.0      0.9
+  mean                                        0.2       1.5       0.0       0.0       0.0      0.3
+  CEILING 0.3%   (not used by the rule: summed tok/s 0.2%; picked on one test part, measured on the other -0.6%)
+
+STOP RULE: needs both setups, finished: ['20b']
