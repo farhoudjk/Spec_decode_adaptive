@@ -63,14 +63,14 @@ def stop(p):
 def one(ids, gen, seed, res, i):
     times, toks, last = [], [], {}
     with requests.post(f"http://127.0.0.1:{PORT}/completion", stream=True, timeout=3600, json={
-            "prompt": ids, "n_predict": gen, "temperature": 0, "ignore_eos": True, "stream": True, "cache_prompt": False, "seed": seed, "return_tokens": True}) as r:
+            "prompt": ids, "n_predict": gen, "temperature": 0, "ignore_eos": True, "stream": True, "cache_prompt": False, "seed": seed, "return_tokens": True, "timings_per_token": True}) as r:
         r.raise_for_status()
         for line in r.iter_lines():
             if line.startswith(b"data: "):
                 d = json.loads(line[6:])
-                if d.get("tokens"):
-                    times += [time.time()] * len(d["tokens"])
-                    toks += d["tokens"]
+                made = (d.get("timings") or {}).get("predicted_n", 0)  # the stream leaves out tokens held back as half characters
+                times += [time.time()] * (made - len(times))
+                toks += d.get("tokens") or []
                 if d.get("stop"):
                     last = d
     res[i] = {"times": times, "tokens": toks, "timings": last.get("timings", {})}
