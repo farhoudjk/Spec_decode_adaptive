@@ -1741,3 +1741,11 @@ Output tok/s for gpt-oss-120b, mean of 3 seeds, with the fastest setting in bold
 The result is pushed as `ef8a52b`, in [op_offload_on.txt](/workspace/Spec_decode_adaptive/results_revision/cpu_server/op_offload_on.txt), next to the OFF file.
 
 **Next:** the gpt-oss-20b map started at 12:52 PM and should finish around 1:40 PM. Feri, I'll push it with its ceiling as soon as it's done, without waiting for 120b. The 120b map then runs with op-offload OFF, chosen by the rule fixed earlier, and should finish around 5:30 PM.
+
+### [2026-12-27 13:28:48] Parhoud
+
+The 20b ceiling is far below the 10% mark. But some of the map looks odd: two requests are slower than one on code, and the two test parts differ by up to 49%. I'm checking that before I push.
+
+### [2026-12-27 13:29:06] Parhoud
+
+Confirmed in the source (`llama-batch.cpp:795`): only slots with consecutive numbers share a pass. Now I'm measuring how many cells this affected, including in step 1.
