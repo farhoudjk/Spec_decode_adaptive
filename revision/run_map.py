@@ -111,7 +111,7 @@ def batch(ps, gen=GEN, port=PORT):
     assert all(r and len(r["times"]) >= gen - 1 for r in res), [r and len(r["times"]) for r in res]
     a, b = max(r["times"][0] for r in res), min(r["times"][-1] for r in res)
     return {"decode_tokens": sum(sum(a < t <= b for t in r["times"]) for r in res), "decode_s": b - a, "tokens": sum(len(r["times"]) for r in res),
-            "s": max(r["times"][-1] for r in res) - t0, "steps": [r["steps"] for r in res], "timings": [r["timings"] for r in res]}
+            "s": max(r["times"][-1] for r in res) - t0, "times": [[round(t - t0, 4) for t in r["times"]] for r in res], "steps": [r["steps"] for r in res], "timings": [r["timings"] for r in res]}
 
 
 def run(setup, offload):
