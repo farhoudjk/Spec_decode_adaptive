@@ -10,6 +10,9 @@ Rules
 - Every policy is judged by the same clock: verify time fitted on measured (tokens, true distinct experts), plus the
   draft/other time actually measured in that step (the full tree is always drafted).
 - First third of each pool cell = tuning (probability calibration, EcoSpec budget, time fits). Rest = test.
+- Static is reported twice. "static" (old) pays the largest tree's draft time. "static own-draft" (new) is a real launch
+  shape: only nodes that shape could draft (depth <= D), paying the draft time measured for that shape's own cells.
+  Verdicts are printed for both baselines sets; the pass marks themselves are unchanged.
 - EcoSpec (b) gets its strongest form: true IDs, batch-wide buffer, best budget per load, best of two budget styles.
 Limits: selection time is not charged; later states are those of the full tree, not of the policy."""
 import argparse
@@ -88,6 +91,7 @@ class Step:
         self.verify_ms, self.other_ms = r["verify_ms"], max(0.0, r["step_ms"] - r["verify_ms"])
         self.E = union(self.true.reshape(n * N, self.L, -1))
         self.m, self.queue = n * N, len(r["queue"] or [])
+        self.depth = self.anc.sum(2) - 1
 
 
 def union(mask):
@@ -128,6 +132,29 @@ def static(s, P, k):
     order = np.argsort(-P, 1, kind="stable")
     np.put_along_axis(sel, order[:, :k], True, 1)
     return sel
+
+
+class DraftTime:
+    """Draft + other ms of a launch shape (depth, tree tokens) as a line in requests per step, fitted to per-n medians."""
+
+    def __init__(self, cells):
+        self.fit = {}
+        for shape, steps in cells.items():
+            n = np.array([len(r["rids"]) for r in steps]); y = np.array([r["step_ms"] - r["verify_ms"] for r in steps])
+            u = np.array([v for v in np.unique(n) if (n == v).sum() >= 5])
+            med = np.array([np.median(y[n == v]) for v in u]); w = np.sqrt([(n == v).sum() for v in u])
+            self.fit[shape] = np.polyfit(u, med, 1, w=w) if len(u) > 1 else np.array([0.0, med[0]])
+
+    def ms(self, shape, n):
+        return float(np.polyval(self.fit[shape], n))
+
+    def saving(self, shape, pool, n):
+        """ms this shape saves per step against the pool's tree; the step keeps its own measured noise."""
+        return self.ms(pool, n) - self.ms(shape, n)
+
+
+def static_shape(s, P, depth, k):
+    return static(s, np.where(s.depth <= depth, P, -1.0), k)
 
 
 def no_experts(s, P, clock):
@@ -207,7 +234,8 @@ def free_ride(s, P, mask, clock):
         gain = np.einsum("qvu,qu->qv", s.anc, P * un)
         dm = np.einsum("qvu,qu->qv", s.anc.astype(np.int32), un.astype(np.int32))
         cm, ce = clock.slopes(sel.sum() + 1)
-        ratio = np.where(sel, -1, gain / (cm * dm + ce * de))
+        with np.errstate(invalid="ignore"):  # 0/0 only on nodes already selected
+            ratio = np.where(sel, -1, gain / (cm * dm + ce * de))
         q, v = np.unravel_index(np.argmax(ratio), ratio.shape)
         if ratio[q, v] < 0.4 * best_rate:
             break
@@ -219,10 +247,10 @@ def free_ride(s, P, mask, clock):
     return best
 
 
-def judge(s, sel, clock):
+def judge(s, sel, clock, saved_ms=0.0):
     assert sel[:, 0].all()
     E = union(s.true[sel])
-    return float((s.acc & sel).sum()), float(clock.experts(sel.sum(), E) + s.other_ms), int(sel.sum()), float(E)
+    return float((s.acc & sel).sum()), float(clock.experts(sel.sum(), E) + max(0.0, s.other_ms - saved_ms)), int(sel.sum()), float(E)
 
 
 class Calib:
@@ -285,7 +313,13 @@ def one(i):
         out[("e free-ride table-ID",)] = free_ride(s, P, guess, clock)
         for key, x in ecospec(s, P, guess, [k for k in G["gammas"] if k <= s.N]).items():
             out[("b' EcoSpec table-ID",) + key] = x
-    return {k: judge(s, v, clock) for k, v in out.items()}
+    res = {k: judge(s, v, clock) for k, v in out.items()}
+    for (d, n), pool in ((x, G["pool"]) for x in G["draft"].fit):
+        for k in G["ks"]:
+            if k <= n:
+                res[("static own-draft", f"D{d}", f"N{n}", k)] = judge(
+                    s, static_shape(s, P, d, k), clock, G["draft"].saving((d, n), pool, s.n))
+    return res
 
 
 def main():
@@ -294,10 +328,14 @@ def main():
     ap.add_argument("--n-experts", type=int, default=32)
     ap.add_argument("--max-steps", type=int, default=400, help="steps replayed per load and split")
     a = ap.parse_args()
-    cells = {}
+    cells, by_shape = {}, {}
     for path in sorted(glob.glob(os.path.join(a.dir, "*.pkl.*"))):
         m = re.match(r"(pool|calib|table)_D(\d+)_W(\d+)_N(\d+)_rate([\d.]+)\.pkl", os.path.basename(path))
         cells[m.group(1), int(m.group(4)), float(m.group(5))] = read(path)[1][5:]
+        by_shape.setdefault((int(m.group(2)), int(m.group(4))), []).extend(cells[m.group(1), int(m.group(4)), float(m.group(5))])
+    G["draft"], G["pool"] = DraftTime(by_shape), max(by_shape, key=lambda x: x[1])
+    print("draft+other ms at 1/4/8/16 requests:", {f"D{d}N{n}": [round(G["draft"].ms((d, n), q), 1) for q in (1, 4, 8, 16)]
+                                                   for d, n in by_shape})
     raw = {k: [r for r in v] for k, v in cells.items() if k[0] != "table"}
     split = {k: (v[:len(v) // 3], v[len(v) // 3:]) for k, v in raw.items()}
     thin = lambda v: [v[i] for i in np.unique(np.linspace(0, len(v) - 1, min(a.max_steps, len(v))).astype(int))]
@@ -310,7 +348,7 @@ def main():
     tab = [r for k, v in cells.items() if k[0] == "table" for r in v]
     G["table"] = Table(tab, a.n_experts, tab[0]["experts"].shape[-1]) if tab else None
     print(f"clock: {np.round(clock.we, 3)} (1, m, E, h, hE)")
-    verdict_d, verdict_e = [], []
+    verdict = {v: ([], []) for v in ("old static", "new static")}
     for key in sorted(k for k in split if k[0] == "pool"):
         tu, te = (build(thin(v)) for v in split[key])
         if len(te) < LOADS_MIN_STEPS:
@@ -339,7 +377,9 @@ def main():
               + f"\n   verify {np.mean([s.verify_ms for s in te]):.1f} ms, draft+other {np.mean([s.other_ms for s in te]):.1f} ms")
         base = [n for n in pick if n[0] in "sabc" and not n.startswith("b'")]
         r = {n: rate(rows, k) for n, k in pick.items()}
-        top = max(base, key=r.get)
+        tops = {"old static": max((n for n in base if n != "static own-draft"), key=r.get),
+                "new static": max(base, key=r.get)}
+        top = tops["new static"]
         rng, blocks = np.random.default_rng(0), np.array_split(np.arange(len(rows)), max(5, len(rows) // 20))
         for n, k in pick.items():
             boot = []
@@ -351,13 +391,13 @@ def main():
             print(f"   {n:22s}{str(k[1:]):18s} tok/ms {r[n]:.4f}  tokens/req {np.sum([x[k][0] for x in rows]) / sum(s.n for s in te):.2f}"
                   f"  tree {np.sum([x[k][2] for x in rows]) / sum(s.n for s in te):5.1f}  E {np.mean([x[k][3] for x in rows]):5.1f}"
                   f"  vs best baseline {100 * (r[n] / r[top] - 1):+5.1f}% [{lo:+.1f}, {hi:+.1f}]")
-        gd = r["d free-ride true-ID"] / r[top] - 1
-        verdict_d.append(gd >= .10)
-        if G["table"]:
-            verdict_e.append(gd > 0 and r["e free-ride table-ID"] / r[top] - 1 >= gd / 2)
-        print(f"   best baseline: {top}")
-    print("\nD", "PASS" if verdict_d and all(verdict_d) else "FAIL", verdict_d,
-          "  E", "PASS" if verdict_e and all(verdict_e) else "FAIL", verdict_e)
+        for v, t in tops.items():
+            gd, ge = r["d free-ride true-ID"] / r[t] - 1, r.get("e free-ride table-ID", 0) / r[t] - 1
+            verdict[v][0].append(bool(gd >= .10))
+            verdict[v][1].append(bool(gd > 0 and ge >= gd / 2))
+            print(f"   {v}: best baseline = {t:22s} D {gd * 100:+.1f}%  E {ge * 100:+.1f}%")
+    for v, (d, e) in verdict.items():
+        print(f"\n[{v}]  D {'PASS' if d and all(d) else 'FAIL'} {d}   E {'PASS' if e and all(e) else 'FAIL'} {e}")
 
 
 if __name__ == "__main__":
