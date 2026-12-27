@@ -1,0 +1,36 @@
+clock: [  5.955   0.04    2.302 -14.161   1.073] (1, m, E, h, hE)
+
+== rate 0.5  tree 32  test steps 400  requests/step 1.4  queued 0.0  clock error 1.7%  bad paths 0  table hit 62%
+   verify 52.9 ms, draft+other 6.7 ms
+   static                (8,)               tok/ms 0.1113  tokens/req 3.51  tree   8.0  E  13.7  vs best baseline  -4.3% [-5.9, -2.7]
+   a no-experts          ()                 tok/ms 0.1163  tokens/req 3.50  tree   7.6  E  12.8  vs best baseline  +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('global', 8)      tok/ms 0.1135  tokens/req 3.37  tree   8.0  E  12.6  vs best baseline  -2.4% [-3.8, -1.0]
+   c EVICT               ()                 tok/ms 0.1160  tokens/req 3.53  tree   8.0  E  13.0  vs best baseline  -0.3% [-1.2, +0.7]
+   d free-ride true-ID   ()                 tok/ms 0.1176  tokens/req 3.54  tree  10.5  E  12.8  vs best baseline  +1.1% [+0.3, +2.1]
+   e free-ride table-ID  ()                 tok/ms 0.1126  tokens/req 3.50  tree  11.1  E  13.4  vs best baseline  -3.2% [-4.9, -1.4]
+   b' EcoSpec table-ID   ('quota', 8)       tok/ms 0.1082  tokens/req 3.29  tree   8.0  E  13.0  vs best baseline  -6.9% [-8.9, -4.8]
+   best baseline: a no-experts
+
+== rate 1.0  tree 32  test steps 400  requests/step 4.0  queued 0.0  clock error 2.5%  bad paths 0  table hit 60%
+   verify 78.6 ms, draft+other 7.6 ms
+   static                (6,)               tok/ms 0.2033  tokens/req 3.31  tree   6.0  E  20.3  vs best baseline  -6.0% [-7.9, -4.1]
+   a no-experts          ()                 tok/ms 0.2163  tokens/req 3.45  tree   7.3  E  20.6  vs best baseline  +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('quota', 8)       tok/ms 0.1986  tokens/req 3.27  tree   8.0  E  19.8  vs best baseline  -8.2% [-10.2, -5.6]
+   c EVICT               ()                 tok/ms 0.2062  tokens/req 3.63  tree  10.4  E  21.2  vs best baseline  -4.7% [-6.8, -2.5]
+   d free-ride true-ID   ()                 tok/ms 0.2182  tokens/req 3.37  tree   9.2  E  19.4  vs best baseline  +0.9% [-0.4, +2.2]
+   e free-ride table-ID  ()                 tok/ms 0.2030  tokens/req 3.28  tree   9.4  E  20.2  vs best baseline  -6.2% [-7.8, -4.4]
+   b' EcoSpec table-ID   ('global', 16)     tok/ms 0.1885  tokens/req 3.60  tree  16.0  E  22.1  vs best baseline -12.9% [-14.7, -11.1]
+   best baseline: a no-experts
+
+== rate 2.0  tree 32  test steps 400  requests/step 7.0  queued 0.0  clock error 2.4%  bad paths 0  table hit 62%
+   verify 94.3 ms, draft+other 8.9 ms
+   static                (6,)               tok/ms 0.2995  tokens/req 3.49  tree   6.0  E  24.2  vs best baseline  -8.2% [-9.5, -7.0]
+   a no-experts          ()                 tok/ms 0.3264  tokens/req 3.59  tree   7.5  E  24.1  vs best baseline  +0.0% [+0.0, +0.0]
+   b EcoSpec true-ID     ('global', 16)     tok/ms 0.3019  tokens/req 3.75  tree  16.0  E  24.3  vs best baseline  -7.5% [-8.8, -6.3]
+   c EVICT               ()                 tok/ms 0.3100  tokens/req 3.86  tree  11.8  E  25.2  vs best baseline  -5.0% [-6.3, -3.8]
+   d free-ride true-ID   ()                 tok/ms 0.3284  tokens/req 3.64  tree  11.4  E  23.2  vs best baseline  +0.6% [-0.1, +1.3]
+   e free-ride table-ID  ()                 tok/ms 0.3093  tokens/req 3.56  tree  10.5  E  24.0  vs best baseline  -5.2% [-6.3, -4.0]
+   b' EcoSpec table-ID   ('quota', 16)      tok/ms 0.2843  tokens/req 3.73  tree  16.0  E  25.8  vs best baseline -12.9% [-14.2, -11.3]
+   best baseline: a no-experts
+
+D FAIL [False, False, False]   E FAIL [False, False, False]
