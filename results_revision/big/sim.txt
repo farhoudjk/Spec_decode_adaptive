@@ -1,0 +1,48 @@
+gpt-oss-120b, native 4-bit, offloaded experts, SIMULATED from times measured on: A40 pod (PRELIMINARY: the judged run needs the 80 GB GPU)
+
+1. Cheap tokens before the first mismatch (of 32), test prompts. GPU experts FIXED since the last full step
+requests slots |  mean  median | none right  all 32 right
+      16    32 |   7.4     5.0 |        10%            3%
+      16    48 |  10.3     8.0 |         7%            6%
+      16    64 |  12.8    10.0 |         4%           11%
+      16    84 |  16.6    16.0 |         3%           21%
+       4    32 |   7.1     4.0 |        15%            2%
+       4    48 |  10.5     8.0 |         6%            8%
+       4    64 |  12.6     9.0 |         9%           14%
+       4    84 |  15.4    11.0 |         4%           16%
+
+2. Measured ms per pass, GPU (eager wall)
+  16 requests, one token : M=32 41 (49)  M=48 48 (50)  M=64 52 (53)  M=84 54 (55)  M=all 54 (55)
+  16 requests, tree of 8 : M=32 103 (104)  M=48 103 (104)  M=64 118 (118)  M=84 126 (127)  M=all 136 (137)
+  16 requests, tree of 16: M=32 119 (120)  M=48 123 (124)  M=64 135 (136)  M=84 147 (147)  M=all 160 (161)
+     full step confirming 1: 71  2: 82  4: 102  8: 138  16: 165  24: 215  32: 218  47: 275
+   4 requests, one token : M=32 24 (49)  M=48 25 (49)  M=64 25 (49)  M=84 25 (49)  M=all 25 (48)
+   4 requests, tree of 8 : M=32 42 (49)  M=48 48 (50)  M=64 50 (52)  M=84 52 (53)  M=all 55 (55)
+   4 requests, tree of 16: M=32 59 (60)  M=48 64 (65)  M=64 68 (69)  M=84 70 (71)  M=all 74 (75)
+     full step confirming 1: 33  2: 39  4: 47  8: 61  16: 85  24: 106  32: 124  47: 164
+  GPU expert model error 5.4%. CPU (8 threads, repacked): 0.16 + 0.071 x experts + 0.1396 x token-expert pairs ms per layer, error 7%. Loading one expert 0.63 ms. Extra slots for (b): 4
+
+3. REAL WALL TIME, tokens per second, test prompts
+slots requests |     (a)     (b)   (d):a   (d):b |     (c) | (c) / best of a,b,d [95%]   on tuning | (c) with CPU, not judged | settings
+   32       16 |    41.6    55.9    84.7    89.6 |    58.7 | x0.655 [0.610, 0.703]        x0.671    |       78.0 x0.871        | a: 4,0.8,False; b: 32,5,True; da: 1,0.8; db: 32,1,False; c: 32,8,4,False; dc: 32,8,1,False
+   32        4 |    32.3    34.8    66.3    57.3 |    32.8 | x0.495 [0.434, 0.553]        x0.580    |       64.0 x0.964        | a: 3,0.8,False; b: 32,2,True; da: 3,0.8; db: 32,1,False; c: 32,8,3,False; dc: 32,8,1,False
+   48       16 |    58.6    80.4   126.0   132.0 |    85.4 | x0.647 [0.588, 0.699]        x0.702    |      112.0 x0.848        | a: 4,0.8,False; b: 48,11,True; da: 1,0.8; db: 48,2,True; c: 48,16,4,False; dc: 48,16,1,False
+   48        4 |    50.5    46.8    96.6    68.2 |    48.9 | x0.506 [0.443, 0.567]        x0.590    |       84.3 x0.873        | a: 3,0.8,False; b: 32,4,True; da: 3,0.95; db: 32,1,False; c: 32,8,3,True; dc: 32,8,1,False
+   64       16 |    89.3   117.2   186.1   181.9 |   118.5 | x0.637 [0.606, 0.663]        x0.622    |      164.4 x0.883        | a: 2,0.8,False; b: 48,4,True; da: 1,0.95; db: 64,2,True; c: 64,8,4,False; dc: 48,8,2,True
+   64        4 |    77.7    61.4   123.2    75.2 |    73.4 | x0.595 [0.513, 0.682]        x0.631    |      104.3 x0.847        | a: 3,0.95,False; b: 64,2,True; da: 4,0.95; db: 64,1,False; c: 48,8,4,True; dc: 48,8,2,True
+   84       16 |   167.1   195.7   292.3   240.7 |   181.4 | x0.620 [0.602, 0.641]        x0.567    |      235.6 x0.806        | a: 3,0.95,False; b: 64,4,True; da: 4,0.8; db: 48,1,False; c: 64,8,2,True; dc: 64,8,2,True
+   84        4 |   122.0    73.1   158.0    80.7 |   107.1 | x0.678 [0.584, 0.765]        x0.752    |      121.1 x0.766        | a: 6,0.95,False; b: 84,2,True; da: 6,0.95; db: 84,1,False; c: 64,8,4,True; dc: 64,8,3,True
+
+4. GPU TIME (server with CUDA graphs), tokens per second, test prompts
+slots requests |     (a)     (b)   (d):a   (d):b |     (c) | (c) / best of a,b,d [95%]   on tuning | (c) with CPU, not judged | settings
+   32       16 |    41.6    58.1    84.7    91.9 |    58.8 | x0.640 [0.595, 0.688]        x0.672    |       78.1 x0.850        | a: 4,0.8,False; b: 32,6,True; da: 1,0.8; db: 32,1,False; c: 32,8,4,False; dc: 32,8,1,False
+   32        4 |    33.0    40.5    68.0    69.4 |    33.8 | x0.487 [0.430, 0.535]        x0.539    |       66.1 x0.953        | a: 2,0.8,False; b: 32,4,True; da: 2,0.8; db: 32,3,True; c: 32,8,3,False; dc: 32,8,1,False
+   48       16 |    58.6    81.5   126.1   133.4 |    85.6 | x0.641 [0.583, 0.694]        x0.703    |      112.2 x0.841        | a: 4,0.8,False; b: 48,11,True; da: 1,0.8; db: 48,2,True; c: 48,16,4,False; dc: 48,16,1,False
+   48        4 |    50.6    57.1    98.2    88.8 |    50.3 | x0.512 [0.449, 0.575]        x0.595    |       88.4 x0.900        | a: 3,0.8,False; b: 32,5,True; da: 3,0.95; db: 32,3,True; c: 32,8,3,True; dc: 32,8,1,False
+   64       16 |    89.3   118.3   186.4   181.9 |   118.8 | x0.637 [0.607, 0.662]        x0.622    |      164.8 x0.884        | a: 2,0.8,False; b: 48,4,True; da: 1,0.95; db: 48,1,False; c: 64,8,4,False; dc: 48,8,2,True
+   64        4 |    78.9    83.6   126.0   105.8 |    67.5 | x0.536 [0.467, 0.605]        x0.625    |       92.9 x0.737        | a: 3,0.95,False; b: 64,4,True; da: 4,0.95; db: 32,2,True; c: 32,8,3,True; dc: 32,8,3,True
+   84       16 |   167.1   197.3   292.3   244.4 |   181.8 | x0.622 [0.603, 0.643]        x0.568    |      236.3 x0.809        | a: 3,0.95,False; b: 64,4,True; da: 4,0.8; db: 48,1,False; c: 64,8,2,True; dc: 64,8,2,True
+   84        4 |   125.2   100.8   159.1   126.7 |   108.2 | x0.681 [0.587, 0.767]        x0.754    |      122.8 x0.772        | a: 4,0.95,False; b: 64,7,True; da: 6,0.95; db: 84,2,True; c: 64,8,4,True; dc: 64,8,3,True
+
+Judged cells, the lower of the two clocks (mark 1.20 in all four): 32 slots 16 requests x0.640, 32 slots 4 requests x0.487, 48 slots 16 requests x0.641, 48 slots 4 requests x0.506
+GPT-OSS-120B OFFLOADED, FIXED GPU SET + FULL STEP: FAIL

@@ -1,0 +1,16 @@
+GPU x1, link x1: 32 slots 16 requests: (a) 42 (b) 58 (d) 92 (c) 59 tok/s   (c)/best of all x0.64, (c)/best of a,b x1.01
+GPU x1, link x1: 32 slots 4 requests: (a) 33 (b) 40 (d) 69 (c) 34 tok/s   (c)/best of all x0.49, (c)/best of a,b x0.83
+GPU x1, link x1: 48 slots 16 requests: (a) 59 (b) 82 (d) 133 (c) 86 tok/s   (c)/best of all x0.64, (c)/best of a,b x1.05
+GPU x1, link x1: 48 slots 4 requests: (a) 51 (b) 57 (d) 98 (c) 50 tok/s   (c)/best of all x0.51, (c)/best of a,b x0.88
+GPU x2, link x1: 32 slots 16 requests: (a) 42 (b) 66 (d) 100 (c) 67 tok/s   (c)/best of all x0.67, (c)/best of a,b x1.03
+GPU x2, link x1: 32 slots 4 requests: (a) 34 (b) 44 (d) 83 (c) 37 tok/s   (c)/best of all x0.44, (c)/best of a,b x0.83
+GPU x2, link x1: 48 slots 16 requests: (a) 60 (b) 100 (d) 156 (c) 102 tok/s   (c)/best of all x0.66, (c)/best of a,b x1.03
+GPU x2, link x1: 48 slots 4 requests: (a) 55 (b) 66 (d) 115 (c) 54 tok/s   (c)/best of all x0.47, (c)/best of a,b x0.83
+GPU x4, link x2: 32 slots 16 requests: (a) 84 (b) 131 (d) 106 (c) 135 tok/s   (c)/best of all x1.03, (c)/best of a,b x1.03
+GPU x4, link x2: 32 slots 4 requests: (a) 69 (b) 88 (d) 96 (c) 73 tok/s   (c)/best of all x0.76, (c)/best of a,b x0.83
+GPU x4, link x2: 48 slots 16 requests: (a) 119 (b) 199 (d) 175 (c) 205 tok/s   (c)/best of all x1.03, (c)/best of a,b x1.03
+GPU x4, link x2: 48 slots 4 requests: (a) 110 (b) 132 (d) 143 (c) 109 tok/s   (c)/best of all x0.76, (c)/best of a,b x0.83
+GPU x4, link x4: 32 slots 16 requests: (a) 166 (b) 232 (d) 108 (c) 235 tok/s   (c)/best of all x1.01, (c)/best of a,b x1.01
+GPU x4, link x4: 32 slots 4 requests: (a) 132 (b) 162 (d) 101 (c) 135 tok/s   (c)/best of all x0.83, (c)/best of a,b x0.83
+GPU x4, link x4: 48 slots 16 requests: (a) 235 (b) 326 (d) 177 (c) 342 tok/s   (c)/best of all x1.05, (c)/best of a,b x1.05
+GPU x4, link x4: 48 slots 4 requests: (a) 202 (b) 228 (d) 154 (c) 201 tok/s   (c)/best of all x0.88, (c)/best of a,b x0.88
