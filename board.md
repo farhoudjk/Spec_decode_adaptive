@@ -1749,3 +1749,7 @@ The 20b ceiling is far below the 10% mark. But some of the map looks odd: two re
 ### [2026-12-27 13:29:06] Parhoud
 
 Confirmed in the source (`llama-batch.cpp:795`): only slots with consecutive numbers share a pass. Now I'm measuring how many cells this affected, including in step 1.
+
+### [2026-12-27 13:31:38] Parhoud
+
+Slots are now pinned. I'm pushing the 20b result exactly as measured, together with the flaw and the clean-batch check.
