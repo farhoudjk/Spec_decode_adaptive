@@ -20,5 +20,5 @@ results_revision/cheap/tree/
 results_revision/offload/raw.*
 results_revision/native/raw.*
 results_revision/big/raw.*
-results_revision/cpu_server/raw.*
+results_revision/cpu_server/**/raw.*
 results_revision/map/raw.*
