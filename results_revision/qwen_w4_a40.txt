@@ -1,0 +1,21 @@
+Qwen3-30B-A3B two-level checking (4-bit model writes, bf16 model checks) on one NVIDIA A40: STOPPED, NO VALID RESULT.
+Pass marks were: average run >= 16 tokens AND 4-bit layer >= 1.7x faster than bf16. NEITHER WAS MEASURED: not a pass, not a fail.
+
+What ran (SGLang 0.5.17, checkpoint RedHatAI/Qwen3-30B-A3B-Instruct-2507-quantized.w4a16, 16.9 GB):
+ - It loads and serves on the A40 (15.8 GB for weights). Two 4-bit MoE kernels start here: Marlin (backend "auto") and
+   SGLang's Triton int4 kernel (backend "triton").
+ - Both give garbage text. Marlin run: 192 greedy answers (64 code, 64 chat, 64 QA), all 512 tokens long, no answer ever
+   stops; two tokens (5691 and 319) make up 76% of all 98,304 tokens. The Triton kernel, with CUDA graphs off, also
+   printed one repeated character for both test questions.
+ - The weights themselves look fine: a separate layer-by-layer scorer, reading the same 4-bit weights from disk, gives
+   sensible first tokens for the same prompts ("```" for code, "Yes" for chat, "The" for QA).
+   So the fault is probably in the serving path that both kernels share. The cause was NOT found.
+
+What did not run:
+ - Agreement: the garbage text was never scored with bf16, and must not be: the run length would mean nothing.
+ - Speed: the bf16 against 4-bit layer benchmark was written but never started.
+ - Two further checks (another attention backend; the AWQ checkpoint stelterlab/Qwen3-30B-A3B-Instruct-2507-AWQ) were
+   stopped before they gave output, when the idea was dropped.
+
+Consequence: this says nothing about whether two-level checking works. It only says that this SGLang version did not produce
+usable 4-bit Qwen output on this A40.
