@@ -1,0 +1,44 @@
+REAL SERVER, gpt-oss-120b (native 4-bit), A40 + CPU (8 threads), llama.cpp, op-offload ON (default). Experts of 12 of 36 layers on the CPU.
+EAGLE3 drafts are chains (llama.cpp has no branching trees); size = tokens checked per request and step. Mean of 3 seeds [each seed]
+
+Decoding, all requests active: output tok/s
+   1 requests, no speculation:   35.7  [35.1, 37.1, 35.1]   x1.00 of no speculation
+   1 requests, EAGLE3 size 2 :   30.5  [30.2, 30.3, 31.2]   x0.85 of no speculation
+   1 requests, EAGLE3 size 4 :   26.7  [24.8, 28.2, 27.0]   x0.75 of no speculation
+   1 requests, EAGLE3 size 8 :   17.0  [17.4, 15.5, 18.0]   x0.47 of no speculation
+   4 requests, no speculation:   49.2  [51.1, 45.3, 51.1]   x1.00 of no speculation
+   4 requests, EAGLE3 size 2 :   38.1  [35.8, 38.8, 39.7]   x0.78 of no speculation
+   4 requests, EAGLE3 size 4 :   34.3  [27.7, 38.2, 36.9]   x0.70 of no speculation
+   4 requests, EAGLE3 size 8 :   21.1  [21.1, 20.4, 21.8]   x0.43 of no speculation
+  16 requests, no speculation:   61.3  [57.6, 59.7, 66.7]   x1.00 of no speculation
+  16 requests, EAGLE3 size 2 :   45.7  [44.1, 46.4, 46.6]   x0.75 of no speculation
+  16 requests, EAGLE3 size 4 :   53.4  [49.2, 54.4, 56.5]   x0.87 of no speculation
+  16 requests, EAGLE3 size 8 :   49.2  [51.6, 47.2, 48.9]   x0.80 of no speculation
+
+Whole time, prompts included: output tok/s
+   1 requests, no speculation:   31.8  [31.2, 33.0, 31.4]   x1.00 of no speculation
+   1 requests, EAGLE3 size 2 :   27.0  [26.6, 26.8, 27.6]   x0.85 of no speculation
+   1 requests, EAGLE3 size 4 :   24.2  [22.3, 25.4, 24.8]   x0.76 of no speculation
+   1 requests, EAGLE3 size 8 :   15.9  [16.3, 14.4, 16.9]   x0.50 of no speculation
+   4 requests, no speculation:   42.6  [43.7, 39.9, 44.2]   x1.00 of no speculation
+   4 requests, EAGLE3 size 2 :   32.5  [31.0, 32.4, 34.2]   x0.76 of no speculation
+   4 requests, EAGLE3 size 4 :   29.4  [24.5, 32.2, 31.7]   x0.69 of no speculation
+   4 requests, EAGLE3 size 8 :   18.8  [19.1, 18.0, 19.4]   x0.44 of no speculation
+  16 requests, no speculation:   51.6  [49.5, 50.6, 54.7]   x1.00 of no speculation
+  16 requests, EAGLE3 size 2 :   39.7  [39.2, 40.6, 39.4]   x0.77 of no speculation
+  16 requests, EAGLE3 size 4 :   40.7  [38.4, 41.3, 42.4]   x0.79 of no speculation
+  16 requests, EAGLE3 size 8 :   32.7  [34.1, 29.4, 34.5]   x0.63 of no speculation
+
+Drafted tokens accepted, and output tokens per step:
+  size 2,  1 requests: 66% accepted, 1.65 tokens per step
+  size 2,  4 requests: 68% accepted, 1.67 tokens per step
+  size 2, 16 requests: 68% accepted, 1.67 tokens per step
+  size 4,  1 requests: 44% accepted, 2.29 tokens per step
+  size 4,  4 requests: 46% accepted, 2.36 tokens per step
+  size 4, 16 requests: 45% accepted, 2.34 tokens per step
+  size 8,  1 requests: 24% accepted, 2.65 tokens per step
+  size 8,  4 requests: 25% accepted, 2.67 tokens per step
+  size 8, 16 requests: 26% accepted, 2.77 tokens per step
+
+Fastest setting: 1 requests: no speculation (per seed [0, 0, 0]), 4 requests: no speculation (per seed [0, 0, 0]), 16 requests: no speculation (per seed [0, 0, 0])
+PREDICTION 'at 16 requests, no speculation is fastest': TRUE

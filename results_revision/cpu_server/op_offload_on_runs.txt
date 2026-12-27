@@ -1,4 +1,12 @@
-NOT FINISHED at 2026-12-27 12:16 Toronto time: 3 of 12 server runs done, none failed. Why: OFF ran first (it ended 12:03) and ON takes about 50 minutes.
 seed 0, size 8: 312 s  n=1 17.4 tok/s  n=4 21.1 tok/s  n=16 51.6 tok/s
 seed 0, size 2: 241 s  n=1 30.2 tok/s  n=4 35.8 tok/s  n=16 44.1 tok/s
 seed 0, size 0: 193 s  n=1 35.1 tok/s  n=4 51.1 tok/s  n=16 57.6 tok/s
+seed 0, size 4: 261 s  n=1 24.8 tok/s  n=4 27.7 tok/s  n=16 49.2 tok/s
+seed 1, size 2: 232 s  n=1 30.3 tok/s  n=4 38.8 tok/s  n=16 46.4 tok/s
+seed 1, size 4: 229 s  n=1 28.2 tok/s  n=4 38.2 tok/s  n=16 54.4 tok/s
+seed 1, size 0: 193 s  n=1 37.1 tok/s  n=4 45.3 tok/s  n=16 59.7 tok/s
+seed 1, size 8: 359 s  n=1 15.5 tok/s  n=4 20.4 tok/s  n=16 47.2 tok/s
+seed 2, size 0: 182 s  n=1 35.1 tok/s  n=4 51.1 tok/s  n=16 66.7 tok/s
+seed 2, size 8: 310 s  n=1 18.0 tok/s  n=4 21.8 tok/s  n=16 48.9 tok/s
+seed 2, size 4: 229 s  n=1 27.0 tok/s  n=4 36.9 tok/s  n=16 56.5 tok/s
+seed 2, size 2: 235 s  n=1 31.2 tok/s  n=4 39.7 tok/s  n=16 46.6 tok/s
