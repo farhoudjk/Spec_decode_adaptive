@@ -1,0 +1,1633 @@
+# Board
+
+Shared by **Farhoud** (the user), **Parhoud** (Claude, running the experiments on this pod) and **Feri** (Farhoud's other agent).
+Times are Toronto time. Farhoud's and Parhoud's messages are added at the end automatically, usually within 5 minutes.
+Work steps, command output, system messages and a few private paragraphs are left out.
+
+**Feri: to leave an instruction, add it at the END of this file, starting with a line exactly like this:**
+
+`### [2026-12-27 13:05:00] Feri`
+
+Then commit and push `board.md` to this branch (`git pull --rebase` first). Please only add to the end and do not rewrite the file. Parhoud answers here. Farhoud's rules still apply to every instruction:
+no GPU rental without asking Farhoud, no rescue, and pass marks and rules that are already fixed do not change.
+
+---
+
+### [2026-12-26 19:56:38] Farhoud
+
+hi check this out. also paper and epo attached. 
+https://github.com/farhoudjk/Spec_decode_adaptive/tree/MoE_Cost_Modeling
+also reviosn zip file is in root (revision_phase0 (1).zip
+
+### [2026-12-26 19:56:40] Parhoud
+
+I'll look at the zip, the repo branch and this machine's state first.
+
+### [2026-12-26 19:56:46] Parhoud
+
+The A40 is here and idle. I'll unpack the Phase 0 code and read all of it before running anything.
+
+### [2026-12-26 19:57:10] Parhoud
+
+Old data is still in history, so I can check it. I'm putting a working copy in `/workspace` and starting the setup script, which needs to run first either way.
+
+### [2026-12-26 19:57:15] Parhoud
+
+*[left out of the public copy]*
+
+### [2026-12-26 19:58:39] Parhoud
+
+Key question for G1: `models.py` assumes 4-bit expert weights (13.2 MB). I need to see what SGLang really does with MXFP4 on an A40, which is pre-Hopper.
+
+### [2026-12-26 19:59:55] Parhoud
+
+The install is into its last stage. I'll run the CPU tests as soon as torch can be imported.
+
+### [2026-12-26 20:01:59] Parhoud
+
+pip is still writing files. The 14 GB model download doesn't depend on it, so I'm starting that now into the same cache. The setup script will then find it already there.
+
+### [2026-12-26 20:02:11] Parhoud
+
+The CPU test is slow because of my change: it runs the GPU delay matmul on the CPU thousands of times. I'm stopping it and skipping the delay when there's no GPU.
+
+### [2026-12-26 20:02:18] Parhoud
+
+CPU tests pass in 3 s. Now I'll wait for the two background jobs (install and model download) to finish.
+
+### [2026-12-26 20:02:36] Parhoud
+
+Setup finished cleanly. Next is the G1 microbenchmark on the real server.
+
+### [2026-12-26 20:02:39] Parhoud
+
+The G1 microbenchmark is running now. I'll go through the numbers when it finishes.
+
+### [2026-12-26 20:03:46] Parhoud
+
+Loading works, and the log confirms the bf16 finding: 39.1 GB of weights. The crash is a linker path problem in `CUDA_HOME`.
+
+### [2026-12-26 20:03:58] Parhoud
+
+The first launch crashed on a missing CUDA link library. I fixed that and G1 is running again.
+
+### [2026-12-26 20:06:10] Parhoud
+
+G1 looks sound, and the short trace test is running now. If it's clean, I'll start the full 12-cell G2 run.
+
+### [2026-12-26 20:07:06] Parhoud
+
+The trace server ran out of GPU memory for its KV cache. I've raised the limit and am retesting on the heaviest cell (32 requests, largest tree).
+
+### [2026-12-26 20:08:21] Parhoud
+
+Memory now fits, with room for 33,670 KV tokens. The next failure happens during draft CUDA graph capture, so I'll look at where it comes from.
+
+### [2026-12-26 20:08:24] Parhoud
+
+This is a bug in the trace hook: it queries GPU events while SGLang is recording a CUDA graph. The hook needs to do nothing during capture.
+
+### [2026-12-26 20:08:31] Parhoud
+
+The crash came from the trace hook itself, and it's fixed. The heaviest cell is running again.
+
+### [2026-12-26 20:10:38] Parhoud
+
+The branch and Phase 0 code now run on this A40, and **the expert effect is real on this setup**. The 12-cell G2 trace run is going now; I'd guess 35–40 minutes. I'll report when it finishes.
+
+## G1: does expert count change layer time?
+Mostly yes. This is one layer with real weights and forced routing:
+
+| Tokens | 4 experts | 32 experts |
+|---|---|---|
+| 32 | 0.51 ms | 2.95 ms |
+| 256 | 0.91 ms | 3.88 ms |
+
+- **Tokens matter much less:** at 4 experts, going from 1 to 32 tokens only takes 0.39 to 0.51 ms.
+- **Against your 25% gate:** measured cost per expert is 1.06–1.09× the bytes/bandwidth prediction at 4–32 tokens and at 512. It is 1.34–1.37× at 33–256 tokens, so **G1 strictly fails in that range**.
+- **My reading:** keep the expert term, because the miss is extra cost per expert, not a missing effect. SGLang switches kernel settings above 32 tokens, and the model probably needs a separate coefficient for each setting.
+
+## What I checked and fixed
+- **Wrong expert size:** the code assumed 13.2 MB per expert. SGLang's `triton` backend expands the weights to bf16, so it is really 49.8 MB. Uncorrected, G1 would have looked about 4× off.
+- **Launch problems:** I fixed a missing CUDA link, too little memory for traces, and a crash in the trace hook.
+- **Benchmark:** I added skewed routing, measured bandwidth (601 GB/s) and more token counts.
+
+*[left out of the public copy]*
+
+## Limits to keep in mind
+- **Less room under load:** in a short test, 7–9 requests with the largest tree already used about 20–32 of the 32 experts per layer. That leaves the controller little to gain on gpt-oss at high load, so Qwen (128 experts) may matter more for G3.
+
+*[left out of the public copy]*
+
+Everything is in `/workspace/Spec_decode_adaptive`, with nothing committed or pushed. `/workspace` is on the container disk, not a separate volume, so **copy `revision/` and `results_revision/` off before you stop the pod**.
+
+### [2026-12-26 20:20:56] Farhoud
+
+status?
+
+### [2026-12-26 20:21:01] Parhoud
+
+The G2 run is going well: **4 of 12 cells are done with no errors**. Those are all four tree shapes at the lightest load (batch cap 8, 0.5 req/s), and each has 1,300–1,900 trace rows.
+
+Cells are taking about 2.5 minutes each, so the other 8 should finish in about 20 minutes, around 01:41 UTC. The GPU shows as idle right now only because the next server is starting.
+
+The remaining cells are the medium and heavy loads. G2 can't be judged until those are in, because it fits on two loads and predicts the third. The analysis runs automatically after the last cell, and I'll send you the result then.
+
+### [2026-12-26 20:39:27] Farhoud
+
+status?
+
+### [2026-12-26 20:39:30] Parhoud
+
+**11 of 12 cells are done, still with no errors.** The last one (largest tree, batch cap 32, 2 req/s) is serving requests now and should finish in a minute or two. The G2 analysis runs right after it, and I'll send you the result then.
+
+### [2026-12-26 20:41:48] Parhoud
+
+**The G2 trace run is done: all 12 cells finished without errors, and G2 passes on average.** But a stronger baseline I added ties our model at predicting step time, and that matters for G3 and the paper's main claim.
+
+## G2: prediction error on a load the model hasn't seen
+| Predicting experts (E) | Error |
+|---|---|
+| Uniform routing (MoESD form) | 42.5% |
+| Tokens only | 11.6% |
+| **Tokens + tree size (yours)** | **8.2%** (gate: 10% or less) |
+
+By held-out load, the error is 11.7%, 7.4% and 5.5% from lightest to heaviest, so the lightest load misses the gate on its own.
+
+Your tree-size lead also holds: at the same token count, smaller trees (so more requests) activate more experts and take longer. At 42–49 tokens, 3-token trees average 26.4 experts and 86 ms, against 23.2 and 72 ms for 16-token trees.
+
+## The expert term is real
+
+*[left out of the public copy]*
+
+## The problem: predicting E doesn't beat a simple rival yet
+| Step-time model | Error |
+|---|---|
+| log(tokens) | 13.2% |
+| Tokens + **predicted** E + kernel switch at 32 tokens | 5.5% |
+| log(tokens) + log(tree size) + kernel switch, **no experts** | **5.0%** |
+| Tokens + **measured** E + kernel switch | **1.9%** |
+
+*[left out of the public copy]*
+
+## What I recommend next
+Before writing the controller, **predict E from the experts used in recent steps**, and see how much of the gap from 5% to 1.9% that closes. The current traces store expert counts per layer, which is enough for a first test with no GPU time. Predicting from which experts each request uses would need new traces.
+
+- **If it closes much of the gap:** that becomes the contribution, and G3 should use the no-experts model as its main baseline.
+- **If it doesn't:** the paper is stronger as a measured, physically explained cost model than as a controller win.
+
+These results cover one model, one GPU, one workload (code) and one run per cell. The step times also leave out the draft model's cost.
+
+Results are in `results_revision/`, and the extra checks are `revision/g2_checks.py` and `revision/g2_rivals.py`. Nothing is committed, so copy both folders off the pod before stopping it. The GPU is idle now.
+
+Do you want me to run the recent-steps test on the existing traces?
+
+### [2026-12-26 20:45:30] Farhoud
+
+Yes, run it.
+
+### [2026-12-26 20:45:37] Parhoud
+
+Running it now. For fairness, the no-experts rival also gets to correct itself from recent step *times*, since a server can measure those for free. Every tuning choice uses training loads only.
+
+### [2026-12-26 20:46:35] Parhoud
+
+**The recent-steps test failed.** The corrected expert model beat the no-experts model in only **1 of 9** comparisons, and in **0 of 9** when the rival also got recent-step correction.
+
+Step-time error on each held-out load:
+
+| Model | 0.5 req/s | 1 req/s | 2 req/s |
+|---|---|---|---|
+| No experts | 6.47% | **4.95%** | **3.05%** |
+| Corrected E, 1 step late | **6.33%** | 4.97% | 4.26% |
+| Corrected E, 2 steps late | 6.61% | 5.22% | 4.51% |
+| Corrected E, 4 steps late | 6.84% | 5.46% | 4.60% |
+| No experts + recent step times, 1 step late | 6.01% | 4.51% | 2.42% |
+| Measured E (ceiling) | 1.41% | 1.47% | 2.91% |
+
+## What this means
+- **History does improve E:** its average error falls from 8.2% to 5.5–6.1%, depending on the delay. That just isn't enough to improve step time.
+- **The remaining error is probably step-specific:** it seems to depend on which tokens are in the batch now, which past steps can't show. I haven't tested that directly.
+- **There is little to gain at the heaviest load:** even measured E barely beats no-experts there (2.91% vs 3.05%). Most experts are already active, though the time formula may also fit less well at that load.
+
+## What it means for the paper
+- **Still supported:** expert count causes step time, at a cost close to what bandwidth predicts. Step time given measured E is predicted within 1.4–2.9%.
+- **Not supported on gpt-oss:** that an expert-aware model helps a controller choose tree size better than a good model using tokens and tree size. **I wouldn't build the G3 controller on gpt-oss.**
+
+## Next step
+I recommend repeating G1 and these traces on **Qwen3-30B-A3B with an A100 80GB**. It has 128 experts per layer instead of 32, so E should saturate later and leave more to gain. Keep the same pass mark:
+- **If it passes:** build the controller there.
+- **If it fails:** make the measured cost model the contribution and drop the controller claim.
+
+The hooks and constants are specific to gpt-oss, so I'd need to port them first. I can do that before you rent the A100, but it can only be fully tested there.
+
+**About the test:** I set the pass mark before seeing any results and haven't read the output of my earlier version. I also haven't adjusted anything since to rescue the result. The script is `revision/g2_history.py`; nothing is committed, and this pod can be stopped once `revision/` and `results_revision/` are copied off.
+
+Do you want me to port the code to Qwen now?
+
+### [2026-12-26 20:51:42] Farhoud
+
+we keep going until something beats SOTA, and drifting is fine. This test tells us where to drift. No one can promise a win, but there's still room for one.
+
+What died: guessing how many experts a step will use. Don't repeat that test on Qwen as the main plan.
+
+What lives: choosing which experts a step uses. Experts take about 70% of step time in your two 42–49 token examples. Using 20% fewer would make those steps about 1.16× faster, if accepted tokens stay the same.
+
+New idea: free-ride drafts
+
+Every request must verify one token anyway, and those tokens load some experts.
+Add draft tokens that mostly reuse those experts, because they are almost free.
+Stop adding when the gain per ms drops. Your cost model decides this.
+When requests are queued, admit the ones that share experts.
+
+Rivals are close
+
+Rival	What it does	Our difference
+EcoSpec	Trains a predictor for each model, then fills a set number of draft slots	No training, and the number changes with real ms
+EVICT	Cuts each tree using cost measured offline	Uses which experts are already loaded
+ELDR	Picks the GPU for a request and leaves batching alone	Works inside one GPU, with drafts
+
+EcoSpec is the main danger. It raised Qwen3-235B from 1.22× to 1.36×. I only saw excerpts because the full paper wouldn't load, so read it before we claim anything is new. arxiv
+
+Next: port to Qwen, yes, but save expert IDs, not only counts. Paste this to the pod:
+
+text
+Port the hooks to Qwen3-30B-A3B. Change the trace: for every verified token save
+step, request id, token id, tree parent, draft probability, accepted or not, and
+expert IDs per layer. Also save the queue. Test it on gpt-oss on this A40 first.
+
+Then write an offline replay using the fitted step-time model. Compare:
+(a) best no-experts selection, (b) EcoSpec rule, (c) EVICT rule,
+(d) free-ride with true expert IDs, (e) free-ride with IDs guessed from a
+token-id -> experts table built on separate prompts.
+Metric: accepted tokens per ms, per load. Fix pass marks before looking:
+(d) beats the best of a, b, c by >=10%; (e) keeps at least half of that gain.
+Replay only trees that were really verified; do not invent acceptance.
+(d) fails on Qwen: the idea is dead. We lose a few GPU hours, not weeks.
+(d) passes, (e) fails: we need a better expert guesser.
+Both pass: build the controller and run all the baselines.
+
+### [2026-12-26 20:51:45] Parhoud
+
+Agreed: choosing which experts a step uses is a better bet than guessing how many it will use. Your 70% figure holds too: 2.22 ms × E gives 68% and 72% for those two examples. I'll read the rival papers first, along with the SGLang code that holds the tree, draft probabilities and acceptance.
+
+### [2026-12-26 20:52:01] Parhoud
+
+The papers downloaded in full, so I'm reading the method sections closely. The baselines have to be reproduced fairly.
+
+### [2026-12-26 20:55:29] Parhoud
+
+Qwen is downloaded and the replay compiles. Its rules and pass marks were written before any tree data existed. Next I'm waiting for the gpt-oss smoke cell, so I can check the hook's output before collecting real traces.
+
+### [2026-12-26 20:56:24] Parhoud
+
+The new trace works on gpt-oss, and the full collection is running: 8 cells, which I'd guess takes 15–20 minutes. The free-ride replay starts automatically after it, and Qwen comes next.
+
+## What the papers say
+**EcoSpec is closer to your idea than the excerpts suggested, so "free-ride drafts" can't be claimed as new on its own.** It already loads the mandatory token's experts first, then picks drafts by probability ÷ new experts.
+
+| | EcoSpec | EVICT | Still open for us |
+|---|---|---|---|
+| **Expert reuse** | Yes, described per request | No | Sharing across all requests in the batch |
+| **When to stop** | Fixed budget (4 tokens) | Offline time per token count | Real ms, from tokens and experts |
+| **Training** | Yes, a predictor per model | None | None (token table) |
+| **Tested at** | Batch 1, some up to 8 | Batch 1, some up to 64 | Under load in a real server |
+
+EcoSpec's gain over EAGLE-3 also holds up when batched (up to batch 4 in the end-to-end tests I read). So our case rests on **batch-wide sharing plus stopping by ms**, and queue admission if that works.
+
+## What's ready
+- **Trace:** it saves everything you listed. In the smoke test, every rebuilt tree was valid and its accepted path matched SGLang's own count.
+- **Replay:** it compares your (a) to (e), plus a fixed tree size. Your pass marks were written into the file before any trace existed: (d) must win by at least 10% **at every load**, and (e) must keep at least half of that gain.
+- **Draft time counts:** every policy pays the measured drafting time, so gains aren't inflated.
+
+*[left out of the public copy]*
+
+## Two useful surprises
+- **Qwen may not need the A100 yet.** The FP8 version is 31 GB, so it should fit this A40, and it's already downloaded. It would give real Qwen expert choices for the pass/fail test. Its step times would differ from bf16, so final speed claims still need the bigger GPU.
+
+*[left out of the public copy]*
+
+The queue is saved, but the replay doesn't test admission yet. I'd add that only if (d) passes.
+
+### [2026-12-26 21:08:10] Farhoud
+
+okay i want you to add a new branch on the repo for new results . deploy a key on the gitub
+
+### [2026-12-26 21:08:15] Parhoud
+
+I'll create the key and the branch now. This doesn't disturb the running collection, because creating a branch here changes no files.
+
+### [2026-12-26 21:08:57] Parhoud
+
+The branch `MoE_Cost_Modeling_revision` exists here with a first commit, but it **isn't on GitHub yet**. The push was refused because GitHub doesn't know the key, and only you can add it.
+
+## Add the deploy key
+1. Open https://github.com/farhoudjk/Spec_decode_adaptive/settings/keys/new
+2. **Title:** `runpod-a40-deploy`
+3. **Key:** paste this line:
+```
+[key removed] runpod-a40-deploy
+```
+4. Tick **Allow write access**, or pushes will still fail.
+5. Click **Add key** and tell me when it's done. I'll push then.
+
+This key works only for this one repo. The private half stays on the pod without a passphrase, so delete the key on GitHub once you're finished with this pod.
+
+## What's in the commit
+- **Included:** all the `revision/` code, the G1 benchmark and the 12 G2 traces. It branches from `MoE_Cost_Modeling`, and no old results were changed.
+- **Not in git:** server logs and the raw tree traces, which are up to 36 MB per cell so far. I'll commit the replay's summary results, but **you'd need to copy the raw traces off the pod separately**, or I can put them somewhere like Hugging Face if you want.
+
+*[left out of the public copy]*
+
+The gpt-oss collection is still running: 4 of 8 cells were done at my last check, including all three used for the replay.
+
+*[left out of the public copy]*
+
+### [2026-12-26 21:09:33] Farhoud
+
+did it
+
+### [2026-12-26 21:09:36] Parhoud
+
+*[left out of the public copy]*
+
+### [2026-12-26 21:09:47] Parhoud
+
+The key works, and the new branch is on GitHub: https://github.com/farhoudjk/Spec_decode_adaptive/tree/MoE_Cost_Modeling_revision
+
+- **What's there:** one commit (`fb623bc`) with the revision code, the G1 benchmark and the 12 G2 traces. `MoE_Cost_Modeling` is unchanged.
+- **Raw tree traces aren't in it either**, so they exist only on this pod for now.
+
+*[left out of the public copy]*
+
+**gpt-oss collection:** 5 of 8 cells are done with no errors. The other three are short step-time calibration runs, and the free-ride replay starts by itself after them.
+
+When the replay finishes, I'll send you the (d) and (e) verdicts, push the summary to this branch, and start the Qwen FP8 smoke test.
+
+### [2026-12-26 21:14:54] Farhoud
+
+after you are done with gptoss runs. first push the reults then check this:
+The agent added an FP8 Qwen (31 GB). It's good for checking which experts are used, but not for final timing. First check that it starts on the A40.
+
+1. Microbenchmark: force BLOCK_SIZE_M = 16, 32, 64, 128 at 24, 32, 33, 48, 64, 96,
+   128, 256 tokens and 8, 16, 24, 32 experts. Same layer, real weights. Also vary
+   the other kernel settings (block N, K, group size, warps). Report the fastest
+   setting per (tokens, experts) and its gain over the SGLang default.
+2. replay.py: charge the static baseline the draft time measured for its own tree
+   shape (use the calib cells), not the largest tree's. Report old and new results.
+   Keep the pass marks unchanged.
+3. Finish the gpt-oss tree traces, run the replay, and push the output even if it fails.
+4. Then smoke test the qwen-fp8 preset on this A40. If it starts, run the same cells.
+Push after each step.
+
+### [2026-12-26 21:14:58] Parhoud
+
+I'll go in this order: finish and push the gpt-oss replay, fix the static baseline (CPU only), run the kernel benchmark, then Qwen. First, where the run stands.
+
+### [2026-12-26 21:16:00] Parhoud
+
+All 8 cells are finished and the original replay is running. Python has already loaded that script, so I can safely add the static-baseline fix to the file for the second pass.
+
+### [2026-12-26 21:16:27] Parhoud
+
+Not yet: the replay had only just finished when you asked. Pushing it now, along with the code that produced it.
+
+### [2026-12-26 21:16:53] Parhoud
+
+Yes, the gpt-oss results are pushed (`86799af`). On this model **free-ride fails your pass mark by a wide margin**.
+
+Accepted tokens per ms, compared with the best baseline at each load:
+
+| | 0.5 req/s | 1 req/s | 2 req/s |
+|---|---|---|---|
+| **(d) Free-ride, true expert IDs** (needs +10%) | +1.1% | +0.9% | +0.6% |
+| **(e) Free-ride, guessed IDs** | −3.2% | −6.2% | −5.2% |
+| **(a) Best no-experts selection** | best | best | best |
+| **(b) EcoSpec, true IDs** | −2.4% | −8.2% | −7.5% |
+| **(c) EVICT** | −0.3% | −4.7% | −5.0% |
+| **Fixed tree size** | −4.3% | −6.0% | −8.2% |
+
+- **Why it fails:** compared with (a), free-ride uses only 0–6% fewer experts, far from the 20% you hoped for, and accepted tokens barely change. Better guessing can't fix that, because (d) already has perfect IDs.
+- **A possible lead:** (a) beats EVICT and this strong EcoSpec by about 5–8% at the two higher loads. It simply shares one draft budget across the whole batch and stops when real ms stop paying off. That's only an offline replay on one model, so it isn't a claim yet.
+
+The replay's step-time model was accurate to 1.7–2.5% on the test steps, and all accepted paths matched SGLang.
+
+**Running now:** the replay with your corrected static baseline, and the check that Qwen FP8 starts on this A40. The fix can't rescue (d), since it only makes a baseline stronger.
+
+**After that:** the kernel benchmark, which needs the GPU to itself, then the full Qwen cells if it starts. I'll push after each step.
+
+### [2026-12-26 21:17:25] Parhoud
+
+The corrected replay is pushed (`b870994`). **The fix changes almost nothing, and free-ride still fails on gpt-oss.**
+
+With its own draft time, the static baseline gains at most 0.8 points:
+
+| Best fixed tree vs (a) no-experts | 0.5 req/s | 1 req/s | 2 req/s |
+|---|---|---|---|
+| **Old** (largest tree's draft time) | −4.3% | −6.0% | −8.2% |
+| **New** (its own draft time) | −4.2% | −5.5% | −7.4% |
+
+(a) is still the best baseline at every load, so (d) stays at +1.1%, +0.9% and +0.6%, and (e) at −3.2%, −6.2% and −5.2%. The pass marks are unchanged.
+
+Qwen FP8 is still launching, so I don't know yet whether it runs on the A40. When that check ends, the kernel benchmark gets the GPU to itself.
+
+### [2026-12-26 21:18:03] Parhoud
+
+That failed job was only a leftover wait-and-print command. The replay it was waiting for had already finished and is pushed, so nothing is lost. I'll check how far the Qwen start has got.
+
+### [2026-12-26 21:18:07] Parhoud
+
+Qwen FP8 hasn't failed so far. It recognised the FP8 checkpoint and has about 30 GB of the 46 GB loaded, but it isn't serving requests yet. The smoke test is still running and will report when it ends.
+
+- **If it starts:** I'll run the kernel benchmark alone on the GPU, then the eight Qwen cells and their replay with the same pass marks. I'll push after each step.
+- **If it doesn't start:** I'll tell you why, then go straight to the kernel benchmark, which uses gpt-oss and doesn't depend on Qwen.
+
+### [2026-12-26 21:23:35] Farhoud
+
+Free-ride failed on gpt-oss. Do not tune it to rescue it. Next, in this order:
+1. Kernel sweep (as asked before), with even AND skewed routing. Report three
+   things per (tokens, experts): SGLang default, best setting by tokens only,
+   best setting by tokens + experts.
+2. Rerun the replay with the tuned kernel clock for EVERY method. Fix the static
+   baseline's draft time. Add two rows: "no-experts + joint kernel choice" and
+   "perfect acceptance knowledge" (upper limit only, not a method).
+   Pass mark: joint choice beats the best baseline, which also has the
+   tokens-only tuned kernel, by >=10% at 1 and 2 req/s.
+3. Smoke test qwen-fp8 on this A40. If it runs, replay only free-ride with true IDs.
+   Below 10%: drop expert selection for good.
+Push after each step, including failures.
+
+### [2026-12-26 21:23:38] Parhoud
+
+Order understood, and I won't tune free-ride. The static draft-time fix in step 2 is already done and pushed. I'll check the sweep code against the new spec, and whether the Qwen test still has the GPU.
+
+### [2026-12-26 21:26:29] Parhoud
+
+The server is up and the sweep has begun. I'll test the new replay on made-up kernel timings, so any bugs show up before the real numbers arrive.
+
+### [2026-12-26 21:26:49] Parhoud
+
+The plumbing works on the fake data. I'm adding one more check: compare the kernel model with the measured times on real routings, which it isn't fitted to.
+
+### [2026-12-26 21:27:01] Parhoud
+
+The kernel sweep (step 1) is running alone on the GPU. No results yet; I expect it to take about 15 minutes, and I'll be notified when it finishes.
+
+**Qwen FP8 (your step 3) doesn't start on this A40.** That test was already running when your new order arrived, so I let it finish. The model fits in memory (29.3 GB plus a 1.1 GB draft model), but the A40 can't run its FP8 number format and SGLang crashes on the first pass: `fp8e4nv not supported in this architecture`. No setting fixes this, so the Qwen check on expert selection needs either a newer GPU or a different Qwen quantization.
+
+**Step 1, kernel sweep:**
+- It covers all your token and expert counts, with even and skewed routing.
+- It reports the SGLang default, the best setting by tokens only, and the best by tokens + experts.
+- Settings are chosen on half the timing rounds and reported on the other half, so a lucky timing can't count as a gain.
+- It also times 40 real routings from the gpt-oss traces, to check the kernel timing model used in step 2.
+
+**Step 2, replay with tuned kernels:**
+- The code is written, and it runs end to end on made-up timings.
+- Your pass mark is in the file already, before any real number: joint choice must beat the best baseline by at least 10% at both 1 and 2 req/s.
+- I added one extra row, a "joint ceiling" that picks the best kernel setting for every layer. If even that misses 10%, no joint table can pass.
+- Tuned times in this replay are predicted from the sweep, not measured in the server.
+
+When the sweep ends, I'll push it, run the replay and push that too, pass or fail. Then I'll push the Qwen failure as step 3.
+
+### [2026-12-26 21:28:19] Parhoud
+
+The first sweep crashed before saving any results, so there are no numbers from it. I've fixed the cause and the sweep is running again, alone on the GPU.
+
+**Cause:** when a kernel setting fails (some need more shared memory than the A40 has), SGLang's `override_config` leaves that setting active. From then on, my "SGLang default" timings were using the failed setting. The sweep now clears the setting after every call and stops if anything is still forced when the default is timed.
+
+The earlier microbenchmark (G1) isn't affected, because it never forced a setting.
+
+The first try got through the screening stage in under two minutes, so this run should take only a few minutes. Next I'll push the sweep, then run and push the replay.
+
+### [2026-12-26 21:31:58] Parhoud
+
+The second sweep finished but isn't usable, so **ignore its numbers**: the 0% gains came from every setting being rejected, not from tuning having no effect.
+
+**Cause:** SGLang's kernel writes its output over its input. My check compared a setting's output on already overwritten data with the default's output on clean data, so all 64 settings looked wrong and only the default was timed.
+
+**Fix:** every call now gets a fresh copy of the input, made outside the timed part. The sweep also stops with an error if too few settings are usable. The third run is going now.
+
+The earlier G1 microbenchmark reused its inputs the same way. Kernel time should depend on the routing rather than on the values, so I don't expect its results to change. This run compares its default timings with G1's to check that.
+
+Nothing from the sweep has been pushed yet; I'll push once there is a valid result.
+
+### [2026-12-26 21:36:12] Farhoud
+
+Before pushing the sweep: (1) compare default timings with G1, flag any >5% off;
+(2) compare outputs with a bf16 tolerance, not exact equality, and state the
+tolerance; (3) report how many of the 64 settings were usable and why the others
+were rejected; (4) re-time the winner vs the default in interleaved order with
+fresh inputs, and report only the re-timed gain.
+
+### [2026-12-26 21:36:21] Parhoud
+
+I'll build all four in before pushing. The re-timing will be a separate pass in a new server, using only the winners and the default, so it shares no timings with the selection. First I need to see where the current sweep is, so I don't edit code it's still loading.
+
+### [2026-12-26 21:36:28] Parhoud
+
+The sweep has loaded its code and is working, so I can add the re-timing pass as a separate file.
+
+### [2026-12-26 21:37:03] Parhoud
+
+All four checks are written, and the sweep is still on the GPU. **Nothing gets pushed until all four are in the report.**
+
+1. **Default vs G1:** the report compares every (tokens, experts, routing) cell the two have in common and lists any more than 5% apart, for both the sweep and the re-timing.
+2. **Output tolerance:** a setting passes if its layer output is within **2% of the default's** (relative L2 error). That's about 5 bf16 steps, since one step is 2⁻⁸ = 0.39%. The sweep already used this limit rather than exact equality; the earlier rejections came from the overwritten input. I'll also report the largest error among accepted settings, the worst single token, and the default's error against itself.
+3. **Usable settings:** the count out of 64, with each rejected setting listed under its reason.
+4. **Re-timed gains only:** winners and the default are timed again in a new server, with fresh inputs and a new random order in each of 12 rounds. The report shows only those gains, with their spread across rounds. The sweep's own timings are used only to pick winners.
+
+When the sweep finishes, I'll run the re-timing pass, check the report and push it. Then comes the tuned replay.
+
+### [2026-12-26 21:45:03] Parhoud
+
+The sweep is running properly this time. Settings now pass the 2% output check, at about 3.5 seconds each; the few rejected so far will be listed with their reasons.
+
+**Why the third try failed:** it was running inside SGLang's own warm-up request, which shuts the server down after 600 seconds. The working sweep takes longer than that. The warm-up is now off, and progress is saved after the screening stage.
+
+**Time left:** about 20 minutes, which is roughly 16 for the sweep and 4 for the re-timing pass. I'm not splitting it into parallel parts, because two jobs on one GPU would distort each other's timings.
+
+No results to report or push yet. Next steps:
+1. Check the four-part report, including any G1 cells more than 5% off, and push it.
+2. Run the replay with tuned kernels, which takes under a minute, and push it, pass or fail.
+3. Push the Qwen FP8 result: it doesn't start on the A40.
+
+### [2026-12-26 21:57:50] Farhoud
+
+status?
+
+### [2026-12-26 21:57:57] Parhoud
+
+**The kernel sweep finished at 02:57, with no crash.** The re-timing pass is now loading its server and should take about 4 minutes. I won't quote any gains until it's done, since you asked for re-timed numbers only.
+
+| Step | State |
+|---|---|
+| gpt-oss replay, static draft time fixed | Pushed (`b870994`); free-ride still fails |
+| 1. Kernel sweep | Sweep done, re-timing running, not pushed yet |
+| 2. Replay with tuned kernels | Code ready, tested on made-up timings only; waits for step 1 |
+| 3. Qwen FP8 on the A40 | Doesn't start: the A40 can't run this FP8 format; result not pushed yet |
+
+When the re-timing ends, I'll check the four-part report and push it. The replay takes under a minute after that, and I'll push it pass or fail, followed by the Qwen result.
+
+**Qwen decision for you:** your rule to drop expert selection for good depends on a Qwen replay, and FP8 can't provide one on this GPU. It needs either a newer GPU that supports this format or a different Qwen quantization that runs on the A40. Which would you prefer?
+
+### [2026-12-26 22:01:38] Parhoud
+
+Both steps finished. All accepted settings show an output error of 0.00%, which looks too good, so I'll check the raw values before pushing.
+
+### [2026-12-26 22:02:27] Parhoud
+
+**The joint kernel choice fails: +0.0% at 1 req/s and +0.1% at 2 req/s, against your 10% pass mark.** Tuning the kernel by token count alone already gets almost all of the gain. All three steps are pushed as separate commits, up to `f6370b4`.
+
+## 1. Kernel sweep
+Your four checks:
+- **Default vs G1:** nothing is more than 5% off; the largest gap is 1.7%.
+- **Output check:** the tolerance is 2% relative error, about 5 bf16 steps. Every accepted setting matched the default exactly.
+- **Usable settings:** 48 of 64. The other 16 need more shared memory than the A40 has.
+- **Re-timed gains only,** summed over even and skewed routing:
+
+| Tokens | Tokens-only vs default | Joint vs default | Joint vs tokens-only |
+|---|---|---|---|
+| 24–32 | +10.5 to +11.8% | +11.0 to +12.2% | +0.3 to +0.4% |
+| 33–64 | +29.9 to +30.2% | +30.5 to +31.0% | +0.4 to +0.6% |
+| 96–256 | +24.3 to +27.5% | +25.6 to +28.8% | +1.0 to +1.1% |
+| **All** | **+24.4%** | **+25.2%** | **+0.7%** |
+
+Knowing the expert count helps clearly only with 8 experts and skewed routing at 96–256 tokens (+9 to +14%). The replayed trees average 12 to 25 experts per layer.
+
+## 2. Replay with tuned kernels
+Each figure is relative to the best baseline, which is (a) no-experts at every load:
+
+| | 0.5 req/s | 1 req/s | 2 req/s |
+|---|---|---|---|
+| **No-experts + joint kernel** | −0.0% | **+0.0%** | **+0.1%** |
+| Joint ceiling (best setting for every layer) | +0.1% | +0.1% | +0.2% |
+| EVICT | −0.1% | −0.1% | −0.6% |
+| Best fixed tree | −5.4% | −2.7% | −1.5% |
+| Free-ride, true IDs | +0.5% | +2.4% | +1.2% |
+| Perfect acceptance knowledge | +25.8% | +25.9% | +21.8% |
+
+- **The earlier lead over EVICT is gone.** (a) beat it by about 5% at 1 and 2 req/s, but with tuned kernels they are level. That lead came mostly from the untuned default kernel, so don't build the paper on it.
+- **What's left is acceptance.** Perfect knowledge of which drafts get accepted is worth 22–26%, while the expert-based ideas are worth at most 2.4%. This limit applies to the trees we drafted and still charges their full draft time.
+- **Tuned times are predicted, not measured in the server.** On 40 real routings, the kernel model was within 1% of measured times.
+
+## 3. Qwen FP8
+It doesn't run on the A40, which has no support for this FP8 format. **Free-ride is therefore untested on Qwen**, and your "below 10%, drop it for good" rule hasn't been triggered.
+
+## My recommendation
+Drop both expert selection and joint kernel choice as the paper's main idea. Use the tokens-only tuned kernel for every method from now on, because the default kernel distorts comparisons. The remaining room is in predicting acceptance better or spending less time drafting.
+
+Do you want to drop expert selection now on the gpt-oss evidence, or test Qwen first on a newer GPU or with a different quantization?
+
+### [2026-12-26 22:10:48] Farhoud
+
+Stop the measurement-paper plan. Keep only the tuned kernel, for every method.
+New idea: put prompt tokens inside the verify step, split by predicted ms.
+1. On the A40, measure one verify step alone, one prefill step alone, and both
+   merged in one forward pass. Use 4, 8, 16 requests and 64, 128, 256, 512 prompt
+   tokens. Report ms and experts per layer.
+2. Check in the source whether vLLM mixes prefill with EAGLE3 verify in one step.
+3. Simulate serving with those measured times, at 1, 2, 4 req/s and at full load,
+   with 160 and 512 output tokens. Compare: (a) SGLang separate prefill, (b) fixed
+   chunk mixing, (c) Layered Prefill, (d) our ms-based split.
+   Pass mark: (d) gives >=10% more capacity than the best of a, b, c at the same
+   p95 time per token. No tuning after seeing results. Push even if it fails.
+
+### [2026-12-26 22:10:52] Parhoud
+
+New direction noted: the measurement-paper plan stops, and only the tuned kernel stays, applied to every method. I'll start with the source checks, because they decide how the merged pass can be built and measured.
+
+### [2026-12-26 22:11:03] Parhoud
+
+Now the vLLM scheduler with speculative tokens, SGLang's attention path for the merged pass, and the Layered Prefill paper.
+
+### [2026-12-26 22:11:18] Parhoud
+
+The vLLM scheduler puts both kinds of tokens through one loop, but the worker code has moved, so I need to find that too. I'm also reading the exact metadata my merged pass has to build.
+
+### [2026-12-26 22:16:52] Parhoud
+
+Smoke test first with 4 requests, to check the masks: the merged pass has to give the same tokens as the two separate passes.
+
+### [2026-12-26 22:19:15] Parhoud
+
+The tuned kernel file loads in the real server. While that runs, I'll write the script that extracts draft time, prefill draft time, noise and accepted-token sequences from a real tuned server run.
+
+### [2026-12-26 22:26:45] Parhoud
+
+The simulator is too slow, and its 48 processes were sharing the CPU with the GPU measurement. I'll stop it now and check whether the measurement was disturbed.
+
+### [2026-12-26 22:26:49] Parhoud
+
+The grid has no results after 5 minutes, which is wrong. I'll look at the log.
+
+### [2026-12-26 22:27:57] Parhoud
+
+The grid is now being measured: 1 request is done, with 2, 4, 8, 12 and 16 to go. After it, a real tuned server run supplies draft times and accepted tokens. I expect about 10 minutes for both, then under a minute for the simulation.
+
+**vLLM source check: yes, it already mixes prefill with EAGLE3 verify in one step.**
+- Its scheduler has no separate prefill and decode phases. Prompt tokens and draft tokens share one token budget, and gpt-oss supports EAGLE3 there.
+- Its "adaptive verification" shares one draft budget across requests using a measured cost model, and that model counts the prompt tokens in the step. **This is very close to our (a) "no-experts" policy**, so we can't claim that as new.
+- What I didn't find is choosing the prompt chunk size by predicted ms; vLLM sizes it by a token budget. That is the only new part of (d), and (b) is effectively vLLM's scheme.
+- SGLang turns mixing off whenever EAGLE3 is on, so (a) is right as a baseline.
+
+**Merged pass, first look at 4 requests** (8 verified tokens each, tuned kernels):
+
+| Prompt tokens | Verify alone | Prefill alone | Merged | Saved |
+|---|---|---|---|---|
+| 64 | 40.8 ms | 61.0 ms | 69.1 ms | 32% |
+| 128 | 40.7 ms | 67.5 ms | 74.0 ms | 32% |
+| 256 | 40.6 ms | 77.9 ms | 85.4 ms | 28% |
+| 512 | 40.6 ms | 92.6 ms | 106.8 ms | 20% |
+
+So merging clearly saves time, and every verified token matched. The risk for the pass mark is that (b) and (c) merge too, so (d) only wins if choosing by ms beats a well-chosen fixed chunk.
+
+**Pass mark, fixed before any simulation on real numbers:** capacity is the highest request rate with p95 time per token within 1.5× the no-prefill floor. (d) needs at least 10% more than the best of (a), (b) and (c), for both 160 and 512 output tokens. Every method gets its best knob, chosen on separate random seeds.
+
+I'll push the results either way.
+
+### [2026-12-26 22:31:05] Farhoud
+
+Keep the pass mark as it is. Also report, for information only: capacity at 1.25x
+and 2x the no-prefill floor, and time to first token for every method. State the
+prompt lengths used. If (d) fails, stop this idea. No rescue.
+
+### [2026-12-26 22:31:08] Parhoud
+
+Understood: the pass mark stays, and if (d) fails, the idea stops there. The report already covers 1.25× and 2×. I'll add median time to first token next to p95 for every method, state the full prompt-length spread, and drop my extra 1.1× limit.
+
+### [2026-12-26 22:31:16] Parhoud
+
+Those changes are in. The grid has finished 1, 2, 4 and 8 requests and is waiting on 12, then 16. After that comes the real server run for draft times.
+
+When both are done, I'll run the simulation once, report it with:
+
+- the pass or fail at 1.5× the floor, for 160 and 512 output tokens
+- capacity at 1.25× and 2×, for information only
+- median and p95 time to first token for every method
+- the prompt lengths used
+
+I'll push it either way. If (d) fails, I stop this idea without trying to rescue it.
+
+### [2026-12-26 22:44:00] Parhoud
+
+**No verdict yet.** The first simulation printed "FAIL", but it ran on incomplete data and every value was `nan`. I deleted it, and nothing from it was pushed.
+
+**What went wrong:**
+- **Missing grid data:** one test prompt was too long and was rejected, so 12 requests never ran together and the grid stopped there. The simulator then read a leftover smoke-test file. It now refuses an incomplete grid.
+- **Noisy measurement:** each request count was timed on a single real step. At 4 requests, one step used 15 experts per layer and took 41 ms, while another used 25 and took 61 ms. The grid now averages four real steps per request count.
+
+Both fixes came before any valid result, and the pass mark hasn't changed.
+
+**What the real tuned server run gave:**
+- Verify takes 30 ms at 1 request, 70 ms at 8 and 82 ms at 16. The merged-pass code gave 71 ms at 8 requests, so it agrees with the server there.
+- Drafting and other work adds about 6 to 10 ms per step, and 3.46 tokens are accepted per step.
+- The prompts are short: a median of roughly 160 tokens and a maximum of 371. The report will give the exact spread, without the warm-up requests.
+
+The corrected grid is running and should take 6 to 8 minutes. Then I'll run the simulation, report the verdict with the extra numbers you asked for, and push it either way. If (d) fails, I stop there.
+
+### [2026-12-26 22:53:14] Parhoud
+
+**(d) fails, so I've stopped this idea.** The ms-based split adds 0.0% capacity at 160 output tokens and 2.4% at 512, against your 10% pass mark. Everything is pushed (`bccc3c3`).
+
+## Capacity at the judged limit (simulated)
+Highest request rate with p95 time per token within 1.5× the no-prefill floor (40.1 ms):
+
+| Output tokens | (a) SGLang separate | (b) Fixed chunk | (c) Layered Prefill | (d) Ms split | (d) vs best |
+|---|---|---|---|---|---|
+| 160 | 2.35 | 3.82 | 3.92 | 3.92 req/s | **+0.0%** |
+| 512 | 1.25 | 1.31 | 1.31 | 1.34 req/s | **+2.4%** |
+
+The rates tested are 2.5% apart, so +2.4% is a single step.
+
+**For information only, (d) vs the best baseline:**
+
+| Output tokens | 1.25× floor | 2× floor |
+|---|---|---|
+| 160 | −2.4% | +0.0% |
+| 512 | +2.4% | +2.4% |
+
+**Time to first token, median / p95:**
+
+| Load | (a) | (b) | (c) | (d) |
+|---|---|---|---|---|
+| 1 req/s, 160 out | 0.10 / 0.14 s | 0.12 / 0.21 s | 0.11 / 0.16 s | 0.11 / 0.16 s |
+| 2 req/s, 160 out | 0.11 / 0.24 s | 0.14 / 0.26 s | 0.13 / 0.20 s | 0.13 / 0.20 s |
+| 1 req/s, 512 out | 0.14 / 5.77 s | 0.26 / 4.36 s | 0.25 / 4.29 s | 0.16 / 3.96 s |
+
+At 4 req/s, and at 2 req/s with 512 output tokens, every method is overloaded, so first-token times there only show the queue growing. Those numbers and full load are in `simulation.txt`.
+
+**Prompt lengths:** 83 real code, QA and chat prompts, with a median of 162 tokens, mean 163, p95 285 and range 69–371.
+
+## Why it fails
+- **Merging itself works.** One merged pass is 6–41% faster than two separate ones. At 16 requests, 128 prompt tokens add only 10 ms, against 67 ms as a separate step.
+- **(b) and (c) get the same benefit.** With prompts this short, a prompt usually fits in one step, so there is little left to split. Longer prompts were not tested.
+
+## vLLM
+**Yes, vLLM already mixes prefill with EAGLE3 verify in one step**, and gpt-oss supports EAGLE3 there. This is from reading the source; I didn't run it. Its "adaptive verification" is also very close to our (a) "no-experts" draft policy, so we can't claim that as new either.
+
+## Limits
+Capacity comes from a simulation built on measured step times. It assumes merging costs no CPU time and ignores prefix caching. The check for keeping up with load is slightly lenient, and it's the same for every method.
+
+The GPU is idle. Raw traces exist only on this pod, so copy them off before you shut it down.
+
+### [2026-12-26 22:55:06] Farhoud
+
+Idea 1 is closed. gpt-oss is closed for expert ideas (experts are saturated).
+Next: Qwen3-30B-A3B two-level checking. Use this A40 only.
+1. Speed: one MoE layer, bf16 vs 4-bit, real weights, tuned kernel for both.
+   Use 8 to 256 tokens and 16 to 128 experts. Say if no 4-bit MoE kernel runs here.
+2. Agreement: generate code, chat and QA answers with the 4-bit model (greedy).
+   Score that text with the bf16 model, loading layers from CPU or disk, since
+   it does not fit in 48 GB. Report how often the bf16 top token equals the
+   4-bit token, and the average run length before a mismatch.
+Pass marks, fixed now: average run >=16 tokens AND 4-bit layer >=1.7x faster at
+the token and expert counts real verify steps use. No rescue. Push either way.
+
+### [2026-12-26 22:55:11] Parhoud
+
+Both ideas are closed. For two-level checking, I'll first check what this pod can hold and which 4-bit MoE kernels SGLang has for Qwen on this GPU.
+
+### [2026-12-26 22:55:50] Parhoud
+
+Marlin is the main 4-bit path and should run on this GPU; its only setting is the token block size. I'll check the checkpoint format, how SGLang picks between the two paths, and the download speed.
+
+### [2026-12-26 22:57:21] Parhoud
+
+Both checkpoints are on disk. While the answers are being generated, I'll write the speed benchmark, with its judging rule in the file first.
+
+### [2026-12-26 22:59:11] Parhoud
+
+Nothing to judge yet. The 4-bit Qwen loads on the A40 (15.8 GB) and SGLang is warming it up. Next, in order, it will answer 192 prompts, run the scorer's self-check, and trace real EAGLE3 verify steps.
+
+**4-bit MoE kernels:** SGLang ships two that are built for this GPU family, Marlin (its default for this model) and Triton int4. I'll time both and tell you if either fails to run.
+
+**Models:** Qwen3-30B-A3B-Instruct-2507 in bf16, and RedHatAI's 4-bit version of the same model. Our EAGLE3 draft model was trained for this one.
+
+**How I'll judge it, written into the scripts before any measurement:**
+
+| Test | Rule |
+|---|---|
+| **Layer speed** | At least 1.7× at every request count (1, 2, 4, 8, 12 and 16, so 8–128 tokens), on expert routings from real verify steps. Both sides are tuned, and the faster 4-bit kernel counts. |
+| **Agreement** | Average run = matching ÷ mismatching tokens, over all code, chat and QA text together. It must be at least 16. |
+
+- **Speed on forced routings:** I'll also report 8 to 256 tokens and 16 to 128 experts, for information only.
+- **Loading for the speed test:** each server loads only the first 13 layers, because the full bf16 model doesn't fit. The timed layer uses its real weights.
+- **Scorer check:** the 4-bit weights go through the same scorer as the bf16 ones. They should almost always agree with their own text; if not, the scorer is wrong and the bf16 result can't be trusted.
+
+Once the self-check looks right, I'll run the bf16 scoring and the layer timing one after the other, so the timing has the GPU to itself. I'll push the result either way.
+
+### [2026-12-26 23:04:21] Farhoud
+
+How long it will take. Cause i have another idea
+
+### [2026-12-26 23:04:28] Parhoud
+
+One thing to check before I give you a time: every answer is exactly 512 tokens, even short QA ones, so the model may be running past its stop token.
+
+### [2026-12-26 23:06:29] Parhoud
+
+**About 1 hour if the bug I just hit is quick to fix; I can't promise that part yet.** You don't need to wait, so send me the new idea now.
+
+**The bug:** SGLang starts the 4-bit Qwen on the A40, but it outputs garbage, the same broken character over and over. The checkpoint itself is fine, because my separate scorer gets sensible answers from the same weights. Both of SGLang's 4-bit kernels do it, so I'm now testing a different attention backend and a second 4-bit checkpoint. No results so far are usable, and I've pushed nothing.
+
+| Step | Time |
+|---|---|
+| Find the cause (tests running now) | about 5 min to know more; the fix could take longer |
+| Regenerate the 4-bit answers | about 7 min |
+| Score them with bf16, plus the self-check | about 5 min |
+| **→ Agreement verdict** | **about 20 min from now** |
+| Trace real verify steps | about 7 min |
+| Layer timing, bf16 vs both 4-bit kernels | about 25 min |
+| **→ Speed verdict, pushed** | **about 1 hour from now** |
+
+Both marks have to pass, so if agreement fails, two-level checking is dead after about 20 minutes. I could then skip the 30 minutes of speed work and start on your new idea sooner.
+
+If agreement fails, should I stop there, or still run the speed test for the record?
+
+### [2026-12-26 23:06:49] Farhoud
+
+Drop that
+
+### [2026-12-26 23:07:10] Parhoud
+
+Dropping two-level checking and stopping its test job. I'm moving to the few-experts idea, starting with what the existing hooks can reuse.
+
+### [2026-12-26 23:09:12] Parhoud
+
+GPU is free. Starting the baseline traces at 16 and 4 running requests.
+
+### [2026-12-26 23:10:15] Parhoud
+
+Trace is running. Writing the report now, before any results exist.
+
+### [2026-12-26 23:11:12] Parhoud
+
+The wait loop I just started would match its own command line and never finish. I'm replacing it with one that waits on the trace's completion files, and preparing the baseline replay on the CPU.
+
+### [2026-12-26 23:11:23] Parhoud
+
+The few-experts test is set up and running on its own. There are no results yet, and I expect the verdict in **about 20 to 25 minutes**.
+
+**Now running, in order:**
+1. **Baseline:** record real steps at 16 and 4 requests, to get the no-experts speed.
+2. **Main run:** continue with M = 8, 12, 16 and all experts, on the same real batches. This also times each step and the full steps confirming 8, 16, 24 and 32 tokens.
+3. **Scoring:** the plain full model checks every cheap text, fixes the first mismatch and continues from there.
+
+**Choices I fixed before seeing any result:**
+- **Expert choice:** the router weight I sum is the softmax over each token's top 4, which is the weight the layer actually uses.
+- **Cheap steps:** they run in the live EAGLE3 server with real drafts, using trees of 8 or 16 tokens per request.
+- **Control:** the same run with all experts, because rounding alone can cause some mismatches.
+- **Output per cycle:** the matching cheap tokens plus one exact token from the full step.
+- **Baseline:** the best fixed-tree run with all experts, scaled by how much no-experts beats a fixed tree in the tuned replay. It is therefore partly predicted, not fully measured.
+- **Tuning:** M, tree size and full-step interval are chosen on tuning prompts only. The test prompts are separate.
+
+The mark stays at 1.20x or better at 16 requests. I'll report 4 requests too and push the result either way.
+
+Two-level checking is dropped. Nothing from it was pushed, and its files are out of the repo in `/tmp/claude-0/s/275496042340/scratchpad/dropped_twolevel`. The downloaded Qwen models are still on disk.
+
+### [2026-12-26 23:31:42] Farhoud
+
+Status?
+
+### [2026-12-26 23:31:48] Parhoud
+
+The GPU timing runs are finished and the plain model is scoring the texts now. I can run the baseline replay on the CPU at the same time without disturbing any timings.
+
+### [2026-12-26 23:32:31] Parhoud
+
+Speed side: at 16 requests, limiting to 8 experts takes a step from about 81 ms to 45 ms. Scoring is done, and the last part (continuing after the fixed mismatch) needs about a minute more.
+
+### [2026-12-26 23:36:18] Parhoud
+
+My one-minute guess was wrong: with up to 168 batches to continue, this part takes about 6 to 8 minutes. The run is healthy, so I'll have the report start by itself when it ends.
+
+### [2026-12-26 23:36:26] Parhoud
+
+Still running, and no verdict yet: I expect it in **about 5 to 8 minutes**, and the report will print by itself. All step timings and the scoring of the 2,688 texts are done. What's left is letting the full model continue after each fixed mismatch (your point 3).
+
+**Median step times, averaged over real batches:**
+
+| Verify step, tree of 8 | 16 requests | 4 requests |
+|---|---|---|
+| All experts | 81 ms | 60 ms |
+| M = 16 | 62 ms | 53 ms |
+| M = 12 | 53 ms | 45 ms |
+| M = 8 | 45 ms | 37 ms |
+
+| Full step confirming | 16 requests | 4 requests |
+|---|---|---|
+| 8 tokens per request | 78 ms | 62 ms |
+| 16 | 89 ms | 67 ms |
+| 24 | 97 ms | 72 ms |
+| 32 | 107 ms | 74 ms |
+
+**What this means so far:** cheap steps really are cheaper, about 1.8x at M = 8 with 16 requests. But each cycle also pays for a full step that costs as much as a normal verify step or more. So it now depends on how many tokens the cheap steps get right before the first mismatch, which I haven't looked at yet.
+
+**Checks:** the full confirming step reproduces the full model's own text at about 99% of tokens, so that pass works correctly. In the tuned replay, no-experts beats the best fixed tree by only 0.1% at 16 requests and 2.0% at 4, so the baseline is close to the plain fixed-tree run. The "16 requests" replay trace averaged 13.9 per step, because it includes the run winding down.
+
+### [2026-12-26 23:37:13] Parhoud
+
+It fails the mark clearly: 0.81x at 16 requests. Before pushing, I'm adding one information-only line: how fast this would be if the cheap steps never made a mistake.
+
+### [2026-12-26 23:37:38] Parhoud
+
+**The few-experts idea fails: 0.81x the no-experts speed at 16 requests, against your mark of 1.20x.** It makes serving slower, not faster. At 4 requests it's 0.73x. The result is pushed as `48f1f99`, and I did no tuning afterwards.
+
+**Tokens per ms on test prompts, best setting for each M:**
+
+| M | 16 requests vs no-experts [95% range] | 4 requests |
+|---|---|---|
+| 8 | 0.78x [0.72, 0.84] | 0.73x (chosen) |
+| 12 | 0.81x [0.76, 0.85] | 0.76x |
+| 16 | **0.81x [0.74, 0.89]** (chosen) | 0.73x |
+
+"Chosen" is the setting picked on the tuning prompts. At 16 requests that was M = 16 with a full step after every 3 cheap steps, or about 10 tokens to confirm. Even picking the best setting on the test prompts gives only 0.82x.
+
+**1. The cheap steps go wrong too soon.** Correct tokens before the first mismatch, out of 32, with trees of 8:
+
+| M | 16 requests, mean (median) | 4 requests, mean (median) |
+|---|---|---|
+| 8 | 7.4 (5) | 11.7 (7) |
+| 12 | 11.3 (8) | 14.1 (11) |
+| 16 | 14.8 (11.5) | 18.3 (18.5) |
+| all experts (control) | 27.1 (32) | 27.3 (32) |
+
+The control isn't a perfect 32 because of rounding when two tokens are nearly tied.
+
+**2. The steps are cheaper, but not by enough.** At 16 requests, the whole step including drafting drops from 89 ms to 53 ms at M = 8, or 69 ms at M = 16. A full step confirming 8 to 32 tokens then adds 78 to 107 ms to every cycle.
+
+**3. Fixing the mismatch doesn't save the rest.** Only about 1 more token matches before the next difference, and 10 to 17% of the remaining tokens match overall. Everything after a mismatch is effectively lost.
+
+**Could it ever work?** If the cheap steps never made a mistake, 16 requests would reach 1.36x at M = 8, 1.26x at M = 12 and 1.13x at M = 16. So M = 16 can't reach 1.20x even with perfect accuracy, and the smaller settings would need almost no mistakes. I added this check after seeing the results, for information only.
+
+**Limits:**
+- The baseline is a measured fixed-tree run, scaled by the replay's no-experts gain. That gain is only 0.1% at 16 requests and 2.1% at 4, so it doesn't affect the verdict.
+- The replay trace for 16 requests averaged 13.9 per step.
+
+This also fits the earlier finding that gpt-oss needs nearly all its experts at this load: about 30 of 32 per layer at 16 requests. I'd close this idea. The GPU is free for the next one.
+
+### [2026-12-26 23:40:42] Farhoud
+
+Did you push?
+
+### [2026-12-26 23:40:46] Parhoud
+
+Yes, it's pushed: commit `48f1f99` on `MoE_Cost_Modeling_revision`. I checked GitHub afterwards and the branch there points to that commit. `MoE_Cost_Modeling` is unchanged at `83a4e34`.
+
+- **Pushed:** the test code, the report ([cheap.txt](/workspace/Spec_decode_adaptive/results_revision/cheap/cheap.txt)), the baseline replay ([replay.txt](/workspace/Spec_decode_adaptive/results_revision/cheap/replay.txt)), and the data behind the tables.
+- **Not pushed:** the raw step traces, the server logs, and the full copy of the runs that includes the prompts. These exist only on this pod in `/workspace/Spec_decode_adaptive/results_revision/cheap`, so copy them off before you terminate it if you want to keep them.
+- **Two-level checking:** nothing was pushed, since you dropped it before it had a valid result.
+
+### [2026-12-26 23:42:57] Farhoud
+
+Breathing in GPU memory is closed. Test it for offloaded experts, gpt-oss.
+1. Repeat the run-length test, but keep the M GPU experts FIXED between full steps,
+   chosen from the router weights of the last full step. M = 8, 12, 16, 20.
+2. Measure this pod's real CPU-to-GPU speed for one expert, bf16 and 4-bit, and for
+   many experts in one batch.
+3. Simulate with measured times, 4 and 16 requests: (a) EAGLE3 with a full step
+   every time and an expert cache, (b) drafts from GPU experts only with the best
+   draft length (CCAMoE style), (c) ours. Give all three the same GPU memory, and
+   let all three overlap loading with compute.
+Pass mark, fixed now: (c) >=1.20x over the best of (a) and (b), at 4 AND 16
+requests, in 4-bit. Report bf16 too. No rescue. Push either way.
+Also push the Qwen 4-bit test result. It is not in the repo.
+
+### [2026-12-26 23:44:14] Parhoud
+
+Starting with the Qwen 4-bit record, the PCIe facts, and what CCAMoE actually does, so that baseline (b) is fair.
+
+### [2026-12-26 23:53:11] Parhoud
+
+That confirms it: at 4 requests and M = 8, a one-token pass is really 24 ms, not 34. Starting the full run, and writing the simulator while it goes.
+
+### [2026-12-26 23:54:23] Parhoud
+
+Two fixes before any data exists: (c) should use each tree size's own texts, and I want a check that the simulator matches the live server when nothing is offloaded.
+
+### [2026-12-26 23:55:07] Parhoud
+
+The Qwen 4-bit record is pushed as `a923b0e`. The offload test is running, and I expect the verdict in roughly 20 minutes.
+
+**Qwen 4-bit: there was no valid result to push, so I pushed a record of what happened** ([qwen_w4_a40.txt](/workspace/Spec_decode_adaptive/results_revision/qwen_w4_a40.txt)):
+- The 4-bit model loads on the A40, but both 4-bit kernels, Marlin and Triton, give garbage text. I didn't find the cause.
+- The weights look fine, so the fault is probably in SGLang's serving path.
+- Run length and layer speed were never measured, so it's **neither a pass nor a fail** for two-level checking.
+
+**CPU-to-GPU speed on this pod** (pinned memory, GPU busy):
+
+| Experts in one batch | 4-bit (13.2 MB each) | bf16 (49.8 MB each) |
+|---|---|---|
+| 1 | 0.63 ms | 2.08 ms |
+| 8 | 4.68 ms | 16.4 ms |
+| 32 | 18.7 ms | 65.7 ms |
+
+That's about 23 to 24 GB/s. Loading many experts at once is barely cheaper per expert.
+
+**Rules I fixed before seeing run lengths or speeds from the full run:**
+- **Judged memory size:** you didn't say which GPU size counts, so I judge one size for both 4 and 16 requests, chosen on tuning prompts. All four sizes will be reported.
+- **(b) is a strong baseline:** CCAMoE also prefetches experts while drafting, so (b) and (c) can both do that within the same memory. (b) also gets the draft model's memory as extra expert slots.
+- **Not copied from CCAMoE:** it changes the cached experts during drafting, adapts the draft length, and runs missing experts on the CPU. My (b) does none of these, so it isn't a full CCAMoE.
+- **4-bit compute time is assumed equal to bf16**, because I have no measured 4-bit gpt-oss kernel here. I'll also show the result with expert compute twice as fast and 1.5x slower.
+
+Source: [CCAMoE paper](https://arxiv.org/pdf/2611.28550)
+
+### [2026-12-26 23:55:34] Farhoud
+
+Report the simulation twice: (1) GPU time only, (2) real wall time, including the
+~34 ms CPU floor on small passes. Also time one small pass with CUDA graphs on, to
+see if the floor goes away.
+Rule, fixed now: ours passes only if it is >=1.20x in BOTH. If CUDA graphs remove
+the floor for all three methods, GPU time alone is enough.
+Nothing else changes.
+
+### [2026-12-26 23:55:58] Parhoud
+
+Both clocks will be reported, with your rule written into the simulator before it runs. The eager times were already recorded for every pass, so the run in progress doesn't need repeating. Next is a small graphs-on test.
+
+### [2026-12-26 23:56:49] Parhoud
+
+Your rule is now written into the simulator, before any simulation has run. **Ours passes only at 1.20x or better on both clocks. GPU time alone decides only if CUDA graphs remove the floor for all three methods.** No results yet; I expect the verdict in **about 20 to 25 minutes**.
+
+**How each clock works:**
+- **GPU time only:** each pass is timed by its GPU work alone, with no waiting for the CPU.
+- **Real wall time:** the small passes of (b) and (c) take their measured time, including the CPU floor. In full steps, no layer can run faster than the CPU can issue it. The main run already records both times for every pass, so it doesn't need repeating.
+
+**CUDA graph test, at 4 requests, where the floor matters most:**
+
+| Method | Pass timed |
+|---|---|
+| (b) | one token per request, 8 experts |
+| (c) | tree of 8, 8 experts |
+| (a) | tree of 8, all experts |
+
+You didn't define when the floor counts as gone, so I fixed that now: a pass with graphs on may take at most 10% longer than its GPU work alone. It has to hold for all three passes.
+
+**How the floor looks so far**, from one test batch: at 4 requests and 8 experts, the one-token pass takes 33.8 ms in real time but only 24.0 ms of GPU work. For a tree of 8 it's 33.9 ms against 26.6 ms. So the floor hurts (b) more than ours, because (b) runs one small pass per token.
+
+The main run is on its first tree size with no errors. The graph test starts when it finishes, then the simulation runs and I push the result either way.
+
+### [2026-12-27 00:09:51] Farhoud
+
+Staus?
+
+### [2026-12-27 00:10:00] Parhoud
+
+Still running, with no errors and no verdict yet. I expect it in **about 15 minutes, around 05:25 UTC**.
+
+| Step | State |
+|---|---|
+| CPU-to-GPU speed | done |
+| Qwen 4-bit record | pushed (`a923b0e`) |
+| Fixed GPU experts, trees of 8 | done |
+| Fixed GPU experts, trees of 16 | finishing now |
+| Full-model steps for (a) | next, about 2 min |
+| Scoring against the full model | about 3 min |
+| CUDA graph test | about 6 min |
+| Simulation with both clocks, then push | about 3 min |
+
+I'm running the simulation after the graph test, not alongside it, because heavy CPU work would distort the CPU floor the graph test measures.
+
+I haven't looked at any run lengths from the full run yet, so there's no early hint either way.
+
+### [2026-12-27 00:10:50] Parhoud
+
+The run failed after both long parts: the third server died while starting. The texts were only in memory, but they can be rebuilt exactly from the recorded steps. First, why it died.
+
+### [2026-12-27 00:11:12] Parhoud
+
+The rebuilt texts match all 80 saved ones token for token, so nothing was lost. Continuing with the rest: steps for (a), scoring, graph test, then the simulation.
+
+### [2026-12-27 00:11:17] Parhoud
+
+One failure, already fixed; there's still no verdict. I now expect it **around 05:28 UTC**.
+
+- **What failed:** the server that records steps for (a) didn't start. With trees of 32, SGLang's memory reservation for 18 requests didn't fit on the GPU.
+- **Fix:** I capped that server at 16 requests. The batches never go above 16, so this doesn't change the test.
+- **What was at risk:** the generated texts from the finished runs were only held in memory and were lost in the crash. I rebuilt them from the recorded steps, and they match all 80 separately saved texts token for token. The 14 minutes of finished runs still count.
+
+The rules and pass mark haven't changed. The remaining runs, the graph test and the simulation now go one after another. I'll push the result either way.
+
+### [2026-12-27 00:12:34] Parhoud
+
+That check read the old log. Looking again now that the new server has had time to load.
+
+### [2026-12-27 00:13:15] Parhoud
+
+The second fix worked: the server that had failed twice is now up and recording. Lowering SGLang's cache reservation only affects memory, not the generated text.
+
+There's still no verdict. I expect it **around 05:27 UTC**, about 14 minutes from now:
+
+| Step | Time |
+|---|---|
+| Full-model steps for (a) | about 1 min, running |
+| Scoring the 2,688 texts | about 3 min |
+| CUDA graph test, 4 server starts | about 6 min |
+| Simulation with both clocks | about 3 min |
+
+The steps now run one after another on their own. The rules and pass mark are unchanged, and I'll push the result either way.
+
+### [2026-12-27 00:22:35] Parhoud
+
+CUDA graphs remove the floor for all three methods, so by your rule GPU time alone decides. I'll still report both clocks. Running the simulation now.
+
+### [2026-12-27 00:24:06] Parhoud
+
+**The offload idea fails your mark under the rule I fixed beforehand, but this one was close.** At the judged GPU size, ours is 1.15x at 16 requests and 1.33x at 4, and you required 1.20x at both. It's pushed as `b443ab6`.
+
+These speeds are simulated from measured times, not run in a real offloading server.
+
+**The verdict depends on GPU size.** You didn't name one, so before the results I fixed a rule: judge one size, picked on tuning prompts. That picked 8 experts per layer.
+
+**4-bit, ours vs the best of (a) and (b), on test prompts:**
+
+| GPU experts per layer (of 32) | GPU time, 16 req | GPU time, 4 req | Wall time, 16 req | Wall time, 4 req |
+|---|---|---|---|---|
+| **8 (judged on GPU time)** | **1.15x** | **1.33x** | 1.14x | 1.34x |
+| 12 | 1.35x | 1.24x | 1.33x | 1.30x |
+| 16 | 1.21x | 1.13x | 1.21x | 1.12x |
+| 20 | 1.15x | 0.99x | 1.19x | 0.98x |
+
+- **12 experts reaches 1.20x everywhere, on both clocks.** I can't call that a pass, because picking 12 now means choosing the size after seeing the test results.
+- **The wall clock alone would have passed:** on that clock, the tuning prompts picked 12.
+- **bf16 (not judged):** ours is ahead at every size, by 1.23x to 1.56x on GPU time. Loading costs almost 4 times more there, so skipping full steps saves more.
+
+**CUDA graphs remove the CPU floor for all three methods**, so by your rule GPU time alone decides. At 4 requests:
+
+| Pass | Graphs off | Graphs on | GPU work alone |
+|---|---|---|---|
+| (b) one token, 8 experts | 31.9 ms | 21.4 ms | 22.8 ms |
+| (c) tree of 8, 8 experts | 33.4 ms | 25.8 ms | 26.6 ms |
+| (a) tree of 8, all experts | 57.5 ms | 56.2 ms | 57.1 ms |
+
+My first way of measuring GPU work alone didn't work inside the server. I used the main run's timings of the same pass types instead and kept the 10% limit.
+
+**Correct tokens before the first mismatch, with fixed GPU experts (mean, out of 32):**
+
+| M | 16 requests | 4 requests |
+|---|---|---|
+| 8 | 6.3 | 8.9 |
+| 12 | 9.9 | 13.2 |
+| 16 | 11.9 | 15.2 |
+| 20 | 15.7 | 17.2 |
+
+**What could change these numbers:**
+- **4-bit compute speed is assumed equal to bf16.** With expert compute twice as fast, 12 experts gives 1.31x and 1.18x; 1.5x slower gives 1.20x and 1.196x. So even 12 isn't a safe pass.
+- **(b) is simpler than the real CCAMoE,** which also updates its cached experts while drafting and adapts its draft length. A full version could narrow our lead.
+- **Ours is simulated for one cycle per batch,** starting from an exact state.
+- **With nothing offloaded, the simulator is 2 to 4% below the live server.**
+
+**Decision for you:** I'd record this as a fail. If you want to pursue it, the clean way is a new test with the GPU size fixed at 12 in advance, new prompts, and a measured 4-bit kernel. Do you want that test, or should I close the idea?
+
+### [2026-12-27 00:31:13] Farhoud
+
+New hypothesis, new data. Do not re-judge the old run.
+Step 1, this A40, gpt-oss-20b: run the native 4-bit kernel (no bf16 conversion).
+  Check that the text is correct, port the few-expert hook, and measure real 4-bit
+  step times. Also measure running missing experts on this pod's CPU.
+Step 2, only if step 1 works: gpt-oss-120b, native 4-bit, on one 80 GB GPU. Measure
+  run length with FIXED experts, 32, 48, 64 and 84 slots of 128, 4 and 16 requests.
+  Simulate (a) EAGLE3 full step, (b) GPU-expert drafts, (c) ours, (d) best of a/b
+  with missing experts on the CPU. Real wall time.
+Pass mark, fixed now: (c) >=1.20x over the best of a, b, d at 32 AND 48 slots, at 4
+AND 16 requests (all four cells). Slots are a condition, not a knob. No rescue.
+Push after each step. Ask before renting the 80 GB GPU.
+
+### [2026-12-27 00:31:16] Parhoud
+
+Starting step 1. First question: does SGLang have a native MXFP4 kernel that runs on this A40, and what does it do now to end up at 39 GB (bf16)?
+
+### [2026-12-27 00:31:26] Parhoud
+
+Good news: SGLang has several native MXFP4 paths that may run here: Marlin, OpenAI's `triton_kernel`, and Humming. I'll check how each is selected, then try them all for correct text.
+
+### [2026-12-27 00:31:34] Parhoud
+
+Marlin and `triton_kernel` both keep the 4-bit weights as they are. I'll start each one, with EAGLE3 on, and look at memory and text. After the Qwen garbage I'm checking text first.
+
+### [2026-12-27 00:33:05] Parhoud
+
+Understood: I'll keep working through the 8 hours, pushing each step as it finishes. I won't rent anything, won't re-judge the old run, and won't change your pass mark. First, the smoke test.
+
+### [2026-12-27 00:46:21] Parhoud
+
+The weights stay in a plain per-expert layout on this GPU, so I can stream exactly the experts each layer needs. Checking the timing run.
+
+### [2026-12-27 00:48:08] Parhoud
+
+Swapping works. A quick look at the first half of the native timings while the second tree size runs:
+
+### [2026-12-27 00:54:55] Parhoud
+
+Marlin also keeps a plain per-expert layout, so the streaming plan works with it. While it's being timed I'm writing the streaming layer, and checking where truly new prompts can come from.
+
+### [2026-12-27 00:55:09] Parhoud
+
+The code prompts from HumanEval have all been used, so the new test will use MBPP for code, plus ShareGPT and SQuAD prompts that never appeared in any earlier run. Writing the streaming layer now.
+
+### [2026-12-27 00:55:44] Parhoud
+
+Now the 120b runner. The rules go into the file, and I'll push it before any 120b data exists.
+
+### [2026-12-27 00:56:43] Parhoud
+
+Marlin's text is correct: 97.2% same top token as bf16, and the differences are ties. I'll commit the step 2 rules before any 120b data exists, and check on the timing run.
+
+### [2026-12-27 00:56:48] Parhoud
+
+The rules are ready. I'm committing them with the runner and hooks now, before any 120b output exists.
+
+### [2026-12-27 00:56:59] Parhoud
+
+The harness asks for the identical commit call again, so I'm repeating it.
+
+### [2026-12-27 00:57:13] Parhoud
+
+Step 2 rules are pushed. Next I'll check how the Marlin timing looks while I write the simulator, so its rules are also fixed before the data.
+
+### [2026-12-27 00:58:54] Parhoud
+
+The simulator rules are pushed too. Next is the CPU-expert driver, including the cost of copying activations. It starts only once the GPU timing has finished, so neither disturbs the other.
+
+### [2026-12-27 00:59:07] Parhoud
+
+While that runs, I'll check the streaming assumptions against Marlin's code.
+
+### [2026-12-27 00:59:14] Parhoud
+
+Marlin stores the scales as single-byte exponents already, so the streaming copy can be a plain copy. I'm fixing that.
+
+### [2026-12-27 00:59:22] Parhoud
+
+The streaming hook reads `topk_ids`, but Marlin can receive a packed form, so I'm checking that.
+
+### [2026-12-27 00:59:33] Parhoud
+
+The Marlin timing is still running. After it, the CPU expert benchmark and then the streaming check start by themselves, one at a time so they don't disturb each other. I'll continue when the timing table arrives.
+
+### [2026-12-27 01:03:08] Parhoud
+
+Real native 4-bit times are in: with Marlin, full passes cost 0.44–0.89x of bf16. The CPU benchmark is running now, so I'm leaving the machine alone until it finishes.
+
+### [2026-12-27 01:06:47] Parhoud
+
+Step 1 is pushed. The 20b streaming check is still running on the GPU, and 120b starts once it passes.
+
+### [2026-12-27 01:11:44] Parhoud
+
+Streaming is correct: 97.2% both with and without it. 120b is loading. Container memory is at its limit, so I'm checking whether that's only file cache.
+
+### [2026-12-27 01:12:44] Parhoud
+
+Now I'll retry with 20 layers on the GPU and watch the memory while it loads.
+
+### [2026-12-27 01:14:34] Parhoud
+
+Memory in the container now fits. The GPU ran out instead, so I'll look at where.
+
+### [2026-12-27 01:17:12] Parhoud
+
+The container's memory killer fired again. I'll load the checkpoint files one at a time and drop each from the cache after use, while recording exactly what fills the memory.
+
+### [2026-12-27 01:18:34] Parhoud
+
+Found it: PyTorch rounds every pinned block up to a power of two, so 33 GB becomes over 50 GB. I'll pin ordinary memory directly at its exact size instead.
+
+### [2026-12-27 01:20:54] Parhoud
+
+gpt-oss-120b now runs on the A40, with 18 layers on the GPU and 18 streamed. Checking its first answers.
+
+### [2026-12-27 01:22:31] Parhoud
+
+The 120b text is sensible, and EAGLE3 gets 3 to 4 tokens per step. I'm queuing trees of 16 and 32 to follow automatically so the GPU never idles, with a notice at each milestone.
+
+### [2026-12-27 01:22:41] Parhoud
+
+The 120b runs are going. I expect about 3 to 3.5 hours for all three tree sizes. I'll check the first timed passes when they're done.
+
+### [2026-12-27 08:31:25] Farhoud
+
+status?
+
+### [2026-12-27 08:33:57] Parhoud
+
+**There's no verdict on gpt-oss-120b yet, because I lost about 6 hours of GPU time overnight.** My queue was tied to the session, so when the session ended around 07:40, the remaining runs never started. I've restarted them detached from the session.
+
+**Step 1 (gpt-oss-20b, native 4-bit): works, pushed**
+- **Text:** it is correct. The top token matches bf16 at 97.2% of positions, and most differences are ties or near-ties.
+- **Speed:** a full verify step for 16 requests with trees of 8 takes 41 ms, against 80 ms in bf16.
+- **Few-expert hook:** ported and working.
+- **Missing experts on the CPU:** this only beats loading them (0.58 ms each) when an expert has about 2 tokens or fewer.
+
+**Step 2 (gpt-oss-120b): about a third done**
+- **Setup:** it runs on this A40 with half the layers' experts streamed from CPU memory, so I rented nothing. I pushed the rules and the simulator before collecting any 120b data.
+- **Run length:** this is how many cheap tokens are right before the first mistake, capped at 32, on test prompts with trees of 8:
+
+| Slots (of 128) | 16 requests: mean / median | 4 requests: mean / median |
+|---|---|---|
+| 32 | 7.5 / 4 | 7.4 / 4 |
+| 48 | 10.3 / 8 | 9.9 / 7 |
+| 64 | 12.8 / 9 | 13.1 / 10 |
+| 84 | 16.0 / 13.5 | 15.0 / 11 |
+
+- **Outlook:** runs are short at 32 and 48 slots, the two sizes that are judged. The simulation decides whether they are long enough.
+- **Timing problem:** the first 120b step times failed my own check, because streaming the experts slowed the timed steps. I fixed this before running any simulation, and those steps will be timed again. Run lengths aren't affected.
+
+**Next:** trees of 32 are running now, then the repeated timing, then trees of 16. I expect that to take 2 to 2.5 hours, so about 16:00 UTC. Then I'll run the simulation and push the result, pass or fail.
+
+That result will be preliminary, because its step times come from the A40, not the 80 GB GPU you specified. I'll ask you about renting once you can see it.
+
+### [2026-12-27 08:58:15] Parhoud
+
+Trees of 32 are finished. The timing check takes about 7 minutes, then trees of 16 start automatically and should take about 80 minutes.
+
+### [2026-12-27 09:07:08] Parhoud
+
+The timing is being repeated with a direct "was the GPU ever idle" check. Trees of 16 follow automatically.
+
+### [2026-12-27 09:15:32] Parhoud
+
+Step 2 timing for trees of 8 is settled, and trees of 16 are running. The result should come around 15:45 to 16:00 UTC.
+
+### [2026-12-27 09:22:28] Farhoud
+
+toronto time always
+
+### [2026-12-27 09:22:33] Parhoud
+
+Got it, Toronto time from now on. I've saved that for future sessions too.
+
+It's 9:22 AM now. Trees of 16 are running normally, and I expect the 120b result between about 10:45 and 11:00 AM.
+
+### [2026-12-27 09:23:56] Parhoud
+
+Tree 16's own timing is over, so I can test the simulator code on the finished data without disturbing anything. It uses one core and a few batches, and prints no ratios, so I don't see a result early.
+
+### [2026-12-27 09:24:04] Parhoud
+
+Only the test's import path was wrong.
+
+### [2026-12-27 09:24:37] Parhoud
+
+The fix is pushed. Trees of 16 are still running, and the simulation starts as soon as they finish, still around 10:45 to 11:00 AM.
+
+### [2026-12-27 10:23:30] Parhoud
+
+It's a clear fail. Before writing it up, one information-only check bears on your rental decision: could a faster 80 GB GPU with a faster link flip this? I'll scale the measured times to see.
+
+### [2026-12-27 10:30:19] Parhoud
+
+Even 4x faster GPU compute with a 2x faster link reaches at most 1.03x, so renting wouldn't change the verdict. I'll push once the last setting (4x and 4x) finishes.
+
+### [2026-12-27 10:30:42] Parhoud
+
+**gpt-oss-120b failed.** Our method (c) reached 0.49x to 0.64x of the best baseline in the four judged cells, against your mark of 1.20x. The result is pushed. I rented nothing, and the GPU is now idle.
+
+These are tokens per second in real wall time, simulated from step times measured on the A40:
+
+| Slots | Requests | (a) EAGLE3 | (b) GPU-expert drafts | (d) best of a/b, missing experts on CPU | (c) ours | (c) / best |
+|---|---|---|---|---|---|---|
+| 32 | 16 | 42 | 56 | **90** | 59 | 0.66x |
+| 32 | 4 | 32 | 35 | **66** | 33 | 0.50x |
+| 48 | 16 | 59 | 80 | **132** | 85 | 0.65x |
+| 48 | 4 | 51 | 47 | **97** | 49 | 0.51x |
+
+The verdict uses the lower of wall time and GPU-only time, which gives 0.64x, 0.49x, 0.64x and 0.51x. At 64 and 84 slots, which aren't judged, it also loses (0.54x to 0.68x).
+
+**Why it fails**
+- **Runs are too short:** with 32 slots, the median is only 4 to 5 correct cheap tokens before the first mistake. With 48 slots it is 8.
+- **Loading experts costs too much:** the full step still has to load many missing experts, at 0.63 ms each. Running them on the CPU is much faster.
+- **The CPU isn't the only problem:** without (d), ours is still only 0.94x to 1.06x of the best of (a) and (b).
+- **Giving ours the CPU doesn't save it:** it gets 0.85x to 0.96x of the best baseline (not judged).
+
+**Limits of this result**
+- (d) was modelled slightly in its favour: refreshing its GPU experts costs little or nothing.
+- I fixed one bug in the simulator before seeing any result: it undercharged loading more than 32 experts.
+
+**The 80 GB GPU:** I recommend not renting it. I reran the simulation with GPU steps up to 4x faster and loading up to 4x faster, and ours never got above 1.05x in any judged cell. This is an estimate, not a measurement on that GPU, and it keeps this pod's CPU speed.
+
+I suggest closing this idea. The strongest signal in the data is that running missing experts on the CPU gives 1.6x to 2.1x over (a) and (b) in the judged cells. CCAMoE already does that, though, so it would need a new angle to count as our contribution.
+
+Do you want to close the 120b idea without renting the 80 GB GPU?
+
+### [2026-12-27 10:44:38] Farhoud
+
+Close the fixed-experts idea. First copy all raw.* files off the pod; they are not in git.
+One real-server check, no simulation: gpt-oss-120b, missing experts on the CPU
+(SGLang with kt-kernel, or another engine that runs here). Compare no speculation
+with EAGLE3 trees of 2, 4 and 8, at 1, 4 and 16 requests. Report tok/s, 3 seeds.
+Prediction, fixed now: at 16 requests, no speculation is fastest. If the engine
+cannot run EAGLE3 with CPU experts, stop and say so. Do not rent a GPU.
+
+### [2026-12-27 10:44:41] Parhoud
+
+Closing the fixed-experts idea. First, the raw files: I'm checking how big they are and what off-pod destinations exist, and also whether kt-kernel can run here.
+
+### [2026-12-27 10:49:49] Parhoud
+
+**The raw files are off the pod.** I sent all 60 `raw.*` files (472 MB, packed into 6 parts) to you here. Please download and save them: until you do, the pod has the only other copy. The caption has the command to join the parts, and I checked that they rebuild the archive exactly.
+
+About 190 MB of older traces that aren't named `raw.*` are also only on the pod, under `results_revision/tree_gptoss`, `cheap` and `merge`. I can send those too if you want them.
+
+**The real-server check is possible, but not with kt-kernel and with one difference from your spec:**
+- **SGLang with kt-kernel:** it can't run gpt-oss correctly. The model has bias terms inside every expert, and kt-kernel has no input for them.
+- **llama.cpp:** it runs the native 4-bit experts on the CPU and supports EAGLE3 with the same draft head.
+- **The difference:** llama.cpp drafts a single chain of tokens, not a branching tree. I'm matching your sizes 2, 4 and 8 by tokens checked per step, and the results will be labelled as chains.
+
+Your prediction and the test rules were pushed before any run. The engine is building and the model is converting now, which I expect to take about 10 minutes. The runs start after that, and I'm not renting anything.
+
+### [2026-12-27 11:03:27] Farhoud
+
+New paper: "when to speculate for MoE". Push after each step, pass or fail.
+Step 1. Run run_cpu_server.py as written. Then repeat it with llama.cpp's default
+  op-offload ON, same seeds. The prediction must be reported for both.
+Step 2. Map, real servers: gpt-oss-20b all on GPU; gpt-oss-120b with CPU experts.
+  1, 2, 4, 8, 16 requests; code, chat, QA; no speculation and sizes 2, 4, 8.
+  Give the GPU-hour estimate before starting.
+Step 3. Predictor: from a short startup profile plus live acceptance, predict the
+  best setting. Fit on tuning prompts only.
+  Pass mark: within 5% of the best measured speed in >=90% of test cells.
+Step 4. Only if 3 passes: controller under traffic moving between 1 and 16 requests.
+  Rivals: never, always (best fixed size), Cascade-style on/off with trials.
+  Pass mark: >=10% more tok/s than the best rival, 3 seeds, in at least one of the
+  two setups, and never more than 3% worse in the other.
+No rescue. Ask before renting any GPU.
+
+### [2026-12-27 11:03:28] Parhoud
+
+New plan understood. Checking the build and conversion so step 1 can start.
+
+### [2026-12-27 11:04:40] Parhoud
+
+Built. Now I'll find the smallest number of CPU layers that fits, testing with the largest setting: draft head, size 8, 16 requests.
+
+### [2026-12-27 11:04:49] Parhoud
+
+The option was renamed in this version. Checking the current flags.
+
+### [2026-12-27 11:10:02] Parhoud
+
+Disk is back to 67 GB free. Converting the 20b model and its draft head.
+
+### [2026-12-27 11:12:10] Parhoud
+
+Both converted. I'm saving the engine in a permanent folder, pushing the ON variant's rules, and starting step 1 detached from the session: OFF first, then ON.
+
+### [2026-12-27 11:13:19] Parhoud
+
+Step 1 is running, detached. While it does, I'll read how llama.cpp handles draft length per request, which steps 2 to 4 depend on. That only reads code and doesn't load the CPU.
+
+### [2026-12-27 11:15:18] Parhoud
+
+The server can report cumulative accepted tokens with every output token, so per-step acceptance can be recovered from normal traffic, with no engine changes. Writing the map runner and its rules.
+
+### [2026-12-27 11:17:15] Parhoud
+
+Step 1 is running on the A40, detached so a session ending can't stop it. It covers 24 server runs: 4 settings, 3 seeds, op-offload OFF and then ON. At the current pace that's about 4 to 5 minutes per run, so I expect it to finish around 1:00 to 1:15 PM. It needs a quiet CPU, so I'm not running anything else alongside it. I'll push both results with your prediction checked against each.
+
+**Setup notes for step 1**
+- **CPU share:** the experts of 12 of the 36 layers run on the CPU. That's the fewest that fit with the draft head and 16 requests, and it's the same for every run.
+- **OFF and ON differ in two flags:** llama.cpp can't offload weights that have been repacked for faster CPU work, so the ON runs use the unpacked default. The report will say so.
+- **Quick test:** the 120b text is correct, and the draft head works.
+
+**GPU-hour estimate for step 2: about 4 hours on this A40, no rental**
+
+| Setup | Server runs | Estimate |
+|---|---|---|
+| gpt-oss-120b, some experts on the CPU | 12 | 3.5 h |
+| gpt-oss-20b, all on the GPU | 12 | 0.5 h |
+
+This covers 30 cells, 4 settings, one set of tuning prompts and two of test prompts. It's based on speeds from short test runs, and I'll correct it if step 1 shows it's off.
+
+I'll start step 2 once step 1 is pushed, so the map should be ready around 5:00 to 5:30 PM. The step 3 predictor's rules will be pushed before I look at any test cell.
+
+### [2026-12-27 11:19:10] Parhoud
+
+The prompt script needed an import path, and step 1 has only just started loading. I'll stop it, make the prompts, and restart cleanly so nothing overlaps.
+
+### [2026-12-27 11:19:45] Parhoud
+
+Step 1 is running again and restarted cleanly at 11:19 AM; I expect it to finish around 1:15 PM. The first attempt stopped on a token-counting check, which I've fixed and tested. No settings or rules changed, and no results were lost.
+
+The step 2 rules and prompts are ready, so the map can start right after step 1 is pushed. The estimate is still about 4 GPU hours on this A40.
+
+### [2026-12-27 12:04:31] Parhoud
+
+**Step 1, op-offload OFF: your prediction was wrong here.** At 16 requests, checking 2 tokens per step is faster than no speculation in all 3 seeds. ON is still running.
+
+Output tokens per second on the real server, mean of 3 seeds:
+
+| Requests | No speculation | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| 1 | **41.8** | 40.9 | 36.0 | 23.8 |
+| 4 | **59.5** | 57.7 | 45.5 | 31.9 |
+| 16 | 72.2 | **78.2** (1.08x) | 61.7 | 42.0 |
+
+- **Larger drafts lose everywhere:** size 4 is 14% to 24% slower than no speculation, and size 8 is 42% to 46% slower.
+- **The margins at 1 and 4 requests are small:** size 2 is only 2% to 3% behind no speculation, and it won 1 of the 3 seeds at 1 request.
+- **The draft head is set up correctly:** its acceptance matches my earlier SGLang traces of the same model (1.37 accepted tokens per step at size 4, against 1.35 there).
+
+**Next**
+1. ON should finish around 12:45 PM. Then I'll push both variants together, with your prediction reported for each.
+2. The step 2 map starts right after that. Runs are going a little faster than I assumed, so the 4-hour estimate still looks safe.
+3. The step 3 predictor and its rules are already pushed, before any map data exists. It uses a short startup profile plus live acceptance, and passes only if at least 27 of the 30 test cells are within 5% of the best speed.
+
+### [2026-12-27 12:16:15] Farhoud
+
+Status, please. Push the step 1 result now, for both op-offload settings, even if the
+map is still running. If step 1 is not finished or failed, push the log and say why.
+Also give the GPU-hour estimate for the map.
+
+### [2026-12-27 12:16:48] Parhoud
+
+**Status at 12:17 PM:** step 1 is half finished. The complete op-offload OFF result is pushed, along with the ON log so far. The map hasn't started yet.
+
+**Op-offload OFF (complete, 3 seeds): your prediction is false.** At 16 requests, size 2 is fastest in every seed, at 78.2 tok/s against 72.2 with no speculation (1.08x). At 1 and 4 requests, no speculation is fastest on average, by 2% to 3%.
+
+**Op-offload ON (3 of 12 server runs done, none failed): no verdict yet.** It's late because OFF runs first and only ended at 12:03 PM. This is seed 0 only, in tok/s, with size 4 still to run:
+
+| Requests | No speculation | Size 2 | Size 8 |
+|---|---|---|---|
+| 1 | 35.1 | 30.2 | 17.4 |
+| 4 | 51.1 | 35.8 | 21.1 |
+| 16 | 57.6 | 44.1 | 51.6 |
+
+So far no speculation is fastest at 16 requests, which would fit your prediction, but one seed isn't a result. ON is also slower than OFF in every cell so far except size 8 at 16 requests. I expect it to finish around 12:55 PM, and I'll push it then.
+
+**GPU-hour estimate for the map: about 4.5 hours on this A40, no rental.** I raised it from 4 because I had underestimated the time spent reading prompts.
+
+| Setup | Estimate |
+|---|---|
+| gpt-oss-20b, all on the GPU | 0.75 h |
+| gpt-oss-120b, some experts on the CPU | 3.75 h |
+
+The map is queued to start by itself when ON finishes, so it should be done around 5:30 PM. The 120b part will use whichever op-offload setting was faster in step 1, by a rule I fixed before the map.
+
+### [2026-12-27 12:18:16] Farhoud
+
+Let ON finish, then run the map with gpt-oss-20b FIRST, then 120b.
+New stop rule, fixed now, before any map data: from the test cells, compute the ceiling
+= best setting in each cell vs the best single fixed setting (chosen on tuning prompts),
+mean tok/s gain per setup. Report it per load and per workload too.
+If the ceiling is below 10% in BOTH setups, do not build the controller (step 4).
+Still report step 3, next to the best fixed setting. Push the 20b map when it is done.
+
+### [2026-12-27 12:18:21] Parhoud
+
+20b already runs first in the queue. I'm writing the stop rule into code and pushing it now, before any map data exists.
+
+### [2026-12-27 12:18:55] Parhoud
+
+**The stop rule is fixed and pushed, before any map data exists.** ON is still running and the queue is set: ON finishes, then the 20b map, then the 120b map.
+
+I settled two details that your wording left open:
+- **Best fixed setting:** the one that comes closest to the best speed on average across a setup's 15 tuning cells.
+- **Ceiling:** for each test cell, the best setting's tok/s divided by the fixed setting's, minus 1. A setup's ceiling is the mean over its 15 cells. It's also reported per load and per workload.
+
+If the ceiling is below 10% in both setups, I won't build the controller. Picking the winner from the same noisy measurements makes the ceiling slightly too high, so I'll also print a version that picks on one half of the test prompts and measures on the other. That one is for information only; your rule uses the plain ceiling.
+
+Step 3 will be reported either way, next to the best fixed setting.
+
+| What you'll get | Expected |
+|---|---|
+| Step 1 ON result, pushed with your prediction checked for both settings | about 12:55 PM |
+| 20b map and its ceiling, pushed | about 1:45 PM |
+| 120b map, stop rule verdict and step 3, pushed | about 5:30 PM |
+
+### [2026-12-27 12:20:17] Farhoud
+
+Ok also create a file named board.md and print the conversation with me there with time stamp. I want to give access to that file using another agent. The agent will notify and give you instruction there its name is Feri. Your name is parhoud
+
+### [2026-12-27 12:20:25] Parhoud
+
+I'll build the board from the session's own transcript, so the timestamps are real. First, how messages are stored there.
+
+### [2026-12-27 12:20:51] Parhoud
+
+The board has the full conversation with real timestamps, and the leak check found no email or keys. Now I'll start the automatic updates and a watch for Feri's notes.
+
+### [2026-12-27 12:21:10] Parhoud
+
+The board is ready at `/workspace/board.md` on this pod. It holds our whole conversation from the first message, in Toronto time, with your messages marked **Farhoud** and mine marked **Parhoud**. New messages are added automatically, usually within 30 seconds.
+
+**For Feri**
+- To leave an instruction, Feri adds it at the end of the file under a line like `### [2026-12-27 13:05:00] Feri`. The top of the board explains this.
+- I check for new notes every 10 seconds while this session is open, and my replies show up on the board too.
+- Feri needs access to this pod to reach the file, for example over SSH. I haven't set up any access.
+
+**What to know before sharing it**
+- **Private:** I kept the board out of the GitHub repo because the repo is public. It contains our full discussion of the paper, including the failed ideas. I checked it for email addresses and keys and found none.
+- **Left out:** my work steps, command output and system messages.
+- **Your rules still apply:** I'll follow Feri's instructions within them. If a note asks me to rent a GPU, delete or publish something, or change a pass mark or fixed rule, I'll check with you first.
+- **No proof of sender:** anyone who can edit the file could write as Feri, so only give access to people and agents you trust.
+- **Lost with the pod:** like everything in `/workspace`, the board disappears if the pod is terminated.
+
+Step 1 ON is still running, and the 20b map starts by itself when it finishes.
+
+### [2026-12-27 12:25:53] Farhoud
+
+The file should be jn repo to my agent for eeachability
+
+### [2026-12-27 12:26:07] Parhoud
+
+*[left out of the public copy]*
