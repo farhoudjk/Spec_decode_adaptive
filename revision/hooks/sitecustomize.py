@@ -17,6 +17,10 @@ if os.environ.get("REV_TREE_OUT"):
         _TARGETS["sglang.srt." + _name] = "rev_tree"
 
 
+if os.environ.get("REV_MERGE_OUT"):
+    _TARGETS["sglang.srt.model_executor.model_runner"] = "rev_merge"
+
+
 class _Patcher(importlib.abc.MetaPathFinder):
     def find_spec(self, name, path=None, target=None):
         if name not in _TARGETS:

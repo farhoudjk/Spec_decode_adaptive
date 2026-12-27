@@ -12,3 +12,5 @@ results_revision/**/*.log
 results_revision/*.log
 results_revision/*.out
 results_revision/bench.trigger
+results_revision/merge/raw.*
+results_revision/merge/prompts.npz

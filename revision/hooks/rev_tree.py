@@ -52,7 +52,7 @@ def _patch_runner(module):
 
     def forward(self, forward_batch, *args, **kwargs):
         track = (_cur is not None and not self.is_draft_worker and not torch.cuda.is_current_stream_capturing()
-                 and forward_batch.forward_mode.is_target_verify())
+                 and (forward_batch.forward_mode.is_target_verify() or "prefill_tokens" in _cur))
         if track:
             _cur["ev"]["v0"] = _event()
         out = original(self, forward_batch, *args, **kwargs)
@@ -102,7 +102,20 @@ def _patch_worker(module):
     def forward_batch_generation(self, batch, *args, **kwargs):
         global _cur, _step
         if batch.forward_mode.is_extend() or batch.is_extend_in_batch or batch.forward_mode.is_idle():
-            return step(self, batch, *args, **kwargs)
+            if batch.forward_mode.is_idle() or not os.environ.get("REV_TREE_PREFILL"):
+                return step(self, batch, *args, **kwargs)
+            tokens = int(batch.input_ids.shape[0]) if batch.input_ids is not None else 0
+            rec = {"prefill_tokens": tokens, "prefill_requests": len(batch.reqs), "t": time.time()}
+            _cur = {"ev": {"s0": _event()}, "t": {}, "prefill_tokens": tokens}
+            try:
+                out = step(self, batch, *args, **kwargs)
+                ev = _cur["ev"]
+                ev["s1"] = _event()
+                if "v1" in ev:
+                    _pending.append((rec, _event(), ev, {}))
+            finally:
+                _cur = None
+            return out
         reqs = list(batch.reqs)
         for r in reqs:
             if r.rid not in _seen:

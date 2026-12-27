@@ -1,0 +1,68 @@
+step at 16 requests without prefill 92.5 ms; accepted tokens per step 3.46; floor 26.8 ms per token
+prompt lengths (83 real prompts, resampled): min 69, p5 75, p25 94, median 162, p75 208, p95 285, max 371, mean 163 tokens;  step noise sd 6.5%
+
+===== 160 output tokens =====
+capacity, requests/s (knob chosen on tuning seeds)
+  p95 <=  33.5 ms (1.25 x floor)         a separate [None] 1.51  b fixed chunk [512] 2.29  c layered [128] 2.35  d ms split [1.25] 2.29   d vs best baseline -2.4%
+  p95 <=  40.1 ms (1.5 x floor) JUDGED  a separate [None] 2.35  b fixed chunk [256] 3.82  c layered [512] 3.92  d ms split [1.25] 3.92   d vs best baseline +0.0%
+  p95 <=  53.5 ms (2.0 x floor)         a separate [None] 3.38  b fixed chunk [256] 3.82  c layered [512] 3.92  d ms split [1.25] 3.92   d vs best baseline +0.0%
+  layered with the paper's W = 512 at the judged limit: 3.92
+  1 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  0.98 req/s   p95 ms/token   28.5   first token median    0.10 s, p95    0.14 s   p95 step   78.3 ms
+     b fixed chunk  served  0.98 req/s   p95 ms/token   26.2   first token median    0.12 s, p95    0.21 s   p95 step   82.6 ms
+     c layered      served  0.98 req/s   p95 ms/token   26.1   first token median    0.11 s, p95    0.16 s   p95 step   81.8 ms
+     d ms split     served  0.98 req/s   p95 ms/token   26.1   first token median    0.11 s, p95    0.16 s   p95 step   81.8 ms
+  2 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  1.94 req/s   p95 ms/token   37.5   first token median    0.11 s, p95    0.24 s   p95 step   93.3 ms
+     b fixed chunk  served  1.94 req/s   p95 ms/token   32.0   first token median    0.14 s, p95    0.26 s   p95 step   99.6 ms
+     c layered      served  1.94 req/s   p95 ms/token   31.9   first token median    0.13 s, p95    0.20 s   p95 step   99.9 ms
+     d ms split     served  1.94 req/s   p95 ms/token   31.8   first token median    0.13 s, p95    0.20 s   p95 step   99.7 ms
+  4 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  3.00 req/s   p95 ms/token   42.8   first token median   13.40 s, p95   26.66 s   p95 step  101.0 ms   OVERLOADED
+     b fixed chunk  served  3.41 req/s   p95 ms/token   36.8   first token median    5.38 s, p95   11.69 s   p95 step  112.0 ms   OVERLOADED
+     c layered      served  3.42 req/s   p95 ms/token   36.8   first token median    5.18 s, p95   11.35 s   p95 step  114.5 ms   OVERLOADED
+     d ms split     served  3.42 req/s   p95 ms/token   36.8   first token median    5.25 s, p95   11.44 s   p95 step  114.0 ms   OVERLOADED
+  full load, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  3.04 req/s   p95 ms/token   43.1   first token median   62.19 s, p95  121.55 s   p95 step  101.6 ms
+     b fixed chunk  served  3.48 req/s   p95 ms/token   36.7   first token median   54.63 s, p95  106.03 s   p95 step  112.6 ms
+     c layered      served  3.50 req/s   p95 ms/token   36.7   first token median   54.07 s, p95  105.24 s   p95 step  114.0 ms
+     d ms split     served  3.50 req/s   p95 ms/token   36.7   first token median   54.14 s, p95  105.39 s   p95 step  114.4 ms
+  full load, every knob: served req/s @ p95 ms/token
+     a separate     [None] 3.04 @ 43.1
+     b fixed chunk  [32] 2.18 @ 34.3  [64] 3.20 @ 36.4  [128] 3.40 @ 36.8  [256] 3.48 @ 36.7  [512] 3.50 @ 36.8  [1024] 3.50 @ 36.7
+     c layered      [128] 3.40 @ 36.4  [256] 3.48 @ 36.7  [512] 3.50 @ 36.7  [1024] 3.51 @ 36.8
+     d ms split     [1.1] 3.40 @ 36.9  [1.25] 3.50 @ 36.7  [1.5] 3.51 @ 36.8  [1.75] 3.51 @ 36.8  [2.0] 3.51 @ 36.8  [2.5] 3.51 @ 36.8  [3.0] 3.51 @ 36.8
+
+===== 512 output tokens =====
+capacity, requests/s (knob chosen on tuning seeds)
+  p95 <=  33.5 ms (1.25 x floor)         a separate [None] 1.10  b fixed chunk [128] 1.31  c layered [128] 1.31  d ms split [1.25] 1.34   d vs best baseline +2.4%
+  p95 <=  40.1 ms (1.5 x floor) JUDGED  a separate [None] 1.25  b fixed chunk [128] 1.31  c layered [128] 1.31  d ms split [1.25] 1.34   d vs best baseline +2.4%
+  p95 <=  53.5 ms (2.0 x floor)         a separate [None] 1.25  b fixed chunk [128] 1.31  c layered [128] 1.31  d ms split [1.25] 1.34   d vs best baseline +2.4%
+  layered with the paper's W = 512 at the judged limit: 1.34
+  1 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  0.95 req/s   p95 ms/token   33.2   first token median    0.14 s, p95    5.77 s   p95 step   99.4 ms
+     b fixed chunk  served  0.96 req/s   p95 ms/token   31.1   first token median    0.26 s, p95    4.36 s   p95 step  102.6 ms
+     c layered      served  0.96 req/s   p95 ms/token   31.0   first token median    0.25 s, p95    4.29 s   p95 step  101.1 ms
+     d ms split     served  0.96 req/s   p95 ms/token   31.0   first token median    0.16 s, p95    3.96 s   p95 step  102.9 ms
+  2 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  1.11 req/s   p95 ms/token   33.9   first token median   69.95 s, p95  137.35 s   p95 step  101.7 ms   OVERLOADED
+     b fixed chunk  served  1.17 req/s   p95 ms/token   32.0   first token median   61.54 s, p95  121.20 s   p95 step  105.6 ms   OVERLOADED
+     c layered      served  1.17 req/s   p95 ms/token   31.9   first token median   61.21 s, p95  120.66 s   p95 step  104.4 ms   OVERLOADED
+     d ms split     served  1.18 req/s   p95 ms/token   31.9   first token median   60.28 s, p95  118.91 s   p95 step  107.5 ms   OVERLOADED
+  4 req/s, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  1.12 req/s   p95 ms/token   34.0   first token median  118.78 s, p95  232.85 s   p95 step  101.8 ms   OVERLOADED
+     b fixed chunk  served  1.18 req/s   p95 ms/token   32.0   first token median  110.58 s, p95  216.71 s   p95 step  105.3 ms   OVERLOADED
+     c layered      served  1.18 req/s   p95 ms/token   31.9   first token median  110.36 s, p95  216.22 s   p95 step  104.6 ms   OVERLOADED
+     d ms split     served  1.18 req/s   p95 ms/token   31.9   first token median  109.35 s, p95  214.57 s   p95 step  107.3 ms   OVERLOADED
+  full load, knobs of the judged limit (mean of 3 seeds)
+     a separate     served  1.13 req/s   p95 ms/token   34.0   first token median  167.56 s, p95  327.17 s   p95 step  101.9 ms
+     b fixed chunk  served  1.18 req/s   p95 ms/token   32.1   first token median  160.49 s, p95  312.36 s   p95 step  105.8 ms
+     c layered      served  1.18 req/s   p95 ms/token   31.9   first token median  159.60 s, p95  311.25 s   p95 step  104.6 ms
+     d ms split     served  1.19 req/s   p95 ms/token   32.0   first token median  158.54 s, p95  309.47 s   p95 step  107.2 ms
+  full load, every knob: served req/s @ p95 ms/token
+     a separate     [None] 1.13 @ 34.0
+     b fixed chunk  [32] 1.12 @ 32.1  [64] 1.17 @ 32.0  [128] 1.18 @ 32.1  [256] 1.19 @ 32.0  [512] 1.19 @ 32.0  [1024] 1.19 @ 32.0
+     c layered      [128] 1.18 @ 31.9  [256] 1.19 @ 32.0  [512] 1.19 @ 32.0  [1024] 1.19 @ 32.0
+     d ms split     [1.1] 1.18 @ 32.0  [1.25] 1.19 @ 32.0  [1.5] 1.19 @ 32.0  [1.75] 1.19 @ 32.0  [2.0] 1.19 @ 32.0  [2.5] 1.19 @ 32.0  [3.0] 1.19 @ 32.0
+
+MS-BASED SPLIT: FAIL  (>= 10% at the judged limit, 160 / 512 output tokens: [False, False])

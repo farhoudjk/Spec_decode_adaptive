@@ -1,0 +1,13 @@
+Does vLLM mix prefill with EAGLE3 verify in one step?  YES (read from source, commit 424e88f0f5a0, 2026-12-27; not run).
+
+- vllm/v1/core/sched/scheduler.py, schedule(): no prefill or decode phase; each request catches up to
+  num_tokens_with_spec = prompt + output + draft tokens, and all requests draw on one token budget.
+- vllm/v1/worker/gpu/model_runner.py: one input batch holds requests with and without draft tokens
+  (num_draft_tokens_per_req is 0 for prompts); draft tokens get their own logits rows.
+- vllm/model_executor/models/gpt_oss.py declares SupportsEagle3.
+- vllm/v1/worker/gpu/spec_decode/adaptive_verification.py: one draft budget for the whole batch, set by maximising
+  expected accepted tokens per ms under a profiled cost model. Prompt tokens of the step are counted in that cost.
+  This is very close to our "no-experts" policy, so that policy is not new.
+- Prompt chunk size comes from token limits (token budget, long_prefill_token_threshold). No ms-based chunk size was found.
+
+SGLang 0.5.17: sets enable_mixed_chunk = False for EAGLE3 (srt/arg_groups/speculative_hook.py), so prefill is a separate step.

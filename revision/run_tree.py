@@ -20,6 +20,7 @@ p.add_argument("--cells", nargs="+", default=[
     help="kind:depth:width:tree tokens:rate:seconds")
 p.add_argument("--cap", default="16", help="max running requests")
 p.add_argument("--out", default=None)
+p.add_argument("--no-experts", action="store_true", help="do not return expert IDs; also time prefill steps")
 p.add_argument("--new-tokens", type=int, default=160)
 a = p.parse_args()
 P = PRESETS[a.preset]
@@ -63,10 +64,10 @@ for cell in a.cells:
             break
         reqs.append(types.SimpleNamespace(prompt=pool[order[len(reqs)]], arrival_s=t, max_tokens=a.new_tokens))
     port = 30943
-    proc = server.launch(port, f"{out}/server_{tag}.log", {"REV_TREE_OUT": f"{out}/{tag}.pkl"}, [
+    proc = server.launch(port, f"{out}/server_{tag}.log", {"REV_TREE_OUT": f"{out}/{tag}.pkl", **({"REV_TREE_PREFILL": "1"} if a.no_experts else {})}, [
         *P["args"], "--speculative-algorithm", "EAGLE3", "--speculative-draft-model-path", P["draft"],
         "--speculative-num-steps", D, "--speculative-eagle-topk", W, "--speculative-num-draft-tokens", N,
-        "--max-running-requests", a.cap, "--mem-fraction-static", P["mem"], "--enable-return-routed-experts"],
+        "--max-running-requests", a.cap, "--mem-fraction-static", P["mem"], *([] if a.no_experts else ["--enable-return-routed-experts"])],
         model=P["model"])
     try:
         server.wait_for_server(port, proc, timeout_s=1800)
