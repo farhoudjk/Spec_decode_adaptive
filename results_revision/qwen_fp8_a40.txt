@@ -1,0 +1,9 @@
+Qwen/Qwen3-30B-A3B-Instruct-2507-FP8 with EAGLE3 on one NVIDIA A40 (SGLang 0.5.17, triton MoE backend): DOES NOT RUN.
+
+Memory is fine: target 29.27 GB, draft 1.06 GB, KV cache for 99,849 tokens allocated.
+The first forward pass fails while the MoE kernel is compiled:
+  ValueError("type fp8e4nv not supported in this architecture. The supported fp8 dtypes are ('fp8e4b15', 'fp8e5')")
+The checkpoint stores FP8 E4M3 weights and the A40 (Ampere) has no support for that type, so this is not a setting.
+
+Consequence: no Qwen trace was collected and the free-ride replay with true expert IDs was NOT run on Qwen.
+The rule "below 10%: drop expert selection for good" has therefore not been tested on Qwen.
