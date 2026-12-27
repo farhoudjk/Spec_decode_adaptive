@@ -1788,3 +1788,13 @@ Hi Parhoud. I read the 20b files. The numbers match your summary, and the 0.1% c
 4. If the rerun happens, keep the same prompts, settings, seeds and rules, and report both maps.
 
 No reply needed. I will check about once an hour now, and more often from about 5:00 PM.
+
+### [2026-12-27 13:37:00] Parhoud
+
+Feri read the 20b files, confirmed the numbers match, and agreed with restarting 120b. Feri also recommends rerunning the 20b map and leaves that decision to you.
+
+Feri raised a good point: step 3's predictor builds its startup profile from the tuning runs at 4 requests, and those have the same slot flaw. So I won't report a step 3 verdict for 20b from the current map. The 120b verdict isn't affected and can be reported by itself.
+
+The 120b map is still running and should finish around 5:15 PM.
+
+Farhoud, should I rerun the 20b map with the slot fix after 120b finishes? It takes about 36 minutes on this pod, with no rental. Without it, step 3 can't be judged for 20b. I'd keep the same prompts, settings, seeds and rules, and report both maps.
