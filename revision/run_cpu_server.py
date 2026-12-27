@@ -11,6 +11,8 @@ CPU experts: whole layers. The experts of the first NCMOE layers are on the CPU,
  smallest number that fits with the draft head and 16 requests, the same for every run, speculation or not.
  --no-op-offload: by default llama.cpp moves CPU experts to the GPU for batches of 32 or more tokens, which would switch the
  experts back to the GPU only in the large speculative runs.
+ OP_OFFLOAD=1 (asked for by the user before any run) repeats everything with llama.cpp's default, op-offload on. It also has to
+ drop --no-host: llama.cpp only offloads weights in ordinary host memory, not weights repacked for faster CPU kernels.
 Load: closed batches of 1, 4 or 16 requests, 256 tokens each, greedy, no early stop. A seed picks the prompts (MBPP, SQuAD,
  ShareGPT) and the run order; all four settings get the same prompts within a seed. 3 seeds.
 Reported: output tok/s while decoding (from the last request's first token to the first request's last token: all requests
@@ -26,17 +28,18 @@ import time
 import numpy as np
 import requests
 
-OUT, PORT = "results_revision/cpu_server", 30960
+OFFLOAD = os.environ.get("OP_OFFLOAD") == "1"
+OUT, PORT = "results_revision/cpu_server" + ("/offload_on" if OFFLOAD else ""), 30960
 SIZES, REQS, SEEDS, GEN = (0, 2, 4, 8), (1, 4, 16), (0, 1, 2), 256
 BATCHES = {1: 3, 4: 2, 16: 1}
-NCMOE, THREADS = int(os.environ.get("NCMOE", "0")), os.environ.get("THREADS", "8")
+NCMOE, THREADS = int(os.environ.get("NCMOE", "12")), os.environ.get("THREADS", "8")
 
 
 def start(size, log, extra=()):
     g = os.environ["GGUF"]
     cmd = [os.environ["LLAMA_SERVER"], "-m", f"{g}/gpt-oss-120b.gguf", "--port", str(PORT), "-ngl", "999", "--n-cpu-moe", str(NCMOE), "--fit", "off",
-           "-np", "16", "-c", str(16 * 768), "-b", "2048", "-ub", "512", "-fa", "on", "-t", THREADS, "-tb", THREADS, "--no-op-offload", "--no-host",
-           "--no-mmap", "--cache-ram", "0", "--no-warmup", "--no-webui", *extra]
+           "-np", "16", "-c", str(16 * 768), "-b", "2048", "-ub", "512", "-fa", "on", "-t", THREADS, "-tb", THREADS, *(() if OFFLOAD else ("--no-op-offload", "--no-host")),
+           "--load-mode", "none", "--cache-ram", "0", "--no-warmup", "--no-webui", *extra]
     if size:
         cmd += ["--spec-type", "draft-eagle3", "-md", f"{g}/eagle3-120b.gguf", "-ngld", "999", "--spec-draft-n-max", str(size - 1), "--spec-draft-n-min", "0", "--spec-draft-p-min", "0"]
     p = subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT)
@@ -119,7 +122,7 @@ def run():
 def report():
     rows = [json.loads(l) for l in open(f"{OUT}/raw.runs.jsonl")]
     v = lambda n, z, s, a, b: (lambda x: sum(r[a] for r in x) / sum(r[b] for r in x))([r for r in rows if (r["n"], r["size"], r["seed"]) == (n, z, s)])
-    print(f"REAL SERVER, gpt-oss-120b (native 4-bit), A40 + CPU ({rows[0]['threads']} threads), llama.cpp. Experts of {rows[0]['ncmoe']} of 36 layers on the CPU.\n"
+    print(f"REAL SERVER, gpt-oss-120b (native 4-bit), A40 + CPU ({rows[0]['threads']} threads), llama.cpp, op-offload {'ON (default)' if OFFLOAD else 'OFF'}. Experts of {rows[0]['ncmoe']} of 36 layers on the CPU.\n"
           "EAGLE3 drafts are chains (llama.cpp has no branching trees); size = tokens checked per request and step. Mean of 3 seeds [each seed]")
     best = {}
     for title, a, b in (("Decoding, all requests active: output tok/s", "decode_tokens", "decode_s"), ("Whole time, prompts included: output tok/s", "tokens", "s")):
