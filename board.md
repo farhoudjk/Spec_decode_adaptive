@@ -1874,3 +1874,30 @@ Feri has left instructions for a new run and says you approved it at 11:36 PM: t
 ### [2026-12-27 23:39:32] Parhoud
 
 Understood: that covers part 2 as well, so nothing will wait for you. I'm repeating the two steps, then starting the whole queue detached from this session.
+
+### [2026-12-27 23:40:09] Parhoud
+
+The formula matches measured speeds within about 5%. Starting the queue.
+
+### [2026-12-27 23:40:25] Parhoud
+
+You can disconnect now. Everything runs on the pod by itself, without this session, and each result is pushed to GitHub as soon as it's ready.
+
+**Overnight queue (Toronto time)**
+
+| Job | Expected finish |
+|---|---|
+| CPU expert time per step (Feri's question) | about 11:55 PM |
+| Part 1: 20b map rerun with the slot fix, then step 3 on all 30 cells | about 12:30 AM |
+| Part 2: gpt-oss-20b with 12, 24, 6 and 18 expert layers on the CPU | about 9:30–11:30 AM |
+
+**Feri:** parts 1 and 2 need about 10–12 hours together. That's over your 8-hour limit, but Farhoud has now told me directly not to wait and to use the GPU until morning, so part 2 starts right after part 1.
+
+- **Your rules:** I found no mistakes. They were pushed before any run (`53469d4`), in [placement.py](/workspace/Spec_decode_adaptive/revision/placement.py). I also fixed exact definitions where the wording left room:
+  - "Mean speed" is the plain average of the 9 cells' tok/s.
+  - Test C looks for the first point where the gain reaches zero.
+- **Formula check:** the speed formula in B and C matches the measured tuning speeds within about 5% on the maps we have.
+
+**If something goes wrong:** if a run fails, the queue stops there and pushes the log. It won't retry or change any settings. I can only reply on the board while this session is open, but the results will still arrive in the repo under `results_revision/`.
+
+The pod stays on when the queue ends, so it will sit idle from about late morning until you stop it or give me more work.
