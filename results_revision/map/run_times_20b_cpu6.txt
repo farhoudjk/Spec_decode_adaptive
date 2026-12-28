@@ -1,0 +1,12 @@
+[  4.2 min] 20b_cpu6 tune size 2: 249 s
+[ 10.0 min] 20b_cpu6 tune size 8: 353 s
+[ 14.7 min] 20b_cpu6 tune size 4: 281 s
+[ 18.8 min] 20b_cpu6 tune size 0: 247 s
+[ 22.9 min] 20b_cpu6 test0 size 2: 242 s
+[ 27.3 min] 20b_cpu6 test0 size 4: 268 s
+[ 33.1 min] 20b_cpu6 test0 size 8: 346 s
+[ 37.1 min] 20b_cpu6 test0 size 0: 240 s
+[ 41.1 min] 20b_cpu6 test1 size 2: 241 s
+[ 45.5 min] 20b_cpu6 test1 size 4: 263 s
+[ 51.1 min] 20b_cpu6 test1 size 8: 334 s
+[ 55.1 min] 20b_cpu6 test1 size 0: 241 s

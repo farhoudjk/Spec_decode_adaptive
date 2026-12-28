@@ -1,4 +1,4 @@
-PLACEMENT TEST, gpt-oss-20b on a real server (llama.cpp, A40 + 8 CPU threads), op-offload OFF. Finished placements: [0, 12, 24]
+PLACEMENT TEST, gpt-oss-20b on a real server (llama.cpp, A40 + 8 CPU threads), op-offload OFF. Finished placements: [0, 6, 12, 24]
 
 Test prompts, output tok/s
 CPU layers  work requests |   none  size 2  size 4  size 8 | best    rule B picks, speed / best
@@ -12,6 +12,16 @@ CPU layers  work requests |   none  size 2  size 4  size 8 | best    rule B pick
          0  qa          4 |   230.7   277.0   324.6   301.1 | size 4  size 4  1.000
          0  qa         16 |   475.8   551.3   604.6   566.7 | size 4  size 4  1.000
             difference between the two test parts: median 2.1%, 90th percentile 5.9%
+         6  code        1 |    68.4    71.5    67.1    51.2 | size 2  size 2  1.000
+         6  code        4 |   107.0   115.8   102.3    79.3 | size 2  size 2  1.000
+         6  code       16 |   157.7   159.0   142.4   104.7 | size 2  size 0  0.992
+         6  chat        1 |    68.8    70.3    63.3    46.8 | size 2  size 2  1.000
+         6  chat        4 |   109.9   111.8   105.0    73.2 | size 2  size 2  1.000
+         6  chat       16 |   160.9   160.0   141.1    93.1 | size 0  size 0  1.000
+         6  qa          1 |    68.1    71.4    70.0    57.9 | size 2  size 2  1.000
+         6  qa          4 |   103.6   116.2   112.8    89.5 | size 2  size 2  1.000
+         6  qa         16 |   158.8   172.8   154.3   108.9 | size 2  size 0  0.919  MISS
+            difference between the two test parts: median 2.7%, 90th percentile 8.2%
         12  code        1 |    50.5    52.7    47.1    35.9 | size 2  size 0  0.958
         12  code        4 |    73.4    76.8    66.8    45.6 | size 2  size 0  0.956
         12  code       16 |    98.0    97.7    83.5    55.1 | size 0  size 0  1.000
@@ -35,13 +45,15 @@ CPU layers  work requests |   none  size 2  size 4  size 8 | best    rule B pick
 
 ms per step (tuning), none / 2 / 4 / 8
   0 layers  1 requests: 8.2 / 13.4 / 20.5 / 28.6; 4 requests: 17.1 / 25.9 / 35.8 / 48.3; 16 requests: 34.5 / 53.2 / 75.4 / 109.0
+  6 layers  1 requests: 14.9 / 25.2 / 41.5 / 65.4; 4 requests: 38.2 / 65.6 / 104.1 / 179.0; 16 requests: 101.6 / 178.6 / 342.3 / 624.4
  12 layers  1 requests: 19.5 / 34.2 / 54.9 / 93.3; 4 requests: 55.1 / 101.5 / 169.9 / 278.4; 16 requests: 155.4 / 302.1 / 535.0 / 1019.5
  24 layers  1 requests: 34.3 / 56.1 / 95.3 / 157.0; 4 requests: 98.2 / 175.8 / 284.5 / 567.0; 16 requests: 310.9 / 542.7 / 983.6 / 1958.0
 
 A. CPU layers | drafting size from tuning | gain over no speculation, test | per requests 1, 4, 16 | mean of cell ratios
             0 | size 4 | +22.6% | +7.9%, +30.9%, +22.3% | +20.4%
+            6 | size 2 | +4.6% | +3.8%, +7.3%, +3.0% | +4.8%
            12 | size 2 | +2.8% | +4.7%, +5.8%, -0.4% | +3.4%
            24 | size 2 | +4.7% | +9.2%, +7.6%, +0.1% | +5.7%
-B. rule within 5% of the best in 21 of 27 test cells; best single fixed setting (size 2) in 20; each fixed setting {0: 12, 2: 20, 4: 12, 8: 0}
+B. rule within 5% of the best in 29 of 36 test cells; best single fixed setting (size 2) in 29; each fixed setting {0: 18, 2: 29, 4: 14, 8: 0}
 
 No verdicts yet: needs all placements (0, 6, 12, 18, 24)

@@ -11,3 +11,6 @@ pushed: 20b map rerun with pinned slots; step 3 over all 30 cells
 pushed: Placement test, 20b with 12 CPU layers: finished
 2026-12-28 01:51 placement 24 start
 2026-12-28 04:35 placement 24 finished
+pushed: Placement test, 20b with 24 CPU layers: finished
+2026-12-28 04:35 placement 6 start
+2026-12-28 05:30 placement 6 finished
