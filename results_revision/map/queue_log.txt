@@ -8,3 +8,6 @@ pushed: CPU expert time per step (information only)
 pushed: 20b map rerun with pinned slots; step 3 over all 30 cells
 2026-12-28 00:22 placement 12 start
 2026-12-28 01:51 placement 12 finished
+pushed: Placement test, 20b with 12 CPU layers: finished
+2026-12-28 01:51 placement 24 start
+2026-12-28 04:35 placement 24 finished

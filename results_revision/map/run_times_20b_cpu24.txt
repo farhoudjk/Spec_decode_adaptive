@@ -1,0 +1,12 @@
+[ 11.8 min] 20b_cpu24 tune size 2: 710 s
+[ 29.6 min] 20b_cpu24 tune size 8: 1065 s
+[ 42.3 min] 20b_cpu24 tune size 4: 765 s
+[ 54.1 min] 20b_cpu24 tune size 0: 703 s
+[ 65.7 min] 20b_cpu24 test0 size 2: 701 s
+[ 78.5 min] 20b_cpu24 test0 size 4: 764 s
+[ 96.5 min] 20b_cpu24 test0 size 8: 1079 s
+[107.8 min] 20b_cpu24 test0 size 0: 683 s
+[119.5 min] 20b_cpu24 test1 size 2: 699 s
+[132.9 min] 20b_cpu24 test1 size 4: 805 s
+[151.3 min] 20b_cpu24 test1 size 8: 1104 s
+[164.1 min] 20b_cpu24 test1 size 0: 765 s
