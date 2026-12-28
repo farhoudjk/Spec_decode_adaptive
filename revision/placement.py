@@ -99,6 +99,8 @@ def report():
     c = got is not None and want is not None and abs(got - want) <= 4
     show = lambda x: "none" if x is None else f"{x:.1f} layers"
     print(f"C. zero point: predicted {show(got)}, measured {show(want)}; predicted gain at 0, 6, 12, 18, 24 layers: " + ", ".join(f"{100 * line(L):+.1f}%" for L in LAYERS))
+    # information only, asked for by Feri after the rules were pushed
+    print("   error: " + ("no zero point" if got is None or want is None else f"{got - want:+.1f} layers") + "; gain measured / predicted: " + ", ".join(f"{L} layers {100 * gain[L]:+.1f}% / {100 * line(L):+.1f}%" for L in LAYERS))
     print(f"\nA crossing: {'PASS' if a else 'FAIL'}\nB simple rule: {'PASS' if b else 'FAIL'}\nC prediction: {'PASS' if c else 'FAIL'}")
 
 
