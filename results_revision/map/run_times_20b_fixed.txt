@@ -1,0 +1,12 @@
+[  2.5 min] 20b_fixed tune size 2: 149 s
+[  5.3 min] 20b_fixed tune size 8: 167 s
+[  7.7 min] 20b_fixed tune size 4: 144 s
+[ 10.3 min] 20b_fixed tune size 0: 157 s
+[ 12.7 min] 20b_fixed test0 size 2: 147 s
+[ 15.1 min] 20b_fixed test0 size 4: 142 s
+[ 17.9 min] 20b_fixed test0 size 8: 171 s
+[ 20.5 min] 20b_fixed test0 size 0: 155 s
+[ 23.0 min] 20b_fixed test1 size 2: 149 s
+[ 25.5 min] 20b_fixed test1 size 4: 147 s
+[ 28.3 min] 20b_fixed test1 size 8: 170 s
+[ 30.9 min] 20b_fixed test1 size 0: 154 s

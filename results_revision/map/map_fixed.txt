@@ -1,0 +1,41 @@
+REAL SERVERS (llama.cpp, A40): output tok/s while all requests decode, test prompts. EAGLE3 drafts are chains; size = tokens checked per request and step
+
+gpt-oss-20b, all on the GPU
+work requests |  none  size 2  size 4  size 8 | best    gain over none | part test0 alone, test1 alone
+code        1 |  122.9  131.8  132.5  116.7  | size 4  x1.08             | 4, 4
+code        2 |  172.4  190.3  202.6  177.7  | size 4  x1.18             | 4, 4
+code        4 |  234.8  269.3  296.7  264.8  | size 4  x1.26             | 4, 4
+code        8 |  317.0  378.8  437.7  371.3  | size 4  x1.38             | 4, 4
+code       16 |  465.9  531.8  589.8  523.1  | size 4  x1.27             | 4, 4
+chat        1 |  123.0  124.2  123.9  103.0  | size 2  x1.01             | 2, 4
+chat        2 |  173.0  189.0  203.7  182.3  | size 4  x1.18             | 4, 4
+chat        4 |  235.0  266.4  295.5  271.2  | size 4  x1.26             | 4, 4
+chat        8 |  331.4  393.0  420.9  356.9  | size 4  x1.27             | 4, 4
+chat       16 |  469.3  523.2  531.1  480.6  | size 4  x1.13             | 2, 4
+qa          1 |  122.4  131.5  141.1  127.6  | size 4  x1.15             | 4, 4
+qa          2 |  172.6  196.9  222.9  204.1  | size 4  x1.29             | 4, 4
+qa          4 |  230.7  277.0  324.6  301.1  | size 4  x1.41             | 4, 4
+qa          8 |  329.4  405.8  474.2  421.8  | size 4  x1.44             | 4, 4
+qa         16 |  475.8  551.3  604.6  566.7  | size 4  x1.27             | 4, 4
+accepted draft tokens per step, size 8: code 2.47, chat 2.13, qa 2.72
+difference between the two test parts: median 2.1%, 90th percentile 6.3%
+
+gpt-oss-120b, experts of 12 of 36 layers on the CPU, op-offload OFF
+work requests |  none  size 2  size 4  size 8 | best    gain over none | part test0 alone, test1 alone
+code        1 |   41.3   42.4   38.3   27.9  | size 2  x1.02             | 2, 2
+code        2 |   50.9   51.2   39.5   30.3  | size 2  x1.01             | 2, 0
+code        4 |   61.4   56.5   50.4   36.0  | size 0  x1.00             | 0, 0
+code        8 |   67.3   63.7   51.1   38.9  | size 0  x1.00             | 0, 0
+code       16 |   72.4   71.8   63.8   34.5  | size 0  x1.00             | 2, 0
+chat        1 |   42.2   41.3   31.3   19.7  | size 0  x1.00             | 0, 0
+chat        2 |   53.1   48.1   37.8   26.9  | size 0  x1.00             | 0, 0
+chat        4 |   59.7   54.8   42.8   29.4  | size 0  x1.00             | 0, 0
+chat        8 |   66.2   60.8   46.0   30.7  | size 0  x1.00             | 0, 0
+chat       16 |   71.9   68.3   52.6   35.3  | size 0  x1.00             | 0, 0
+qa          1 |   40.9   40.0   34.6   23.5  | size 0  x1.00             | 2, 0
+qa          2 |   50.1   48.0   36.5   24.3  | size 0  x1.00             | 0, 0
+qa          4 |   61.7   56.3   46.6   27.7  | size 0  x1.00             | 0, 0
+qa          8 |   69.4   59.1   48.2   29.6  | size 0  x1.00             | 0, 0
+qa         16 |   74.4   68.0   57.5   35.7  | size 0  x1.00             | 0, 0
+accepted draft tokens per step, size 8: code 2.20, chat 1.55, qa 1.60
+difference between the two test parts: median 6.2%, 90th percentile 13.8%

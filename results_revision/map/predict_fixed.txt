@@ -1,0 +1,45 @@
+
+20b: ms per step (profile) 1 requests: 8 / 13 / 21 / 29; 4 requests: 17 / 25 / 36 / 50; 16 requests: 33 / 53 / 79 / 110
+work requests | predicted  best | speed of predicted / best
+code        1 | size 2   size 4 | 0.995
+code        2 | size 4   size 4 | 1.000
+code        4 | size 4   size 4 | 1.000
+code        8 | size 4   size 4 | 1.000
+code       16 | size 8   size 4 | 0.887  MISS
+chat        1 | size 8   size 2 | 0.830  MISS
+chat        2 | size 8   size 4 | 0.895  MISS
+chat        4 | size 8   size 4 | 0.918  MISS
+chat        8 | size 8   size 4 | 0.848  MISS
+chat       16 | size 8   size 4 | 0.905  MISS
+qa          1 | size 8   size 4 | 0.904  MISS
+qa          2 | size 8   size 4 | 0.916  MISS
+qa          4 | size 8   size 4 | 0.928  MISS
+qa          8 | size 8   size 4 | 0.890  MISS
+qa         16 | size 8   size 4 | 0.937  MISS
+
+120b: ms per step (profile) 1 requests: 24 / 45 / 76 / 142; 4 requests: 66 / 129 / 222 / 426; 16 requests: 230 / 431 / 715 / 1353
+work requests | predicted  best | speed of predicted / best
+code        1 | size 0   size 2 | 0.976
+code        2 | size 0   size 2 | 0.993
+code        4 | size 0   size 0 | 1.000
+code        8 | size 0   size 0 | 1.000
+code       16 | size 0   size 0 | 1.000
+chat        1 | size 0   size 0 | 1.000
+chat        2 | size 0   size 0 | 1.000
+chat        4 | size 0   size 0 | 1.000
+chat        8 | size 0   size 0 | 1.000
+chat       16 | size 0   size 0 | 1.000
+qa          1 | size 2   size 0 | 0.977
+qa          2 | size 0   size 0 | 1.000
+qa          4 | size 0   size 0 | 1.000
+qa          8 | size 0   size 0 | 1.000
+qa         16 | size 4   size 0 | 0.772  MISS
+
+Within 5% of the best: 18 of 30 test cells (60%), mark 90%
+  for comparison, never speculate: 53% of cells, mean 0.906 of the best, worst 0.695
+  for comparison, always size 2: 33% of cells, mean 0.931 of the best, worst 0.852
+  for comparison, always size 4: 50% of cells, mean 0.884 of the best, worst 0.694
+  for comparison, always size 8: 0% of cells, mean 0.703 of the best, worst 0.427
+  for comparison, best fixed setting per setup, from tuning: 100% of cells, mean 0.999 of the best, worst 0.976
+  for comparison, profile with tuning acceptance: 50% of cells, mean 0.944 of the best, worst 0.830
+STEP 3 PREDICTOR: FAIL

@@ -1,0 +1,23 @@
+PLACEMENT TEST, gpt-oss-20b on a real server (llama.cpp, A40 + 8 CPU threads), op-offload OFF. Finished placements: [0]
+
+Test prompts, output tok/s
+CPU layers  work requests |   none  size 2  size 4  size 8 | best    rule B picks, speed / best
+         0  code        1 |   122.9   131.8   132.5   116.7 | size 4  size 2  0.995
+         0  code        4 |   234.8   269.3   296.7   264.8 | size 4  size 4  1.000
+         0  code       16 |   465.9   531.8   589.8   523.1 | size 4  size 4  1.000
+         0  chat        1 |   123.0   124.2   123.9   103.0 | size 2  size 2  1.000
+         0  chat        4 |   235.0   266.4   295.5   271.2 | size 4  size 4  1.000
+         0  chat       16 |   469.3   523.2   531.1   480.6 | size 4  size 4  1.000
+         0  qa          1 |   122.4   131.5   141.1   127.6 | size 4  size 2  0.932  MISS
+         0  qa          4 |   230.7   277.0   324.6   301.1 | size 4  size 4  1.000
+         0  qa         16 |   475.8   551.3   604.6   566.7 | size 4  size 4  1.000
+            difference between the two test parts: median 2.1%, 90th percentile 5.9%
+
+ms per step (tuning), none / 2 / 4 / 8
+  0 layers  1 requests: 8.2 / 13.4 / 20.5 / 28.6; 4 requests: 17.1 / 25.9 / 35.8 / 48.3; 16 requests: 34.5 / 53.2 / 75.4 / 109.0
+
+A. CPU layers | drafting size from tuning | gain over no speculation, test | per requests 1, 4, 16 | mean of cell ratios
+            0 | size 4 | +22.6% | +7.9%, +30.9%, +22.3% | +20.4%
+B. rule within 5% of the best in 8 of 9 test cells; best single fixed setting (size 4) in 9; each fixed setting {0: 1, 2: 3, 4: 9, 8: 0}
+
+No verdicts yet: needs all placements (0, 6, 12, 18, 24)
