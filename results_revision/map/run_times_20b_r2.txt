@@ -1,0 +1,12 @@
+[  1.4 min] 20b_r2 tune size 2: 84 s
+[  3.0 min] 20b_r2 tune size 8: 95 s
+[  4.4 min] 20b_r2 tune size 4: 83 s
+[  5.8 min] 20b_r2 tune size 0: 87 s
+[  7.2 min] 20b_r2 test0 size 2: 83 s
+[  8.6 min] 20b_r2 test0 size 4: 84 s
+[ 10.2 min] 20b_r2 test0 size 8: 98 s
+[ 11.6 min] 20b_r2 test0 size 0: 85 s
+[ 13.0 min] 20b_r2 test1 size 2: 84 s
+[ 14.4 min] 20b_r2 test1 size 4: 84 s
+[ 16.1 min] 20b_r2 test1 size 8: 97 s
+[ 17.5 min] 20b_r2 test1 size 0: 86 s

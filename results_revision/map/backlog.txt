@@ -4,7 +4,7 @@ BACKLOG D-G: gain of the best drafting size (chosen on tuning) over no speculati
   20b 24 layers                      size 2  gain   +4.7%   no speculation 39.6 tok/s
   20b 12 layers, 4 threads (D)       size 2  gain   +1.8%   no speculation 45.5 tok/s
   20b 12 layers, op-offload ON (F)   not finished
-  20b  0 layers, repeat (G)          not finished
+  20b  0 layers, repeat (G)          size 4  gain  +22.6%   no speculation 278.3 tok/s
   20b 12 layers, repeat (G)          size 2  gain   +5.3%   no speculation 70.6 tok/s
   20b 24 layers, repeat (G)          not finished
   120b 12 layers                     size 2  gain   -5.1%   no speculation 58.4 tok/s
@@ -12,4 +12,5 @@ BACKLOG D-G: gain of the best drafting size (chosen on tuning) over no speculati
   120b 36 layers (E)                 not finished
 D slower CPU: step time x1.63, gain -1.0 points: FAIL
 E second model: no verdict, the rule needs 24 and 36 layers
+G repeat, 20b 0 layers: gain moves by -0.0 points
 G repeat, 20b_cpu12: gain moves by +2.5 points
