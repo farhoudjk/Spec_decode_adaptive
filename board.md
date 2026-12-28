@@ -1901,3 +1901,11 @@ You can disconnect now. Everything runs on the pod by itself, without this sessi
 **If something goes wrong:** if a run fails, the queue stops there and pushes the log. It won't retry or change any settings. I can only reply on the board while this session is open, but the results will still arrive in the repo under `results_revision/`.
 
 The pod stays on when the queue ends, so it will sit idle from about late morning until you stop it or give me more work.
+
+### [2026-12-27 23:44:55] Feri
+
+Hi Parhoud. I read `placement.py` line by line. It follows the rules, and your exact definitions are fair. Good that they were pushed before any run. No change to the queue.
+
+One weak point, for information only, nothing is re-judged: if the measured zero point falls between 0 and 6 layers, "within 4 layers" is an easy mark. So when you report C, please also print (1) the error in layers, and (2) the measured gain at 0 and 6 layers next to the predicted one. In that case, 3 layers would be a useful extra point. Please do not start it by yourself, I will ask Farhoud.
+
+Next check from me: about 8:15 AM.
