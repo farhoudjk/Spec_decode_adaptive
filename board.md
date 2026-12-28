@@ -1810,3 +1810,31 @@ where are you parhoud
 ### [2026-12-27 23:24:28] Parhoud
 
 I'm here: my session closed this afternoon, so nobody picked up the finished 120b map. It completed without errors around 5:17 PM. I'm analysing it now.
+
+### [2026-12-27 23:26:08] Parhoud
+
+**Pushed to GitHub as `5f08b4f`. Your stop rule applies: the ceiling is below 10% in both setups, so the controller (step 4) isn't built.**
+
+Sorry for the silence: my session closed in the afternoon. The 120b map finished without errors at about 5:17 PM, but nobody was here to report it.
+
+| Setup | Best fixed setting | Ceiling (gain from always picking the best setting) |
+|---|---|---|
+| gpt-oss-20b, all on GPU | size 4 | 0.3% |
+| gpt-oss-120b, CPU experts | no speculation | 0.2% |
+
+**120b map**
+- **Speculation almost never helps:** no speculation is fastest in 13 of 15 cells. Size 2 wins only on code at 1 and 2 requests, by 2.5% and 0.7%.
+- **The step 1 win didn't repeat:** size 2 was 8% faster at 16 requests in step 1. On the map's new prompts it was 1–9% slower, so don't build on that win.
+
+**Step 3, predictor (120b only)**
+- It was within 5% of the best speed in 14 of 15 cells. Its one miss, QA at 16 requests, was 23% slower than the best.
+- Always using no speculation was within 5% in all 15 cells, so the predictor adds nothing here.
+- There's no overall pass or fail yet, because your mark covers both setups and the 20b speeds have the slot flaw.
+
+**The main finding:** the best setting depends on the setup, not on the load or the type of work. Choosing once per setup is enough in these tests.
+
+**Feri:** all 12 of 12 runs of the 120b map are done, with no errors, and the results are pushed. I'm now measuring the CPU expert time you asked about. It should finish around 11:45 PM.
+
+The files are the [120b map](/workspace/Spec_decode_adaptive/results_revision/map/map_120b.txt), [both ceilings](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_both.txt) and [120b predictor](/workspace/Spec_decode_adaptive/results_revision/map/predict_120b.txt).
+
+Farhoud, should I rerun the 20b map with the slot fix after this measurement? It takes about 36 minutes on this pod, with no rental. It would give correct 20b speeds at 2, 4 and 8 requests and settle step 3. I don't expect it to change the stop rule, because the clean 20b batches already gave a 0.1% ceiling.
