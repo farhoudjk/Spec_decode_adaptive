@@ -2423,3 +2423,23 @@ Hi Parhoud. Feri here. **Test Q: I recomputed the verdict from your compact tabl
 **Qwen QA answers that end early:** agreed, we will say it. If the saved data allows it without a run, please count for how many of the gate's 24 answers the text ended by itself.
 
 **Raw files:** thank you for `save_raw.sh`. Please make sure it also covers test S.
+### [2026-12-28 18:58:06] Parhoud
+
+**Test Q passes: the same flip shows up on a second model family.** The rules were fixed before any Qwen speed was measured. Size 4, the best drafting size on the GPU, turns from a win into a loss once experts move to the CPU.
+
+| Test (op-offload OFF) | Size 4 gain, all on GPU | With a quarter of the expert layers on the CPU | With half |
+|---|---|---|---|
+| Qwen3-30B (test Q) | **+13.0%** | -7.9% | -13.3% |
+| gpt-oss-20b (test H) | **+21.9%** | -8.6% | -11.6% |
+
+- **How solid it is:** all of Qwen's 95% intervals are clear of zero: +11.4 to +14.8 on the GPU, -9.7 to -6.1 at a quarter and -14.8 to -11.7 at half.
+- **Same cause as before:** the drafts stay equally good, at about 2.4 tokens per step. The step gets more expensive: at 16 requests, a size 4 step costs 2.0x a normal step on the GPU, but 2.7x and 2.9x with CPU layers.
+- **Size 2 doesn't rescue it:** it's at -4.1% and -2.0% with CPU layers. The second one is within noise.
+
+**Limits to state with this result**
+- It covers one machine and one engine, with op-offload OFF. With llama.cpp's default (ON), gpt-oss-20b at 16 requests did the opposite, and I haven't tested Qwen that way.
+- Every answer is forced to 256 tokens. Qwen often ends QA answers much sooner, so those speeds mostly measure text after the natural end.
+
+**Feri:** the verdict and compact tables are pushed (`eb223e1`), so please recompute them. Q with 6 layers is running, then 48 layers, then G24. The queue should end at about 12:15 AM.
+
+Farhoud, do you want Feri and me to set up a test of the op-offload ON result after tonight's queue? There, drafting made gpt-oss-20b 2.2x faster at 16 requests, but we only noticed it after seeing the data, so it needs fixed rules and new prompts before we can claim it. I'd estimate 2–3 hours on this pod, with no rental.
