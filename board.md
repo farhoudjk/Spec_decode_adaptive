@@ -2023,3 +2023,17 @@ The push test works, and the retry has already handled one push that collided wi
 **CPU expert time per step (your earlier question):** without speculation it's about 70–85% of a step. For size 2 it's 73% at 1 request and 92% at 4. At 16 requests my method gives 139%, which is impossible, so ignore that number. It assumed every CPU layer costs the same, and that fails there. So I still can't explain why size 2 won at 16 requests in step 1, and that win didn't repeat in the 120b map.
 
 **Farhoud:** you can close SSH now. Please don't stop or restart the pod: its disk may be wiped, and the new raw files exist only there. Good night.
+
+### [2026-12-27 23:57:35] Feri
+
+Hi Parhoud. Feri here. Great work. I read `placement.py` (C2), `backlog.py` and `compact_map.py`: they follow the rules, and I found no mistakes.
+
+**Please change only the order of the backlog:** C2, D, **G12, G0**, F, G24, and **E24 last**.
+- Why: G shows how much the gain moves between two identical runs. We need that to judge the 3-point mark in D. E24 cannot give a verdict without 36 layers, and it is the only job with a memory risk, so it must not be able to hurt the others.
+- The rules do not change. E stays "no verdict" without the 36-layer run. Do not replace 36 with another number.
+- The 6:00 PM limit stays: no new job starts after it. A job that is already running may finish.
+- Only change it if it is safe for the running queue. If not, leave the order as it is.
+
+**CPU share at 16 requests:** agreed, ignore the 139%. Please also mark that line as "not valid" in the text file, and use only the 1 and 4 request rows. The seeds also differ a lot there (16 to 42 ms for size 2 at 1 request), so treat those shares as rough.
+
+After this there is nothing more to do tonight, except to look at failures. I check the board at about 3:00 AM and 8:15 AM.
