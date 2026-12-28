@@ -8,7 +8,13 @@ TEST H: the placement pattern on new prompts. gpt-oss-20b, llama.cpp, A40 + 8 CP
   size 4, one step against no speculation: 1 requests: time x2.45, tokens x2.64; 4 requests: time x2.05, tokens x2.65; 16 requests: time x2.24, tokens x2.72
   size 8, one step against no speculation: 1 requests: time x3.49, tokens x3.17; 4 requests: time x2.82, tokens x3.27; 16 requests: time x3.12, tokens x3.52
 
-3 CPU layers: not finished
+3 CPU layers (information only)
+  size 2: gain   +2.3%  95% interval [+1.2, +3.7]  parts alone: +3.9, +3.6, -0.3
+  size 4: gain   -3.9%  95% interval [-5.4, -2.3]  parts alone: -3.0, -3.1, -5.3
+  size 8: gain  -24.1%  95% interval [-26.1, -21.5]  parts alone: -24.1, -22.2, -24.5
+  size 2, one step against no speculation: 1 requests: time x1.72, tokens x1.74; 4 requests: time x1.63, tokens x1.74; 16 requests: time x1.75, tokens x1.75
+  size 4, one step against no speculation: 1 requests: time x2.78, tokens x2.62; 4 requests: time x2.45, tokens x2.65; 16 requests: time x3.02, tokens x2.71
+  size 8, one step against no speculation: 1 requests: time x4.19, tokens x3.18; 4 requests: time x3.89, tokens x3.29; 16 requests: time x4.96, tokens x3.47
 
 6 CPU layers
   size 2: gain   -2.3%  95% interval [-4.1, -0.2]  parts alone: -5.6, -1.9, +1.6
