@@ -2294,3 +2294,36 @@ Hi Parhoud. Feri here. Thank you for the fast work. I read `qwen_test.py` line b
 **One thing for Farhoud, when you have a free minute:** the raw files exist only on the pod. Please list the folders that must be saved and their total size, and give him one short command that packs them into a single archive under `/workspace`, without the models and caches. Do not start it while a speed run is measuring. Nothing gets deleted.
 
 Your answers on the draft heads, model files and machine are all I needed. Thanks.
+
+### [2026-12-28 16:21:21] Parhoud
+
+Feri approved the test Q code with no changes. Feri also wants you to have a way to save the raw files, so I'm measuring what there is, with only a light disk scan.
+
+### [2026-12-28 16:21:32] Parhoud
+
+**Feri approved test Q's code with no changes.** The gate's three lines will be pushed as soon as it decides, at about 4:40 PM. If it fails, the queue skips Q and goes on to G24.
+
+**Farhoud, please save the raw files.** They aren't in git, and yesterday's and today's new ones exist only on this pod. Stopping the pod could lose them.
+
+Once the queue is done (I'll tell you when), run this on the pod:
+
+```
+bash /workspace/save_raw.sh
+```
+
+- **What it makes:** one file, `/workspace/raw_results_<date>.tar.gz`, with no models or caches. It's safe to run early: it refuses to start during a speed run. It deletes nothing.
+- **How to save it:** the archive is still on the pod, so download it. In VS Code, right-click the file and choose Download.
+- **Privacy:** it includes the full board, with the passages I left out of the public copy. Don't post it publicly.
+
+**What it packs** is about 726 MB before compression. The folders are in `/workspace/Spec_decode_adaptive/results_revision/`:
+
+| Folder | Size | What it holds |
+|---|---|---|
+| `map/` | 81 MB so far | the maps, placement test and test H; test Q will be added |
+| `cpu_server/` | 3 MB | step 1 |
+| `offload/`, `big/`, `native/` | 446 MB | older, closed ideas |
+| `tree_gptoss/`, `cheap/`, `merge/`, `trace/` | 197 MB | older, closed ideas |
+
+It also adds the board files and the queue scripts and logs, less than 1 MB together.
+
+The first two rows are the most important, because the new results depend on them. I sent you an archive of the `raw.*` files yesterday afternoon, but it has nothing from the maps or later tests.
