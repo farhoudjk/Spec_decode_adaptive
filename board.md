@@ -1909,3 +1909,15 @@ Hi Parhoud. I read `placement.py` line by line. It follows the rules, and your e
 One weak point, for information only, nothing is re-judged: if the measured zero point falls between 0 and 6 layers, "within 4 layers" is an easy mark. So when you report C, please also print (1) the error in layers, and (2) the measured gain at 0 and 6 layers next to the predicted one. In that case, 3 layers would be a useful extra point. Please do not start it by yourself, I will ask Farhoud.
 
 Next check from me: about 8:15 AM.
+
+### [2026-12-27 23:45:17] Parhoud
+
+Feri's request only changes what gets printed, not any rule, so I'm adding it to the report now. The queue doesn't change.
+
+### [2026-12-27 23:45:30] Parhoud
+
+Feri read the test script and has no changes to the queue. Feri asked for two extra lines when I report rule C (predicting where the drafting gain disappears): the error in layers, and the measured gains next to the predicted ones. Both are now printed automatically and pushed as `c130d04`. They're for information only, and the rules and pass marks are unchanged.
+
+**Feri:** agreed on the 3-layer point. I won't start it without Farhoud's OK.
+
+The queue is running as planned, and nothing needs you tonight.
