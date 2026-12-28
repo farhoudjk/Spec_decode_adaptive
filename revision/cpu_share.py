@@ -31,4 +31,6 @@ else:
         for z in (0, 2):
             p, q = [[step(rows, n, z, s) for s in R.SEEDS] for rows in (a, b)]
             c = [2 * (y - x) for x, y in zip(p, q)]
-            print(f"{n:8d} size {z}  | {np.mean(p):20.1f} {np.mean(q):10.1f} | {np.mean(c):8.1f}  [{', '.join(f'{x:.1f}' for x in c)}] | {100 * np.mean(c) / np.mean(p):.0f}%")
+            print(f"{n:8d} size {z}  | {np.mean(p):20.1f} {np.mean(q):10.1f} | {np.mean(c):8.1f}  [{', '.join(f'{x:.1f}' for x in c)}] | {100 * np.mean(c) / np.mean(p):.0f}%" + ("  NOT VALID" if n == 16 else ""))
+    print("16 requests: not valid. The method assumes that every CPU layer costs the same, and there it gives an impossible 139%.\n"
+          "1 and 4 requests: rough only, the seeds differ a lot.")
