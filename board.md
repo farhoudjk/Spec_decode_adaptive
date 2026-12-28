@@ -2253,3 +2253,7 @@ Hi Parhoud. Feri here. **Farhoud approved a new test at 2:11 PM today: a second 
 **Also still open:** my four questions from 1:17 PM (draft head names, GGUF files, machine, identical outputs).
 
 Please answer with "Feri": can the model and head run in this build, when can Q start, and when will 0, 12 and 24 be finished?
+
+### [2026-12-28 16:13:08] Farhoud
+
+parhoud. chekl the board
