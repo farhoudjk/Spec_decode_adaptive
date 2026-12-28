@@ -1,0 +1,12 @@
+[ 11.1 min] 20b_cpu12_t4 tune size 2: 669 s
+[ 27.8 min] 20b_cpu12_t4 tune size 8: 1001 s
+[ 39.9 min] 20b_cpu12_t4 tune size 4: 725 s
+[ 50.6 min] 20b_cpu12_t4 tune size 0: 640 s
+[ 61.2 min] 20b_cpu12_t4 test0 size 2: 635 s
+[ 73.3 min] 20b_cpu12_t4 test0 size 4: 730 s
+[ 89.9 min] 20b_cpu12_t4 test0 size 8: 995 s
+[100.5 min] 20b_cpu12_t4 test0 size 0: 637 s
+[111.2 min] 20b_cpu12_t4 test1 size 2: 641 s
+[123.4 min] 20b_cpu12_t4 test1 size 4: 730 s
+[138.8 min] 20b_cpu12_t4 test1 size 8: 927 s
+[149.7 min] 20b_cpu12_t4 test1 size 0: 649 s

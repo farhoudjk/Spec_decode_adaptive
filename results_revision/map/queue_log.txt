@@ -1,21 +1,2 @@
-On branch MoE_Cost_Modeling_revision
-Your branch is up to date with 'origin/MoE_Cost_Modeling_revision'.
-
-nothing to commit, working tree clean
-pushed: CPU expert time per step (information only)
-2026-12-28 00:22 part 1 start
-2026-12-28 00:22 PART1 DONE
-pushed: 20b map rerun with pinned slots; step 3 over all 30 cells
-2026-12-28 00:22 placement 12 start
-2026-12-28 01:51 placement 12 finished
-pushed: Placement test, 20b with 12 CPU layers: finished
-2026-12-28 01:51 placement 24 start
-2026-12-28 04:35 placement 24 finished
-pushed: Placement test, 20b with 24 CPU layers: finished
-2026-12-28 04:35 placement 6 start
-2026-12-28 05:30 placement 6 finished
-pushed: Placement test, 20b with 6 CPU layers: finished
-2026-12-28 05:30 placement 18 start
-2026-12-28 07:45 placement 18 finished
-pushed: Placement test, 20b with 18 CPU layers: finished
-2026-12-28 07:45 extra placement: none
+2026-12-28 10:15 backlog D start
+2026-12-28 10:15 backlog D finished
