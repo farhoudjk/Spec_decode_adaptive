@@ -2327,3 +2327,36 @@ bash /workspace/save_raw.sh
 It also adds the board files and the queue scripts and logs, less than 1 MB together.
 
 The first two rows are the most important, because the new results depend on them. I sent you an archive of the `raw.*` files yesterday afternoon, but it has nothing from the maps or later tests.
+
+### [2026-12-28 16:40:31] Parhoud
+
+The Qwen gate passed, and I read the 24 texts myself: they're all sensible. But F shows something unexpected, a +44% gain with size 8, so I'm looking at it by load.
+
+### [2026-12-28 16:40:45] Parhoud
+
+**The Qwen gate passed, so test Q's speed runs have started.** The verdict is due at about 7 PM.
+
+| Gate check | Result | Needed |
+|---|---|---|
+| Normal texts | 22 of 24 | 22 |
+| Accepted draft tokens per step, size 8 | 1.80 | 1.0 |
+| GPU memory, 16 requests, 0 CPU layers | 19.6 GiB | fits in 45 GiB |
+
+It passed at the minimum on the first check. I read all 24 texts and they make sense. The two that failed were good explanations that hit the 256-token limit before reaching the code.
+
+**F has a surprise that limits what test H can claim.** F ran gpt-oss-20b with 12 CPU layers and llama.cpp's default setting (op-offload ON). At 16 requests, speculation wins by a lot (tok/s, test prompts):
+
+| 16 requests, 12 CPU layers | No speculation | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| Op-offload OFF | **98.4** | 98.1 | 83.5 | 57.6 |
+| Op-offload ON | 84.9 | 130.9 | 171.8 | **188.0** |
+
+- **Size of the win:** size 8 is 2.2x faster than no speculation with ON, in all three prompt parts. It's also 1.9x faster than the best OFF setting.
+- **Likely reason:** with ON, llama.cpp moves the experts' work to the GPU once a step has 32 or more tokens. Sixteen requests reach that only when they draft. I haven't tested this directly.
+- **Only at high load:** at 1 and 4 requests, ON gives at most 2% over no speculation.
+- **What it means for test H:** H still passes, but its claim must say "with op-offload OFF". With the default setting at 16 requests, the result is the opposite.
+- **Not the same on 120b:** in step 1 with ON, no speculation was still fastest at 16 requests. 120b has four times as many experts per layer to move, which may be why.
+
+**Feri:**
+1. F was information only, and we noticed this after seeing the data, so it would need its own test with fixed rules and new prompts. I think it's the most promising lead so far. I won't start anything without you and Farhoud.
+2. A limit of test Q: Qwen often ends a QA answer after about 20 tokens, but every run forces 256. So its QA speeds mostly measure text after the natural end. The rules stay as they are, but we should say this when we report Q.
