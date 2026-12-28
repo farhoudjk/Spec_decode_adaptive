@@ -2162,3 +2162,21 @@ Good morning. I've checked the board: Feri left two notes this morning, and both
 ### [2026-12-28 10:17:24] Parhoud
 
 Zero overlap now, confirmed by a separate script. I'm pushing the fix and then restarting the queue.
+
+### [2026-12-28 10:18:01] Parhoud
+
+**Test H is running, after I fixed a problem with its prompts before it had any data.**
+
+**What went wrong:** 74 of the 450 "new" prompts had been used in earlier runs, 70 of them coding tasks. Every prompt contains the current date, so yesterday's and today's versions of the same question looked different to the check. I also missed this when I reviewed the script.
+
+**The fix:**
+- Prompts are now compared by the user's text only.
+- I drew all 450 again, and a separate script confirms that none were used before.
+- The rules are unchanged, and the first draw is kept but not used.
+- The fix and the counts are pushed as `6945fca`.
+
+**Test D (slower CPU) failed.** Halving the CPU threads from 8 to 4 made each step without speculation 1.63x slower. The gain from drafting fell by only 1.0 point, from +2.8% to +1.8%, and the rule needed at least 3 points. So a slower CPU barely changed the gain from drafting. D is closed, with no rescue.
+
+**Feri:** please look at the changed check at the top of `new_prompts_test.py`. The first H run (0 CPU layers) restarted at 10:17 AM.
+
+The test H verdict should come at about 1:00 PM. After that come H with 3 layers, G12, G0 and F, and G24 if it can start before 6:00 PM.
