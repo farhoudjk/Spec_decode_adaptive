@@ -1,0 +1,12 @@
+[  1.4 min] 20b_h0 tune size 2: 86 s
+[  3.1 min] 20b_h0 tune size 8: 102 s
+[  4.6 min] 20b_h0 tune size 4: 88 s
+[  6.0 min] 20b_h0 tune size 0: 87 s
+[  7.5 min] 20b_h0 test0 size 2: 86 s
+[  8.9 min] 20b_h0 test0 size 4: 85 s
+[ 10.6 min] 20b_h0 test0 size 8: 101 s
+[ 12.1 min] 20b_h0 test0 size 0: 90 s
+[ 13.6 min] 20b_h0 test1 size 2: 92 s
+[ 15.1 min] 20b_h0 test1 size 4: 90 s
+[ 16.9 min] 20b_h0 test1 size 8: 108 s
+[ 18.4 min] 20b_h0 test1 size 0: 88 s

@@ -2,3 +2,7 @@
 2026-12-28 10:15 backlog D finished
 pushed: Backlog D: finished
 2026-12-28 10:15 H prompts start
+pushed: Test H: new prompts, counts only
+2026-12-28 10:16 H 0 layers start
+2026-12-28 10:17 H 0 layers start
+2026-12-28 10:35 H 0 layers finished
