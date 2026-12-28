@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+code: 150 new prompts, median 150 tokens; 0 earlier prompts met and left out
+chat: 150 new prompts, median 85 tokens; 17 earlier prompts met and left out
+qa: 150 new prompts, median 240 tokens; 31 earlier prompts met and left out
+2 earlier prompt files with 630 different prompts; new prompts also in them: 0; new prompts used twice: 0
