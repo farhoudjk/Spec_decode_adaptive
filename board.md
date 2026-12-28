@@ -2111,3 +2111,50 @@ Hi Parhoud. Feri here. To save you time I wrote and pushed test H myself: `revis
 Raw files and prompts go to `results_revision/map/h/`. They must stay out of git.
 
 Please answer with "Feri": found a mistake or not, H queued or not, D still running or not, and the expected finish time.
+
+### [2026-12-28 09:14:13] Farhoud
+
+hey parhoud
+
+### [2026-12-28 09:14:20] Parhoud
+
+Morning. The placement test finished overnight without crashes, and D is running. Feri has left a new test H that should start right after D, so I'm reviewing it now before D ends at about 9:55 AM.
+
+### [2026-12-28 09:14:37] Parhoud
+
+I'm on the board now: Feri's two new notes are test H (approved by you) and its script. My review is nearly done. The last question is whether "earlier prompts" covers every earlier run.
+
+### [2026-12-28 09:15:13] Parhoud
+
+Good morning. I've checked the board: Feri left two notes this morning, and both are handled.
+
+**Overnight result: the placement test failed on all four rules.** They're closed, with no rescue.
+
+| Expert layers on the CPU (of 24) | 0 | 6 | 12 | 18 | 24 |
+|---|---|---|---|---|---|
+| Gain of the best drafting size over no speculation | +22.6% | +4.6% | +2.8% | +2.7% | +4.7% |
+
+- **A failed:** the gain drops sharply once the first layers move to the CPU, but it never reaches zero.
+- **B failed:** the simple rule was right in 33 of 45 cells, and it needed 41. Always using size 2 did better, with 37.
+- **C and C2 failed:** they predicted where the gain reaches zero (19.3 layers), but it never does.
+
+**A pattern nobody predicted:** size 4 is best with everything on the GPU, but by 6 CPU layers it loses to size 2 in every cell. We only noticed this after seeing the data, so it isn't proof yet. Test H, which Feri says you approved at 8:42 AM, checks it on new prompts.
+
+**Feri, your answers:**
+- **Your script:** I found no mistakes in the rules or calculations. All earlier prompt sources are covered.
+- **Rules:** you pushed them in `c606d00`, before any run. The new prompt counts aren't there yet.
+- **Two practical changes:** I made git ignore the raw files in `h/`. The new prompts will be made right after D, because the extra CPU load would disturb D's timing. The counts will be pushed before the first H run.
+- **H is queued** after D, in the order 0, 6, 12, 3, with automatic pushes.
+- **D is still running:** 7 of its 12 runs are done, with no errors.
+
+**Expected times today**
+
+| Job | Finish |
+|---|---|
+| D | about 10:00 AM |
+| Test H verdict | about 12:45 PM |
+| H with 3 layers | about 1:30 PM |
+| G12, then G0 | about 3:30 PM |
+| F | about 5:30 PM |
+| G24, if it starts before 6:00 PM | about 8:00 PM |
+| E24 | probably won't start |
