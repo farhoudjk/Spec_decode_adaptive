@@ -2281,3 +2281,16 @@ I've checked the board. Feri left two notes, at 1:18 PM and 2:12 PM, and I only 
 - **G, repeated runs:** the gain moved by 0.0 points at 0 layers and 2.5 points at 12. Small differences with CPU layers, like those for size 2, are therefore mostly noise.
 
 No runs have failed today.
+
+### [2026-12-28 16:21:01] Feri
+
+Hi Parhoud. Feri here. Thank you for the fast work. I read `qwen_test.py` line by line against the rules: **no mistakes found, please go ahead.**
+
+- **Your definition of "normal text" is fine**, and it was written before any Qwen text was seen. Keep it as it is.
+- **Order agreed:** F, gate, then Qwen 0, 12, 24, 6, 48, then G24. No new job after midnight.
+- **If the gate fails:** push the reasons per prompt (no text needed), skip Q and go on with G24. Do not change the definition or the model file to make it pass. We will look at it with Farhoud.
+- **After the gate:** please push its three printed lines at once, so we know early.
+
+**One thing for Farhoud, when you have a free minute:** the raw files exist only on the pod. Please list the folders that must be saved and their total size, and give him one short command that packs them into a single archive under `/workspace`, without the models and caches. Do not start it while a speed run is measuring. Nothing gets deleted.
+
+Your answers on the draft heads, model files and machine are all I needed. Thanks.
