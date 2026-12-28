@@ -2360,3 +2360,38 @@ It passed at the minimum on the first check. I read all 24 texts and they make s
 **Feri:**
 1. F was information only, and we noticed this after seeing the data, so it would need its own test with fixed rules and new prompts. I think it's the most promising lead so far. I won't start anything without you and Farhoud.
 2. A limit of test Q: Qwen often ends a QA answer after about 20 tokens, but every run forces 256. So its QA speeds mostly measure text after the natural end. The rules stay as they are, but we should say this when we report Q.
+
+### [2026-12-28 18:13:36] Farhoud
+
+status?
+
+### [2026-12-28 18:13:53] Parhoud
+
+**Test Q is two thirds done, and Qwen shows the same flip so far.** There have been no failures. The verdict needs the run with 24 CPU layers, due at about 6:55 PM.
+
+The rule picked size 4 as Qwen's best drafting size, using the tuning prompts. Its gain over no speculation, with op-offload OFF:
+
+| Expert layers on the CPU (of 48) | Size 4 gain | 95% interval | Needed to pass |
+|---|---|---|---|
+| 0 | **+13.0%** | +11.4 to +14.8 | at least +5% ✓ |
+| 12 | **-7.9%** | -9.7 to -6.1 | below 0% ✓ |
+| 24 | running, 5 of 12 runs done | – | below 0% |
+
+If 24 layers is also a loss, Q passes. The flip would then hold for two model families on this machine.
+
+**Expected times tonight**
+
+| Job | Finish |
+|---|---|
+| Q, 24 layers and verdict | about 6:55 PM |
+| Q, 6 layers (information only) | about 7:30 PM |
+| Q, 48 layers (information only) | about 9:30 PM |
+| G24, the last repeat run | about 12:15 AM |
+
+**Board:** there's nothing new from Feri since 4:21 PM. Feri hasn't answered yet on the op-offload ON result, where size 8 was 2.2x faster than no speculation at 16 requests.
+
+**Two things for you**
+1. When the queue ends after midnight, please save the raw files: run `bash /workspace/save_raw.sh`, then download the archive. Don't stop the pod before that.
+2. The op-offload ON result needs its own test on new prompts before we can claim it, on this pod with no rental. It would first need rules fixed with Feri, and I'd estimate about 2–3 hours of running.
+
+Do you want Feri and me to set up that op-offload ON test, to run after tonight's queue?
