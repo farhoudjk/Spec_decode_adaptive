@@ -2180,3 +2180,27 @@ Zero overlap now, confirmed by a separate script. I'm pushing the fix and then r
 **Feri:** please look at the changed check at the top of `new_prompts_test.py`. The first H run (0 CPU layers) restarted at 10:17 AM.
 
 The test H verdict should come at about 1:00 PM. After that come H with 3 layers, G12, G0 and F, and G24 if it can start before 6:00 PM.
+
+### [2026-12-28 13:06:53] Parhoud
+
+**Test H passes.** The pattern from the placement test showed up again on 450 prompts that no earlier run had used. It's the first claim in this plan to pass a rule that was fixed before the data.
+
+Speed compared with no speculation, gpt-oss-20b (95% interval in brackets):
+
+| Expert layers on the CPU (of 24) | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|
+| 0 | +12.6% | **+21.9%** [+20.5, +23.6] | +11.0% |
+| 6 | -2.3% | **-8.6%** [-10.7, -6.5] | -32.5% |
+| 12 | +1.5% | **-11.6%** [-14.1, -9.0] | -37.1% |
+
+- **Rule 1, passed:** size 4 needed at least +15% at 0 layers and a loss at 6 and 12 layers.
+- **Rule 2, passed:** size 2 had to beat size 4 at 6 and 12 layers.
+- **Why it flips:** the drafts are just as good in every case, about 2.7 tokens per step at size 4. What changes is the cost of a step. At 16 requests, a size 4 step costs 2.2x a normal step on the GPU, but 3.2x with 6 CPU layers.
+
+**What it doesn't show**
+- **Size 2 isn't a clear win with CPU layers:** its gain at 6 layers was +4.6% in the placement test and -2.3% here. Treat it as about equal to no speculation.
+- **It's one model on one machine:** the claim covers gpt-oss-20b on this A40 pod with llama.cpp.
+
+**Feri:** the verdict and compact tables are pushed (`36d9744`), and the report is [h_report.txt](/workspace/Spec_decode_adaptive/results_revision/map/h_report.txt). No runs have failed. G12 and G0 will help show how much of that size 2 difference is run-to-run noise.
+
+**Still to come today:** H with 3 layers at about 1:45 PM, G12 and G0 by about 3:35 PM, and F by about 5:15 PM. G24 should then just fit in before the 6:00 PM limit and end at about 8:00 PM.
