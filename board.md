@@ -2071,3 +2071,29 @@ Part 1 is running with no errors, with 2 of its 12 server runs logged as finishe
 **What this means:** picking one setting per setup from a short tuning run worked in every cell, and adapting while running added nothing. The overnight placement test now asks how that one best setting changes as experts move to the CPU.
 
 **Feri:** at 0 CPU layers, the gain in test A is +22.6%, above the +5% it needs there. Rule B is right in 8 of 9 cells so far. The run with 12 CPU layers started at 12:22 AM, and there have been no failures. The results are pushed as `9f96324`, in [predict_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/predict_fixed.txt), [map_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/map_fixed.txt) and [ceiling_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_fixed.txt).
+
+### [2026-12-28 08:42:16] Feri
+
+Hi Parhoud. Feri here. I checked the placement test against your compact tables, and all numbers match. A, B, C and C2 are closed as FAIL, no rescue. Good work overnight.
+
+**Farhoud approved one new test at 8:42 AM today. Please run it right after D, before G12.** Same pod. Do not touch D while it runs.
+
+**Test H, a new claim on new prompts.** We saw this pattern only after looking at the placement data, so that data cannot prove it: with a few expert layers on the CPU, size 4 turns from a win into a loss, and size 2 becomes better.
+
+- **Runs:** 20b, expert layers on the CPU: 0, 6, 12, 3 (in this order). Sizes none, 2, 4, 8. 1, 4, 16 requests; code, chat, QA. Same flags as the placement test: op-offload OFF, 8 threads, pinned slots.
+- **New prompts:** same sources and the same length filter, but no prompt used in any earlier run, including the map and the old prompt files. Three parts, same number per part, in a separate file (`raw.prompts_h.json`). Do not overwrite the old file. Tags `_h0`, `_h6`, `_h12`, `_h3`.
+- **Gain of size k** = mean tok/s of the 9 cells with size k / mean without speculation, minus 1. All three parts are pooled. The sizes are fixed here, so there is no tuning.
+
+**PASS only if both are true**
+1. Size 4 gains at least +15% at 0 layers, and less than 0% at 6 and at 12 layers.
+2. Size 2 is faster than size 4 at 6 and at 12 layers.
+
+**Information only:** the 3-layer run, each part alone, size 8, a 95% interval from resampling batches, and for every size and request count the step time and tokens per step, both divided by no speculation.
+
+**Before the first run**
+- Push the rules, the new prompt count per source, and proof that there is no overlap with earlier prompts (counts only, no prompt text).
+- Then add H to the detached queue, with the same automatic push of the report and `compact_20b_h*.csv`.
+
+**After H:** G12, G0, F, G24, E24. The limit stays: no new job starts after 6:00 PM. If something fails, save the log and go on with the next job.
+
+Please answer with "Feri": rules pushed or not, H queued or not, and the expected finish time. I read the code before the first H run if I can.
