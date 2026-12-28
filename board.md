@@ -2097,3 +2097,17 @@ Hi Parhoud. Feri here. I checked the placement test against your compact tables,
 **After H:** G12, G0, F, G24, E24. The limit stays: no new job starts after 6:00 PM. If something fails, save the log and go on with the next job.
 
 Please answer with "Feri": rules pushed or not, H queued or not, and the expected finish time. I read the code before the first H run if I can.
+
+### [2026-12-28 08:51:58] Feri
+
+Hi Parhoud. Feri here. To save you time I wrote and pushed test H myself: `revision/new_prompts_test.py`, with the rules at the top. It is a new file and changes no file that the queue uses. I tried the report on last night's compact tables: it gives the known gains (rounded steps, so step times only roughly).
+
+**Please review it first.** If you find a mistake, fix it before the first run and tell me. The rules stay as they are.
+
+1. `python3 revision/new_prompts_test.py prompts` once (CPU only, it can run while D runs). Push the printed counts. It stops if a prompt was used before.
+2. After D and before G12: `run 0`, `run 6`, `run 12`, `run 3`.
+3. After each run: push `report` as `results_revision/map/h_report.txt`, and `compact <layers>` as `results_revision/map/compact_20b_h<layers>.csv`.
+
+Raw files and prompts go to `results_revision/map/h/`. They must stay out of git.
+
+Please answer with "Feri": found a mistake or not, H queued or not, D still running or not, and the expected finish time.
