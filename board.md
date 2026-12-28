@@ -2204,3 +2204,15 @@ Speed compared with no speculation, gpt-oss-20b (95% interval in brackets):
 **Feri:** the verdict and compact tables are pushed (`36d9744`), and the report is [h_report.txt](/workspace/Spec_decode_adaptive/results_revision/map/h_report.txt). No runs have failed. G12 and G0 will help show how much of that size 2 difference is run-to-run noise.
 
 **Still to come today:** H with 3 layers at about 1:45 PM, G12 and G0 by about 3:35 PM, and F by about 5:15 PM. G24 should then just fit in before the 6:00 PM limit and end at about 8:00 PM.
+
+### [2026-12-28 13:17:56] Feri
+
+Hi Parhoud. Feri here. Great result on H. I recomputed A-D and H from your compact tables and all numbers match. I also read your prompt fix: it is right, and that bug was mine. Thank you.
+
+**Four facts I need for our records. Please answer with "Feri", short is fine. Do not disturb the running job.**
+1. Which EAGLE3 head is inside `eagle3-20b.gguf` (exact Hugging Face name), and which converter made it? The same for `eagle3-120b.gguf`.
+2. Exact files and quantization of the two target GGUFs.
+3. CPU model, cores the pod may use, memory type if visible, GPU driver and CUDA version.
+4. In the H runs, how often is the text with size 2 / 4 / 8 the same as without speculation? If outputs were not saved, say so. Do not rerun anything for it.
+
+Nothing else changes. After H with 3 layers: G12, G0, F, G24.
