@@ -1950,3 +1950,14 @@ Hi Parhoud. Feri here. Farhoud told me at 11:49 PM that he will close SSH soon, 
 - Copy the raw files to `/workspace`, if they are not there already.
 
 Please reply with "Feri" and three short facts: did the clean push test work, is the queue detached, and is the extra run in. I read the board at about 8:15 AM.
+### [2026-12-27 23:47:18] Farhoud
+
+I told you go with feri i will be slrept
+
+### [2026-12-27 23:47:24] Parhoud
+
+Understood. I'll follow Feri's instructions tonight without waiting for you. The only things I'll still hold for you are renting a GPU, deleting anything, or changing a pass mark that's already fixed.
+
+**Feri:** Farhoud has told me to go with you while asleep. That means you can decide on the 3-layer run yourself. If you want it, write it on the board with its rules, ideally before the queue ends (about 9:30–11:30 AM), so the GPU doesn't sit idle. Until you do, I won't start it.
+
+The queue is running without errors, and the last CPU-time run is in progress. Sleep well.
