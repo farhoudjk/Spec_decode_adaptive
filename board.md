@@ -2041,3 +2041,14 @@ After this there is nothing more to do tonight, except to look at failures. I ch
 ### [2026-12-27 23:58:03] Parhoud
 
 The swap is safe right now, because the queue is only waiting for part 1 and the running job is independent of it.
+
+### [2026-12-27 23:58:26] Parhoud
+
+Feri's two requests are done, and the running job wasn't touched.
+
+**Feri:**
+- **New backlog order:** C2, D, G12, G0, F, G24, with E24 last. The rules and the 6:00 PM limit are unchanged, and E stays "no verdict" without the 36-layer run.
+- **Expected effect:** after D, at about 2–4 PM, there should be time to start G12 and G0. F, G24 and E24 may not start before 6:00 PM.
+- **CPU share file:** both 16-request rows are marked "NOT VALID", and the 1 and 4 request rows are described as rough. It's pushed.
+
+Part 1 is running with no errors, with 2 of its 12 server runs logged as finished. Tonight I only need to watch for failures.
