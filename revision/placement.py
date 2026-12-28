@@ -1,5 +1,5 @@
 """Placement test: gpt-oss-20b with its expert layers moved step by step to the CPU.
-python3 revision/placement.py run <layers> | report      (LLAMA_SERVER, GGUF as in run_map.py)
+python3 revision/placement.py run <layers> | extra | report      (LLAMA_SERVER, GGUF as in run_map.py)
 
 RULES, pushed before any CPU placement of 20b was measured. No rescue.
 Expert layers on the CPU: 0 (the 20b map rerun with pinned slots), 6, 12, 18, 24 of 24. Run order 12, 24, 6, 18. Same flags as the
@@ -20,7 +20,13 @@ Exact definitions, also from before any data:
    from the size 8 tuning runs, three workloads together. Best fixed setting = highest mean of speed / best speed in the tuning cells.
  - C: acceptance = the 0 and 24 layer tuning runs together. The gain is computed as in A (best drafting size by mean predicted tok/s over
    1, 4, 16 requests, against no speculation) for every 0.01 layer; the zero point is where it first reaches zero.
- - Crossing = the gain is above zero at 0 layers and reaches zero or less at a later placement."""
+ - Crossing = the gain is above zero at 0 layers and reaches zero or less at a later placement.
+
+C2, added after A, B and C were pushed, but before any CPU placement of 20b was measured (Feri, 2026-12-27 11:49 PM Toronto). A, B and C
+stay as they are, on the five placements above. One more placement is run in the middle of the gap in which the gain of A reaches
+zero: 0-6 -> 3 layers, 6-12 -> 9, 12-18 -> 15, 18-24 -> 21. No crossing -> nothing is run.
+C2: the measured zero point is recomputed with the extra placement, same definition. PASS if the unchanged prediction of C is within
+2 layers of it. No crossing -> fail."""
 import json
 import os
 import sys
@@ -51,6 +57,18 @@ def mean_gain(v):
     """v[size] = mean tok/s: best drafting size and its gain"""
     k = max(SIZES[1:], key=lambda z: v[z])
     return k, v[k] / v[0] - 1
+
+
+def extra(g):
+    """the placement in the middle of the gap where the gain reaches zero"""
+    return next(((LAYERS[i - 1] + LAYERS[i]) // 2 for i in range(1, len(g)) if g[i - 1] > 0 >= g[i]), None)
+
+
+def gain_of(rows):
+    """test A's drafting size and gain, for one placement"""
+    mean = lambda part, k: np.mean([M.speed(rows, part=part, work=w, n=n, size=k) for w, n in CELLS])
+    k, _ = mean_gain({z: mean("tune", z) for z in SIZES})
+    return k, mean(TEST, k) / mean(TEST, 0) - 1
 
 
 def report():
@@ -102,11 +120,24 @@ def report():
     # information only, asked for by Feri after the rules were pushed
     print("   error: " + ("no zero point" if got is None or want is None else f"{got - want:+.1f} layers") + "; gain measured / predicted: " + ", ".join(f"{L} layers {100 * gain[L]:+.1f}% / {100 * line(L):+.1f}%" for L in LAYERS))
     print(f"\nA crossing: {'PASS' if a else 'FAIL'}\nB simple rule: {'PASS' if b else 'FAIL'}\nC prediction: {'PASS' if c else 'FAIL'}")
+    e = extra(g)
+    if e is None:
+        print("C2 stricter prediction: FAIL (no crossing, no extra placement)")
+    elif not (r := load(e)):
+        print(f"C2: extra placement of {e} layers not finished")
+    else:
+        k, x = gain_of(r)
+        want2 = zero(*zip(*sorted(list(zip(LAYERS, g)) + [(e, x)])))
+        print(f"\nC2 (added after A, B and C, before any CPU placement was measured): {e} layers, size {k}, gain {100 * x:+.1f}%; measured zero point now {show(want2)}, predicted {show(got)}")
+        print(f"C2 stricter prediction: {'PASS' if got is not None and abs(got - want2) <= 2 else 'FAIL'}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "run":
         p = int(sys.argv[2])
         M.run("20b", False, f"_cpu{p}", p, REQS)
+    elif sys.argv[1] == "extra":
+        rows = [load(p) for p in LAYERS]
+        print(("none" if (e := extra([gain_of(r)[1] for r in rows])) is None else e) if all(rows) else "missing")
     else:
         report()
