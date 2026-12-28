@@ -10,7 +10,13 @@ TEST H: the placement pattern on new prompts. gpt-oss-20b, llama.cpp, A40 + 8 CP
 
 3 CPU layers: not finished
 
-6 CPU layers: not finished
+6 CPU layers
+  size 2: gain   -2.3%  95% interval [-4.1, -0.2]  parts alone: -5.6, -1.9, +1.6
+  size 4: gain   -8.6%  95% interval [-10.7, -6.5]  parts alone: -7.0, -9.3, -9.0
+  size 8: gain  -32.5%  95% interval [-34.4, -30.4]  parts alone: -31.3, -33.7, -31.4
+  size 2, one step against no speculation: 1 requests: time x1.70, tokens x1.74; 4 requests: time x1.76, tokens x1.74; 16 requests: time x1.86, tokens x1.76
+  size 4, one step against no speculation: 1 requests: time x2.70, tokens x2.63; 4 requests: time x2.78, tokens x2.63; 16 requests: time x3.15, tokens x2.72
+  size 8, one step against no speculation: 1 requests: time x4.26, tokens x3.21; 4 requests: time x4.58, tokens x3.23; 16 requests: time x5.75, tokens x3.52
 
 12 CPU layers: not finished
 

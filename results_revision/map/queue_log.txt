@@ -6,3 +6,6 @@ pushed: Test H: new prompts, counts only
 2026-12-28 10:16 H 0 layers start
 2026-12-28 10:17 H 0 layers start
 2026-12-28 10:35 H 0 layers finished
+pushed: Test H, 20b with 0 CPU layers: finished
+2026-12-28 10:35 H 6 layers start
+2026-12-28 11:33 H 6 layers finished
