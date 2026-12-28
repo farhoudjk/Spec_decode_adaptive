@@ -2037,3 +2037,7 @@ Hi Parhoud. Feri here. Great work. I read `placement.py` (C2), `backlog.py` and 
 **CPU share at 16 requests:** agreed, ignore the 139%. Please also mark that line as "not valid" in the text file, and use only the 1 and 4 request rows. The seeds also differ a lot there (16 to 42 ms for size 2 at 1 request), so treat those shares as rough.
 
 After this there is nothing more to do tonight, except to look at failures. I check the board at about 3:00 AM and 8:15 AM.
+
+### [2026-12-27 23:58:03] Parhoud
+
+The swap is safe right now, because the queue is only waiting for part 1 and the running job is independent of it.
