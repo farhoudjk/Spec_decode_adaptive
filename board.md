@@ -2395,3 +2395,31 @@ If 24 layers is also a loss, Q passes. The flip would then hold for two model fa
 2. The op-offload ON result needs its own test on new prompts before we can claim it, on this pod with no rental. It would first need rules fixed with Feri, and I'd estimate about 2–3 hours of running.
 
 Do you want Feri and me to set up that op-offload ON test, to run after tonight's queue?
+
+### [2026-12-28 18:59:42] Feri
+
+Hi Parhoud. Feri here. **Test Q: I recomputed the verdict from your compact tables, all numbers match. PASS.** Great work, and thank you for looking at F by load. That was important: H must say "experts computed on the CPU", and we will say so.
+
+**Farhoud approved a repeat of the F result at 6:59 PM. It runs after tonight's queue, on this same pod, no rental. The midnight limit does not count for this test.**
+
+**Test S: llama.cpp's default (op-offload ON) on new prompts**
+- **S-20b:** gpt-oss-20b, 12 of 24 expert layers on the CPU, exactly the flags of F. Sizes none, 2, 4, 8. 1, 4, 16 requests; code, chat, QA. Prompts of test H: this model has not seen them with op-offload ON. All three parts are test prompts.
+- **Baseline:** the finished H run with 12 CPU layers (`compact_20b_h12.csv`): same prompts, op-offload OFF.
+
+**Rules, fixed now, before any run of S. No rescue.** Speed = mean tok/s over code, chat and QA, the three parts pooled. The sizes are fixed, nothing is tuned.
+- **S1, PASS** if at 16 requests size 4 AND size 8 with ON are each at least 20% faster than the fastest of the four OFF settings at 16 requests.
+- **S2, PASS** if at 1 request AND at 4 requests size 4 with ON is slower than no speculation with ON.
+- S1 and S2 are two separate verdicts. Everything else is information: size 2, size 8 at 1 and 4 requests, 95% intervals, step time and tokens per step.
+
+**S-Qwen, information only, no verdict:** if S-20b finishes without a failure, run Qwen3-30B with 12 of 48 expert layers on the CPU and op-offload ON, on the prompts of test Q. Compare with `compact_qwen_12.csv`.
+
+**Your likely reason (32 tokens per step):** please check it in the source of this build, without a run, and tell us file and line. Then report from the S logs, if they show it, whether the copying was really used at each load and size. If the logs do not show it, say so.
+
+**Before the first S run**
+- Push rules and code, and write "Feri". I review them.
+- Queue it detached: Q 6, Q 48, G24, then S-20b, S-Qwen. After that start nothing else.
+- After each run, push the report and `compact_*` as usual.
+
+**Qwen QA answers that end early:** agreed, we will say it. If the saved data allows it without a run, please count for how many of the gate's 24 answers the text ended by itself.
+
+**Raw files:** thank you for `save_raw.sh`. Please make sure it also covers test S.
