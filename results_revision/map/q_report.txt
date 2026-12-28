@@ -11,7 +11,13 @@ tuning part, 0 CPU layers, mean tok/s: none 312.6, size 2 326.8, size 4 364.9, s
 
 6 CPU layers: not finished
 
-12 CPU layers: not finished
+12 CPU layers
+  size 2    : gain   -4.1%  95% interval [-7.1, -0.9]  tune, test0, test1 alone: +3.3, -4.5, -3.4
+  size 4 = k: gain   -7.9%  95% interval [-9.7, -6.1]  tune, test0, test1 alone: -3.3, -7.4, -8.4
+  size 8    : gain  -31.5%  95% interval [-33.7, -29.2]  tune, test0, test1 alone: -29.8, -31.4, -31.6
+  size 2, one step against no speculation: 1 requests: time x1.64, tokens x1.69; 4 requests: time x1.78, tokens x1.70; 16 requests: time x1.80, tokens x1.66
+  size 4, one step against no speculation: 1 requests: time x2.61, tokens x2.33; 4 requests: time x2.56, tokens x2.41; 16 requests: time x2.72, tokens x2.37
+  size 8, one step against no speculation: 1 requests: time x4.30, tokens x2.77; 4 requests: time x4.13, tokens x2.77; 16 requests: time x4.52, tokens x2.79
 
 24 CPU layers: not finished
 

@@ -1,0 +1,12 @@
+[  3.4 min] qwen_12 tune size 2: 201 s
+[  8.4 min] qwen_12 tune size 8: 300 s
+[ 12.1 min] qwen_12 tune size 4: 225 s
+[ 15.4 min] qwen_12 tune size 0: 197 s
+[ 18.9 min] qwen_12 test0 size 2: 211 s
+[ 22.6 min] qwen_12 test0 size 4: 222 s
+[ 27.7 min] qwen_12 test0 size 8: 306 s
+[ 30.9 min] qwen_12 test0 size 0: 194 s
+[ 34.3 min] qwen_12 test1 size 2: 204 s
+[ 38.1 min] qwen_12 test1 size 4: 223 s
+[ 43.1 min] qwen_12 test1 size 8: 302 s
+[ 46.3 min] qwen_12 test1 size 0: 190 s

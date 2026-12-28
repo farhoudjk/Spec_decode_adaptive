@@ -6,3 +6,6 @@ pushed: Backlog F: finished
 pushed: Test Q: gate
 2026-12-28 16:40 Q 0 layers start
 2026-12-28 16:57 Q 0 layers finished
+pushed: Test Q, Qwen with 0 CPU layers: finished
+2026-12-28 16:57 Q 12 layers start
+2026-12-28 17:43 Q 12 layers finished
