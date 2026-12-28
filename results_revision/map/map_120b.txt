@@ -1,0 +1,21 @@
+REAL SERVERS (llama.cpp, A40): output tok/s while all requests decode, test prompts. EAGLE3 drafts are chains; size = tokens checked per request and step
+
+gpt-oss-120b, experts of 12 of 36 layers on the CPU, op-offload OFF
+work requests |  none  size 2  size 4  size 8 | best    gain over none | part test0 alone, test1 alone
+code        1 |   41.3   42.4   38.3   27.9  | size 2  x1.02             | 2, 2
+code        2 |   50.9   51.2   39.5   30.3  | size 2  x1.01             | 2, 0
+code        4 |   61.4   56.5   50.4   36.0  | size 0  x1.00             | 0, 0
+code        8 |   67.3   63.7   51.1   38.9  | size 0  x1.00             | 0, 0
+code       16 |   72.4   71.8   63.8   34.5  | size 0  x1.00             | 2, 0
+chat        1 |   42.2   41.3   31.3   19.7  | size 0  x1.00             | 0, 0
+chat        2 |   53.1   48.1   37.8   26.9  | size 0  x1.00             | 0, 0
+chat        4 |   59.7   54.8   42.8   29.4  | size 0  x1.00             | 0, 0
+chat        8 |   66.2   60.8   46.0   30.7  | size 0  x1.00             | 0, 0
+chat       16 |   71.9   68.3   52.6   35.3  | size 0  x1.00             | 0, 0
+qa          1 |   40.9   40.0   34.6   23.5  | size 0  x1.00             | 2, 0
+qa          2 |   50.1   48.0   36.5   24.3  | size 0  x1.00             | 0, 0
+qa          4 |   61.7   56.3   46.6   27.7  | size 0  x1.00             | 0, 0
+qa          8 |   69.4   59.1   48.2   29.6  | size 0  x1.00             | 0, 0
+qa         16 |   74.4   68.0   57.5   35.7  | size 0  x1.00             | 0, 0
+accepted draft tokens per step, size 8: code 2.20, chat 1.55, qa 1.60
+difference between the two test parts: median 6.2%, 90th percentile 13.8%

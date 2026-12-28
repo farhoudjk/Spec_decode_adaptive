@@ -14,6 +14,7 @@ Prediction: speed(k) = requests x mean tokens per step(k) / T(requests, k); no s
 Also printed, not judged: the same mark for fixed settings, for the best fixed setting per setup chosen on tuning prompts, and
  for the profile with tuning acceptance in place of live acceptance (is live acceptance needed?)."""
 import json
+import sys
 
 import numpy as np
 
@@ -63,7 +64,8 @@ def predict(T, acc, n):
 
 def main():
     good, total, others = 0, 0, {}
-    for setup in ("20b", "120b"):
+    setups = sys.argv[1:] or ["20b", "120b"]  # one setup alone is printed without a verdict: the mark is over all 30 cells
+    for setup in setups:
         rows = [json.loads(l) for l in open(f"{OUT}/raw.{setup}.jsonl")]
         pick = lambda **kw: [r for r in rows if all(r[k] in v if isinstance(v, tuple) else r[k] == v for k, v in kw.items())]
         T = {(n, k): step_ms(pick(part="tune", n=n, size=k)) for n in PROFILE for k in SIZES}
@@ -83,7 +85,10 @@ def main():
     print(f"\nWithin 5% of the best: {good} of {total} test cells ({100 * good / total:.0f}%), mark 90%")
     for name, x in others.items():
         print(f"  for comparison, {name}: {100 * np.mean(np.array(x) >= .95):.0f}% of cells, mean {np.mean(x):.3f} of the best, worst {min(x):.3f}")
-    print(f"STEP 3 PREDICTOR: {'PASS' if good >= .9 * total else 'FAIL'}")
+    if len(setups) == 2:
+        print(f"STEP 3 PREDICTOR: {'PASS' if good >= .9 * total else 'FAIL'}")
+    else:
+        print(f"No step 3 verdict: only {setups[0]}, {total} of the 30 cells the mark is defined on")
 
 
 if __name__ == "__main__":

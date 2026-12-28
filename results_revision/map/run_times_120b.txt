@@ -1,0 +1,12 @@
+[ 16.7 min] 120b tune size 2: 1000 s
+[ 45.1 min] 120b tune size 8: 1703 s
+[ 64.1 min] 120b tune size 4: 1145 s
+[ 79.3 min] 120b tune size 0: 908 s
+[ 94.7 min] 120b test0 size 2: 929 s
+[113.1 min] 120b test0 size 4: 1099 s
+[139.3 min] 120b test0 size 8: 1577 s
+[154.0 min] 120b test0 size 0: 882 s
+[169.3 min] 120b test1 size 2: 918 s
+[187.7 min] 120b test1 size 4: 1100 s
+[212.6 min] 120b test1 size 8: 1496 s
+[226.6 min] 120b test1 size 0: 841 s

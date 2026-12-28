@@ -1,0 +1,27 @@
+
+120b: ms per step (profile) 1 requests: 24 / 45 / 76 / 142; 4 requests: 66 / 129 / 222 / 426; 16 requests: 230 / 431 / 715 / 1353
+work requests | predicted  best | speed of predicted / best
+code        1 | size 0   size 2 | 0.976
+code        2 | size 0   size 2 | 0.993
+code        4 | size 0   size 0 | 1.000
+code        8 | size 0   size 0 | 1.000
+code       16 | size 0   size 0 | 1.000
+chat        1 | size 0   size 0 | 1.000
+chat        2 | size 0   size 0 | 1.000
+chat        4 | size 0   size 0 | 1.000
+chat        8 | size 0   size 0 | 1.000
+chat       16 | size 0   size 0 | 1.000
+qa          1 | size 2   size 0 | 0.977
+qa          2 | size 0   size 0 | 1.000
+qa          4 | size 0   size 0 | 1.000
+qa          8 | size 0   size 0 | 1.000
+qa         16 | size 4   size 0 | 0.772  MISS
+
+Within 5% of the best: 14 of 15 test cells (93%), mark 90%
+  for comparison, never speculate: 100% of cells, mean 0.998 of the best, worst 0.976
+  for comparison, always size 2: 47% of cells, mean 0.943 of the best, worst 0.852
+  for comparison, always size 4: 0% of cells, mean 0.769 of the best, worst 0.694
+  for comparison, always size 8: 0% of cells, mean 0.516 of the best, worst 0.427
+  for comparison, best fixed setting per setup, from tuning: 100% of cells, mean 0.998 of the best, worst 0.976
+  for comparison, profile with tuning acceptance: 100% of cells, mean 0.998 of the best, worst 0.976
+No step 3 verdict: only 120b, 15 of the 30 cells the mark is defined on

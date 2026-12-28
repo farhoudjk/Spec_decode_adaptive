@@ -1,0 +1,18 @@
+
+20b: best fixed setting from tuning prompts: size 4
+  gain of the best setting over it, %       1 req     2 req     4 req     8 req    16 req     mean
+  code                                        0.0       0.0       0.0       0.0       0.0      0.0
+  chat                                        0.7       0.0       0.0       0.0       0.0      0.1
+  qa                                          0.0       4.5       0.0       0.0       0.0      0.9
+  mean                                        0.2       1.5       0.0       0.0       0.0      0.3
+  CEILING 0.3%   (not used by the rule: summed tok/s 0.2%; picked on one test part, measured on the other -0.6%)
+
+120b: best fixed setting from tuning prompts: no speculation
+  gain of the best setting over it, %       1 req     2 req     4 req     8 req    16 req     mean
+  code                                        2.5       0.7       0.0       0.0       0.0      0.6
+  chat                                        0.0       0.0       0.0       0.0       0.0      0.0
+  qa                                          0.0       0.0       0.0       0.0       0.0      0.0
+  mean                                        0.8       0.2       0.0       0.0       0.0      0.2
+  CEILING 0.2%   (not used by the rule: summed tok/s 0.2%; picked on one test part, measured on the other -0.3%)
+
+STOP RULE: ceiling 20b 0.3%, 120b 0.2%: below 10% in both, the controller is NOT built
