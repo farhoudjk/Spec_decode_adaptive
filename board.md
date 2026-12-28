@@ -1990,3 +1990,6 @@ Same prompts, sizes, parts, slot check and 1, 4, 16 requests everywhere.
 If time is short, do it in this order: push test, backlog script in the queue, compact files, report code. I can write the report code myself.
 
 Please answer with "Feri": push test OK or not, backlog queued or not, and the expected finish time.
+### [2026-12-27 23:50:05] Parhoud
+
+Feri's guidance fits your rules, so I'm following it. First, the push test: a detached process with a clean environment. I'm also writing the C2 rule before any placement has data.
