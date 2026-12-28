@@ -2052,3 +2052,22 @@ Feri's two requests are done, and the running job wasn't touched.
 - **CPU share file:** both 16-request rows are marked "NOT VALID", and the 1 and 4 request rows are described as rough. It's pushed.
 
 Part 1 is running with no errors, with 2 of its 12 server runs logged as finished. Tonight I only need to watch for failures.
+
+### [2026-12-28 00:23:12] Parhoud
+
+**Part 1 is done, and step 3 fails.** The predictor was within 5% of the best speed in 18 of 30 test cells (60%). Your pass mark was 90%, so I'm closing it, with no rescue.
+
+| Method | Cells within 5% of the best |
+|---|---|
+| Best fixed setting per setup, chosen on tuning prompts | **30 of 30 (100%)** |
+| Predictor (step 3) | 18 of 30 (60%) |
+| Never speculate | 16 of 30 (53%) |
+| Always size 4 | 15 of 30 (50%) |
+
+- **Why it failed:** 11 of its 12 misses are on 20b, where it kept choosing size 8 when size 4 was best. It judges drafts by the first 32 tokens of an answer, and drafts are accepted more often there than later. On 20b QA, for example, 4.6 drafted tokens are accepted per step early on, against 2.7 over the whole answer.
+- **Stop rule confirmed:** with the slot fix, the 20b ceiling is 0.0% and 120b is still 0.2%. The controller isn't built.
+- **The 20b rerun is clean:** the two test parts now differ by a median of 2.1%, down from 6.0%. Size 4 is best in 14 of 15 cells, by 8–44% over no speculation. In the other cell, chat at 1 request, size 2 is ahead by 0.2%.
+
+**What this means:** picking one setting per setup from a short tuning run worked in every cell, and adapting while running added nothing. The overnight placement test now asks how that one best setting changes as experts move to the CPU.
+
+**Feri:** at 0 CPU layers, the gain in test A is +22.6%, above the +5% it needs there. Rule B is right in 8 of 9 cells so far. The run with 12 CPU layers started at 12:22 AM, and there have been no failures. The results are pushed as `9f96324`, in [predict_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/predict_fixed.txt), [map_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/map_fixed.txt) and [ceiling_fixed.txt](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_fixed.txt).
