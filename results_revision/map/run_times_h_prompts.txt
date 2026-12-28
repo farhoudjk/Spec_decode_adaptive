@@ -1,5 +1,38 @@
+FIRST DRAW, NOT USED: 74 of its 450 prompts had been used before (code 70, chat 1, qa 3). The check compared token ids, and the chat template contains the date.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 code: 150 new prompts, median 150 tokens; 0 earlier prompts met and left out
 chat: 150 new prompts, median 85 tokens; 17 earlier prompts met and left out
 qa: 150 new prompts, median 240 tokens; 31 earlier prompts met and left out
 2 earlier prompt files with 630 different prompts; new prompts also in them: 0; new prompts used twice: 0
+
+SECOND DRAW, compared by the user's text:
+Using the latest cached version of the dataset since rajpurkar/squad couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'plain_text' at /root/.cache/specloop_rt/rajpurkar___squad/plain_text/0.0.0/7b6d24c440a36b6815f21b70d25016731768db1f (last modified on Mon Dec 28 15:16:00 2026).
+Using the latest cached version of the dataset since rajpurkar/squad couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'plain_text' at /root/.cache/specloop_rt/rajpurkar___squad/plain_text/0.0.0/7b6d24c440a36b6815f21b70d25016731768db1f (last modified on Mon Dec 28 15:16:00 2026).
+Using the latest cached version of the dataset since rajpurkar/squad couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'plain_text' at /root/.cache/specloop_rt/rajpurkar___squad/plain_text/0.0.0/7b6d24c440a36b6815f21b70d25016731768db1f (last modified on Mon Dec 28 15:16:00 2026).
+Using the latest cached version of the dataset since google-research-datasets/mbpp couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'full' at /workspace/hf_cache/datasets/google-research-datasets___mbpp/full/0.0.0/4bb6404fdc6cacfda99d4ac4205087b89d32030c (last modified on Sun Dec 27 05:56:33 2026).
+Using the latest cached version of the dataset since google-research-datasets/mbpp couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'full' at /workspace/hf_cache/datasets/google-research-datasets___mbpp/full/0.0.0/4bb6404fdc6cacfda99d4ac4205087b89d32030c (last modified on Sun Dec 27 05:56:33 2026).
+Using the latest cached version of the dataset since rajpurkar/squad couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'plain_text' at /root/.cache/specloop_rt/rajpurkar___squad/plain_text/0.0.0/7b6d24c440a36b6815f21b70d25016731768db1f (last modified on Mon Dec 28 15:16:00 2026).
+code: 150 new prompts, median 151 tokens; 133 earlier prompts met and left out
+chat: 150 new prompts, median 85 tokens; 18 earlier prompts met and left out
+qa: 150 new prompts, median 241 tokens; 35 earlier prompts met and left out
+2 earlier prompt files with 630 different prompts; new prompts also in them: 0; new prompts used twice: 0
+
+Independent check (separate script):
+map 450 ['Current date: 2026-12-27']
+big 180 ['Current date: 2026-12-27']
+code tune 50 already used: 0
+code test0 50 already used: 0
+code test1 50 already used: 0
+chat tune 50 already used: 0
+chat test0 50 already used: 0
+chat test1 50 already used: 0
+qa tune 50 already used: 0
+qa test0 50 already used: 0
+qa test1 50 already used: 0
+['Current date: 2026-12-28']

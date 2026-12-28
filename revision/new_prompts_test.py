@@ -14,7 +14,9 @@ PASS only if both are true:
 Information only: 3 layers; each part alone; size 8; the 95% interval from resampling batches (the same batches for every size); step time
  and tokens per step, both divided by no speculation.
 Prompts: MBPP, ShareGPT and SQuAD, at most 350 tokens, as in run_map.py. A prompt found in any earlier raw.*prompts*.json under
- results_revision, or in the older corpus of seeds 0, 1, 2, is left out."""
+ results_revision, or in the older corpus of seeds 0, 1, 2, is left out.
+FIX, 2026-12-28 10:20 AM Toronto, before any data: prompts are compared by the user's text. The chat template writes today's date into every
+ prompt, so comparing token ids missed prompts of the day before: 74 of the first 450 had been used. They were drawn again."""
 import csv
 import glob
 import json
@@ -52,10 +54,11 @@ def prompts():
     target = f"{M.OUT}/raw.prompts.json"
     assert not os.path.exists(target), "prompts exist already: do not draw them twice"
     files = [f for f in glob.glob(f"{EARLIER}/**/raw.*prompts*.json", recursive=True) if not f.startswith(M.OUT + "/")]
-    old = {p for f in files for p in token_lists(json.load(open(f)))}
+    tok = AutoTokenizer.from_pretrained("openai/gpt-oss-120b")
+    text = lambda ids: tok.decode(ids).split("<|start|>user<|message|>", 1)[1]
+    old = {text(p) for f in files for p in token_lists(json.load(open(f)))}
     assert any(f == f"{EARLIER}/map/raw.prompts.json" for f in files) and len(old) >= 450, "the prompts of the map were not found"
     used = {t for seed in (0, 1, 2) for k in ("rag", "chat") for t in build_corpus(k, 700, seed=seed)}
-    tok = AutoTokenizer.from_pretrained("openai/gpt-oss-120b")
     code = []
     for split in ("test", "train"):  # train only if the test split runs out
         x = [f"{x['text']}\n\nThe function must pass these tests:\n" + "\n".join(x["test_list"]) for x in load_dataset("google-research-datasets/mbpp", split=split)]
@@ -66,7 +69,7 @@ def prompts():
         keep, seen = [], 0
         for t in dict.fromkeys(texts):
             x = tok.apply_chat_template([{"role": "user", "content": t}], add_generation_prompt=True, tokenize=True, return_dict=False)
-            if t in used or tuple(x) in old:
+            if t in used or text(x) in old:
                 seen += 1
             elif len(x) <= 350:
                 keep.append(x)
@@ -75,7 +78,7 @@ def prompts():
         assert len(keep) == M.PER_PART * len(PARTS), (name, len(keep))
         res[name] = {p: keep[i * M.PER_PART:(i + 1) * M.PER_PART] for i, p in enumerate(PARTS)}
         print(f"{name}: {len(keep)} new prompts, median {int(np.median([len(x) for x in keep]))} tokens; {seen} earlier prompts met and left out")
-    new = [tuple(p) for w in res.values() for part in w.values() for p in part]
+    new = [text(p) for w in res.values() for part in w.values() for p in part]
     print(f"{len(files)} earlier prompt files with {len(old)} different prompts; new prompts also in them: {len(set(new) & old)}; new prompts used twice: {len(new) - len(set(new))}")
     assert not set(new) & old and len(new) == len(set(new))
     os.makedirs(M.OUT, exist_ok=True)
