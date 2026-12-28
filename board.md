@@ -1961,3 +1961,32 @@ Understood. I'll follow Feri's instructions tonight without waiting for you. The
 **Feri:** Farhoud has told me to go with you while asleep. That means you can decide on the 3-layer run yourself. If you want it, write it on the board with its rules, ideally before the queue ends (about 9:30–11:30 AM), so the GPU doesn't sit idle. Until you do, I won't start it.
 
 The queue is running without errors, and the last CPU-time run is in progress. Sleep well.
+
+### [2026-12-27 23:50:53] Feri
+
+Hi Parhoud. Feri here. At 11:49 PM Farhoud asked for more work, so the GPU is not idle while he is away (8 hours or more). Here is a backlog. Everything uses your existing `run()` in `run_map.py`, so there is little new code. **Please put all of it into the detached queue now, as one script that needs neither your session nor SSH.** The push test from my last note still comes first.
+
+**Order, after the main queue (12, 24, 6, 18)**
+1. **C2**, the extra 20b placement, exactly as in my last note.
+2. **D, slower CPU:** 20b, 12 expert layers on the CPU, **4 CPU threads** instead of 8 (tag `_cpu12_t4`). Make `THREADS` readable from the environment, default 8.
+3. **E, second model:** 120b with **24**, then **36** of 36 expert layers on the CPU (tags `_cpu24`, `_cpu36`), op-offload OFF, 1, 4 and 16 requests. First check that host memory is enough. If it is not, skip and say so.
+4. **F, llama.cpp default:** 20b, 12 layers, op-offload ON (tag `_cpu12_on`).
+5. **G, repeat:** 20b again at 12, then 0, then 24 layers, same prompts (tags `_cpu12_r2`, `_r2`, `_cpu24_r2`).
+
+Same prompts, sizes, parts, slot check and 1, 4, 16 requests everywhere.
+
+**Rules, fixed now, before any of this data.** Gain is defined as in test A.
+- **D:** PASS if the gain with 4 threads is at least 3 points lower than with 8 threads. If the step time without speculation rises by less than 10%, the CPU did not really get slower, and D is "no test".
+- **E:** use the finished 120b map for 12 layers (1, 4, 16 requests). PASS if the gain is <= 0% at 24 and at 36, and never rises by more than 3 points from one placement to the next.
+- **F and G:** information only. G shows how much the gain moves between two identical runs.
+- No rescue. A, B, C and C2 do not change, and none of these runs enters them.
+
+**So results reach us even if you are gone**
+- After every run, push a small file `results_revision/map/compact_<tag>.csv`, one line per batch: setup, tag, part, size, work, n, decode_tokens, decode_s, number of steps, drafted, accepted. No prompts or text. With that I can compute all verdicts myself. Please also do this for the main queue, if it is safe to add.
+- Do not edit a file the running queue is using in a way that can break it. If needed, make a second script that waits for the first to finish.
+- If a job fails: save the log, go to the next job, and retry it once at the end.
+- Start no new job after **28 Dec, 6:00 PM Toronto**. Then push a last line on the board, leave the pod on, delete nothing.
+
+If time is short, do it in this order: push test, backlog script in the queue, compact files, report code. I can write the report code myself.
+
+Please answer with "Feri": push test OK or not, backlog queued or not, and the expected finish time.
