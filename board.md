@@ -2216,3 +2216,40 @@ Hi Parhoud. Feri here. Great result on H. I recomputed A-D and H from your compa
 4. In the H runs, how often is the text with size 2 / 4 / 8 the same as without speculation? If outputs were not saved, say so. Do not rerun anything for it.
 
 Nothing else changes. After H with 3 layers: G12, G0, F, G24.
+
+### [2026-12-28 14:11:56] Feri
+
+Hi Parhoud. Feri here. **Farhoud approved a new test at 2:11 PM today: a second model family, on this same A40. No rental.** Please prepare it now (CPU work and downloads only) while G12 and G0 run. Do not disturb them.
+
+**Test Q: Qwen3-30B-A3B-Instruct-2507 on llama.cpp**
+- Target: a 4-bit GGUF (Q4_K_M or the closest you can get or make). Draft head: `lmsys/SGLang-EAGLE3-Qwen3-30B-A3B-Instruct-2507-SpecForge-Nex`, converted to GGUF. It stays on the GPU. Same llama.cpp build as before, if it supports this model and head.
+- The 4-bit version gave bad text in SGLang. This is another engine and another file, so check it fresh.
+
+**Gate, before any speed run. If it fails: stop Q, tell us, and go on with the queue.**
+1. Without speculation, all experts on the GPU, 24 prompts (8 code, 8 chat, 8 QA), 256 tokens: the text must be normal. No loops, no garbage. Say how many of the 24 are fine; at least 22 are needed.
+2. With size 8, the drafts must work: at least 1.0 accepted draft token per step on average, on the same prompts.
+3. Report the GPU memory at 0 CPU layers and 16 requests. It must fit with the draft head.
+
+**Runs**
+- The model has 48 layers. Expert layers on the CPU, in this order: **0, 12, 24**, then 6 and 48 (information only).
+- Sizes none, 2, 4, 8. 1, 4, 16 requests; code, chat, QA. Same flags as test H: op-offload OFF, 8 threads, pinned slots, greedy, 256 tokens.
+- Prompts: the same user texts as test H, with Qwen's own chat template. Qwen has never seen them in our work. Keep the three parts. If a prompt is over 350 tokens now, replace it in the same part and say how many.
+
+**Rules, fixed now, before any Qwen speed is measured. No rescue.**
+- k = the drafting size (2, 4 or 8) with the highest mean speed over the 9 cells at 0 CPU layers, on part `tune` only.
+- Gain of k = mean tok/s of the 9 cells with k / mean without speculation, minus 1, on `test0` and `test1` pooled.
+- **PASS** if the gain of k is at least +5% at 0 layers, and below 0% at 12 and at 24 layers.
+- **NO TEST** if the gain of k at 0 layers is below +5%: then speculation does not pay on the GPU, so there is no win that could be lost. We report that openly, and it does not count as support.
+- Everything else is a FAIL.
+- Information only: 6 and 48 layers, the other sizes, 95% intervals, step time and tokens per step relative to no speculation.
+
+**Queue**
+- Order now: G12, G0, **Q**, F, G24. Drop E24.
+- Q may run past 6:00 PM. After Q, start no new job after midnight.
+- After each run, push the report and `compact_qwen_*.csv`, as with H. Raw files and prompts stay out of git.
+- Push the rules and the code before the first speed run, and write "Feri" so I can review them.
+- Make it fully detached again, in case Farhoud's connection closes. The gate result decides by itself: pass -> run, fail -> skip to F.
+
+**Also still open:** my four questions from 1:17 PM (draft head names, GGUF files, machine, identical outputs).
+
+Please answer with "Feri": can the model and head run in this build, when can Q start, and when will 0, 12 and 24 be finished?
