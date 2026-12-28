@@ -14,3 +14,6 @@ pushed: Placement test, 20b with 12 CPU layers: finished
 pushed: Placement test, 20b with 24 CPU layers: finished
 2026-12-28 04:35 placement 6 start
 2026-12-28 05:30 placement 6 finished
+pushed: Placement test, 20b with 6 CPU layers: finished
+2026-12-28 05:30 placement 18 start
+2026-12-28 07:45 placement 18 finished
