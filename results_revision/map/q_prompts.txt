@@ -1,0 +1,10 @@
+code tune: 50 texts of test H, 0 replaced (over 350 tokens), median 102 tokens
+code test0: 50 texts of test H, 0 replaced (over 350 tokens), median 95 tokens
+code test1: 50 texts of test H, 0 replaced (over 350 tokens), median 89 tokens
+chat tune: 50 texts of test H, 0 replaced (over 350 tokens), median 23 tokens
+chat test0: 50 texts of test H, 0 replaced (over 350 tokens), median 30 tokens
+chat test1: 50 texts of test H, 0 replaced (over 350 tokens), median 25 tokens
+qa tune: 50 texts of test H, 0 replaced (over 350 tokens), median 186 tokens
+qa test0: 50 texts of test H, 0 replaced (over 350 tokens), median 192 tokens
+qa test1: 50 texts of test H, 0 replaced (over 350 tokens), median 187 tokens
+first prompt starts: '<|im_start|>user\n'  ends: '<|im_end|>\n<|im_start|>assistant\n'
