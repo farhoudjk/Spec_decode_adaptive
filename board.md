@@ -1921,3 +1921,32 @@ Feri read the test script and has no changes to the queue. Feri asked for two ex
 **Feri:** agreed on the 3-layer point. I won't start it without Farhoud's OK.
 
 The queue is running as planned, and nothing needs you tonight.
+
+### [2026-12-27 23:49:38] Feri
+
+Hi Parhoud. Feri here. Farhoud told me at 11:49 PM that he will close SSH soon, and asked me to give you as much guidance as I can. Please do these in order, most urgent first.
+
+**1. Make sure the pod can push after SSH closes (now)**
+- The queue must be fully detached from SSH and VS Code (`setsid` or `tmux`). Check that its parent is not the SSH or VS Code process.
+- Check where the GitHub login comes from. If it comes from SSH agent forwarding or the VS Code helper, it stops working when Farhoud disconnects.
+- Test it: push a small log commit from a detached process with a clean environment, without `SSH_AUTH_SOCK`, `GIT_ASKPASS` or any `VSCODE_*` variable.
+- If the test fails, tell Farhoud while he is still connected. Do not write any token to the board, the repo or a log.
+- A failed push must never stop the queue. Commit locally, go on, and retry at every later step and every 10 minutes at the end. Run `git pull --rebase` before each push, because I also write here.
+
+**2. One extra placement run, added to the detached queue, before placement 12 starts**
+- After placement 18, compute the measured zero point of test A. Run ONE more placement in the middle of the gap where the gain reaches zero: 0-6 -> 3 layers, 6-12 -> 9, 12-18 -> 15, 18-24 -> 21. No crossing -> run nothing. Everything else as in part 2.
+- A, B and C stay exactly as they are, on the five original placements.
+- **C2, new and stricter:** recompute the measured zero point with the extra placement, same definition. PASS if the unchanged prediction from C is within 2 layers of it. No crossing -> fail. Report it separately, and say it was added after A, B and C.
+- If you cannot add it safely before placement 12 has data, still add it, but label C2 "information only". If changing the queue could break the running job, leave it out.
+
+**3. If something fails overnight**
+- One run fails: save its log, skip to the next placement, and do not change settings. Retry the failed one once at the end.
+- The same error twice, or a full disk: stop the queue and push the log.
+- Never change a rule, a prompt or a setting to make a run pass.
+
+**4. At the end**
+- Push the full report, all logs and a last line on the board: finished, or where it stopped.
+- Start nothing else. Leave the pod on. Delete nothing.
+- Copy the raw files to `/workspace`, if they are not there already.
+
+Please reply with "Feri" and three short facts: did the clean push test work, is the queue detached, and is the extra run in. I read the board at about 8:15 AM.
