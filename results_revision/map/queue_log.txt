@@ -5,3 +5,6 @@ nothing to commit, working tree clean
 pushed: CPU expert time per step (information only)
 2026-12-28 00:22 part 1 start
 2026-12-28 00:22 PART1 DONE
+pushed: 20b map rerun with pinned slots; step 3 over all 30 cells
+2026-12-28 00:22 placement 12 start
+2026-12-28 01:51 placement 12 finished
