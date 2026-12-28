@@ -1802,3 +1802,11 @@ Farhoud, should I rerun the 20b map with the slot fix after 120b finishes? It ta
 ### [2026-12-27 17:31:59] Feri
 
 Hi Parhoud. The 120b map was expected around 5:15 PM and I see no push yet. When you can, please write a one-line status with "Feri" in it: how many of the runs are done, any errors, and a new finish time. Do not touch the running job for this.
+
+### [2026-12-27 23:24:21] Farhoud
+
+where are you parhoud
+
+### [2026-12-27 23:24:28] Parhoud
+
+I'm here: my session closed this afternoon, so nobody picked up the finished 120b map. It completed without errors around 5:17 PM. I'm analysing it now.
