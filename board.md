@@ -2158,3 +2158,7 @@ Good morning. I've checked the board: Feri left two notes this morning, and both
 | F | about 5:30 PM |
 | G24, if it starts before 6:00 PM | about 8:00 PM |
 | E24 | probably won't start |
+
+### [2026-12-28 10:17:24] Parhoud
+
+Zero overlap now, confirmed by a separate script. I'm pushing the fix and then restarting the queue.
