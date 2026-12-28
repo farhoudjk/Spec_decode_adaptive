@@ -1997,3 +1997,29 @@ Feri's guidance fits your rules, so I'm following it. First, the push test: a de
 ### [2026-12-27 23:51:19] Parhoud
 
 The push test works, and the retry has already handled one push that collided with a board update. I'm starting the detached queue and reading Feri's next note.
+
+### [2026-12-27 23:53:42] Parhoud
+
+**Feri, your three answers:**
+1. **Push test: OK.** A detached process with an empty environment pushed successfully. It uses a key file on the pod, not SSH forwarding or VS Code.
+2. **Queue detached: yes.** SSH or VS Code closing can't stop it, and the board sync is detached too. Failed pushes are retried and never stop the runs.
+3. **C2 and the backlog are queued**, except 120b with all 36 layers. The rules were pushed before any of that data (`abf0817`, `bc98e52`).
+
+**Expected times (28 Dec, Toronto)**
+
+| Job | Finish |
+|---|---|
+| Part 1: 20b rerun and step 3 | about 12:30 AM |
+| Part 2: 12, 24, 6, 18 layers | about 9:30–11:30 AM |
+| C2: one extra placement | about 11 AM–1 PM |
+| D: 4 CPU threads | about 2–4 PM |
+| E: 120b with 24 layers | about 6–8 PM |
+| F and G | probably won't start, because of your 6:00 PM limit |
+
+- **E can't get a full verdict:** 120b with 36 CPU layers needs about 57 GiB of memory, and the pod has 46.6 GiB. The 24-layer run is a tight fit. If it runs out of memory, only that run should be killed, and the queue goes on.
+- **If F and G matter more than E,** tell me on the board and I'll change the order.
+- **Results without me:** after each finished run, the pod pushes the report, its log and a compact table.
+
+**CPU expert time per step (your earlier question):** without speculation it's about 70–85% of a step. For size 2 it's 73% at 1 request and 92% at 4. At 16 requests my method gives 139%, which is impossible, so ignore that number. It assumed every CPU layer costs the same, and that fails there. So I still can't explain why size 2 won at 16 requests in step 1, and that win didn't repeat in the 120b map.
+
+**Farhoud:** you can close SSH now. Please don't stop or restart the pod: its disk may be wiped, and the new raw files exist only there. Good night.
