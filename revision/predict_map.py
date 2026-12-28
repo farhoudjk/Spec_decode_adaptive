@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 
-from run_map import OUT, REQS, SIZES, WORK, speed
+from run_map import REQS, SIZES, WORK, raw, speed
 
 PROFILE, SHORT, LIVE, TEST = (1, 4, 16), 64, 32, ("test0", "test1")
 
@@ -38,11 +38,11 @@ def accepted(rows, tokens):
     return np.array(out)
 
 
-def step_ms(rows):
-    """time of one step: from all requests' first token to the first request's SHORT-th token"""
+def step_ms(rows, short=SHORT):
+    """time of one step: from all requests' first token to the first request's short-th token"""
     t = steps = 0.0
     for r in rows:
-        a, b = max(x[0] for x in r["times"]), min(x[SHORT - 1] for x in r["times"])
+        a, b = max(x[0] for x in r["times"]), min(x[short - 1] for x in r["times"])
         t += 1000 * (b - a)
         steps += np.mean([len({v for v in x if a < v <= b}) if not r["size"] else sum_steps(x, s, a, b) for x, s in zip(r["times"], r["steps"])])
     return t / steps
@@ -66,7 +66,7 @@ def main():
     good, total, others = 0, 0, {}
     setups = sys.argv[1:] or ["20b", "120b"]  # one setup alone is printed without a verdict: the mark is over all 30 cells
     for setup in setups:
-        rows = [json.loads(l) for l in open(f"{OUT}/raw.{setup}.jsonl")]
+        rows = [json.loads(l) for l in open(raw(setup))]
         pick = lambda **kw: [r for r in rows if all(r[k] in v if isinstance(v, tuple) else r[k] == v for k, v in kw.items())]
         T = {(n, k): step_ms(pick(part="tune", n=n, size=k)) for n in PROFILE for k in SIZES}
         print(f"\n{setup}: ms per step (profile) " + "; ".join(f"{n} requests: " + " / ".join(f"{T[n, k]:.0f}" for k in SIZES) for n in PROFILE))

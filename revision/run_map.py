@@ -62,12 +62,21 @@ def prompts():
     json.dump(res, open(f"{OUT}/raw.prompts.json", "w"))
 
 
-def command(setup, size, offload, port=PORT):
+def raw(setup, tag=None):
+    """raw file of a setup; for 20b the rerun with pinned slots ("_fixed") replaces the first map once it is complete"""
+    if tag is None:
+        f = f"{OUT}/raw.{setup}_fixed.jsonl"
+        tag = "_fixed" if os.path.exists(f) and len({(r["part"], r["size"]) for r in map(json.loads, open(f))}) == 12 else ""
+    return f"{OUT}/raw.{setup}{tag}.jsonl"
+
+
+def command(setup, size, offload, port=PORT, ncmoe=None):
+    ncmoe = {"20b": 0, "120b": 12}[setup] if ncmoe is None else ncmoe
     g = os.environ["GGUF"]
     cmd = [os.environ["LLAMA_SERVER"], "-m", f"{g}/gpt-oss-{setup}.gguf", "--port", str(port), "-ngl", "999", "--fit", "off", "-np", "16", "-c", str(16 * 768),
            "-b", "2048", "-ub", "512", "-fa", "on", "-t", THREADS, "-tb", THREADS, "--load-mode", "none", "--cache-ram", "0", "--no-warmup", "--no-webui"]
-    if setup == "120b":
-        cmd += ["--n-cpu-moe", "12"] + ([] if offload else ["--no-op-offload", "--no-host"])
+    if ncmoe:
+        cmd += ["--n-cpu-moe", str(ncmoe)] + ([] if offload else ["--no-op-offload", "--no-host"])
     if size:
         cmd += ["--spec-type", "draft-eagle3", "-md", f"{g}/eagle3-{setup}.gguf", "-ngld", "999", "--spec-draft-n-max", str(size - 1), "--spec-draft-n-min", "0", "--spec-draft-p-min", "0"]
     return cmd
@@ -119,9 +128,9 @@ def batch(ps, gen=GEN, port=PORT):
             "s": max(r["times"][-1] for r in res) - t0, "times": [[round(t - t0, 4) for t in r["times"]] for r in res], "steps": [r["steps"] for r in res], "timings": [r["timings"] for r in res]}
 
 
-def run(setup, offload):
+def run(setup, offload, tag="", ncmoe=None, reqs=REQS):
     ps = json.load(open(f"{OUT}/raw.prompts.json"))
-    path = f"{OUT}/raw.{setup}.jsonl"
+    path = raw(setup, tag)
     done = {(r["part"], r["size"]) for r in map(json.loads, open(path))} if os.path.exists(path) else set()
     t0 = time.time()
     for k, part in enumerate(PARTS):
@@ -129,10 +138,10 @@ def run(setup, offload):
             if (part, size) in done:
                 continue
             t, rows = time.time(), []
-            p = start(command(setup, size, offload), f"{OUT}/server_{setup}_{part}_{size}.log")
+            p = start(command(setup, size, offload, ncmoe=ncmoe), f"{OUT}/server_{setup}{tag}_{part}_{size}.log")
             try:
                 batch([ps["code"]["tune"][0]] * 2, 32)
-                cells = [(w, n) for w in WORK for n in REQS]
+                cells = [(w, n) for w in WORK for n in reqs]
                 random.Random(k).shuffle(cells)
                 for w, n in cells:
                     i = sum(m * BATCHES[m] for m in REQS if m < n)
@@ -140,14 +149,14 @@ def run(setup, offload):
                         rows.append({"setup": setup, "offload": offload, "part": part, "size": size, "work": w, "n": n, **batch(ps[w][part][i + j * n:i + (j + 1) * n])})
             finally:
                 R.stop(p)
-            slots, k = [int(m) for m in re.findall(r"launch_slot_: id\s+(\d+)", open(f"{OUT}/server_{setup}_{part}_{size}.log").read())], 2
+            slots, k = [int(m) for m in re.findall(r"launch_slot_: id\s+(\d+)", open(f"{OUT}/server_{setup}{tag}_{part}_{size}.log").read())], 2
             assert len(slots) == 2 + sum(r["n"] for r in rows), "slot log incomplete"
             for r in rows:
                 assert sorted(slots[k:k + r["n"]]) == list(range(r["n"])), ("requests not in slots 0..n-1", r["work"], r["n"])
                 k += r["n"]
             with open(path, "a") as f:
                 f.writelines(json.dumps(r) + "\n" for r in rows)
-            print(f"[{(time.time() - t0) / 60:5.1f} min] {setup} {part} size {size}: {time.time() - t:.0f} s", flush=True)
+            print(f"[{(time.time() - t0) / 60:5.1f} min] {setup}{tag} {part} size {size}: {time.time() - t:.0f} s", flush=True)
 
 
 def speed(rows, **kw):
@@ -159,7 +168,7 @@ def report():
     print("REAL SERVERS (llama.cpp, A40): output tok/s while all requests decode, test prompts. EAGLE3 drafts are chains; size = tokens checked per request and step")
     test = ("test0", "test1")
     for setup, title in (("20b", "gpt-oss-20b, all on the GPU"), ("120b", "gpt-oss-120b, experts of 12 of 36 layers on the CPU")):
-        path = f"{OUT}/raw.{setup}.jsonl"
+        path = raw(setup)
         if not os.path.exists(path):
             continue
         rows = [json.loads(l) for l in open(path)]
@@ -176,4 +185,4 @@ def report():
 
 if __name__ == "__main__":
     c = sys.argv[1]
-    prompts() if c == "prompts" else report() if c == "report" else run(sys.argv[2], os.environ.get("OP_OFFLOAD") == "1")
+    prompts() if c == "prompts" else report() if c == "report" else run(sys.argv[2], os.environ.get("OP_OFFLOAD") == "1", sys.argv[3] if len(sys.argv) > 3 else "")

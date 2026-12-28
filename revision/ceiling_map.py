@@ -13,13 +13,13 @@ import os
 
 import numpy as np
 
-from run_map import OUT, REQS, SIZES, WORK, speed
+from run_map import REQS, SIZES, WORK, raw, speed
 
 TEST = ("test0", "test1")
 
 
 def ceiling(setup):
-    rows = [json.loads(l) for l in open(f"{OUT}/raw.{setup}.jsonl")]
+    rows = [json.loads(l) for l in open(raw(setup))]
     v = {(p, w, n, k): speed(rows, part=TEST if p == "test" else p, work=w, n=n, size=k) for p in ("tune", "test") + TEST for w in WORK for n in REQS for k in SIZES}
     top = lambda p, w, n: max(SIZES, key=lambda k: v[p, w, n, k])
     fixed = max(SIZES, key=lambda k: np.mean([v["tune", w, n, k] / v["tune", w, n, top("tune", w, n)] for w in WORK for n in REQS]))
@@ -36,7 +36,7 @@ def ceiling(setup):
 
 
 if __name__ == "__main__":
-    full = lambda s: os.path.exists(f"{OUT}/raw.{s}.jsonl") and len({(r["part"], r["size"]) for r in map(json.loads, open(f"{OUT}/raw.{s}.jsonl"))}) == 12
+    full = lambda s: os.path.exists(raw(s)) and len({(r["part"], r["size"]) for r in map(json.loads, open(raw(s)))}) == 12
     got = {s: ceiling(s) for s in ("20b", "120b") if full(s)}
     if len(got) == 2:
         print(f"\nSTOP RULE: ceiling {', '.join(f'{s} {100 * g:.1f}%' for s, g in got.items())}: "
