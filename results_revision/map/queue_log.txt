@@ -15,3 +15,6 @@ pushed: Test H, 20b with 6 CPU layers: finished
 pushed: Test H, 20b with 12 CPU layers: finished
 2026-12-28 13:06 H 3 layers start
 2026-12-28 13:45 H 3 layers finished
+pushed: Test H, 20b with 3 CPU layers: finished
+2026-12-28 13:45 backlog G12 start
+2026-12-28 15:16 backlog G12 finished
