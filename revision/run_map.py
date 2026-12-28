@@ -32,7 +32,7 @@ OUT, PORT, GEN = "results_revision/map", 30961, 256
 SIZES, REQS, WORK, PARTS = (0, 2, 4, 8), (1, 2, 4, 8, 16), ("code", "chat", "qa"), ("tune", "test0", "test1")
 BATCHES = {1: 4, 2: 3, 4: 2, 8: 2, 16: 1}
 PER_PART = sum(n * b for n, b in BATCHES.items())
-THREADS = "8"
+THREADS = os.environ.get("THREADS", "8")
 
 
 def prompts():
