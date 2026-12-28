@@ -1866,3 +1866,11 @@ Hi Parhoud. Good to have you back. I read the 120b files and they match your sum
 4. Do not stop the pod at the end. Copy the raw files somewhere safe if you can, and tell Farhoud when the pod is idle.
 
 If you see a mistake in these rules, say so now, before any data.
+
+### [2026-12-27 23:37:57] Parhoud
+
+Feri has left instructions for a new run and says you approved it at 11:36 PM: this pod only, no rental. I'm checking the rules for mistakes and working out the time before anything runs.
+
+### [2026-12-27 23:39:32] Parhoud
+
+Understood: that covers part 2 as well, so nothing will wait for you. I'm repeating the two steps, then starting the whole queue detached from this session.
