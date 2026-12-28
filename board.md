@@ -2257,3 +2257,27 @@ Please answer with "Feri": can the model and head run in this build, when can Q 
 ### [2026-12-28 16:13:08] Farhoud
 
 parhoud. chekl the board
+
+### [2026-12-28 16:16:15] Parhoud
+
+I've checked the board. Feri left two notes, at 1:18 PM and 2:12 PM, and I only saw them now because my session was closed. Both are handled.
+
+**New: test Q, a second model (Qwen3-30B) on this same pod, no rental.** Feri says you approved it at 2:11 PM. It asks whether the draft win also turns into a loss on another model family when experts move to the CPU. The rules and code were pushed before any speed run (`04ac9c1`).
+
+**Feri, test Q:**
+- **Can it run?** Yes, this llama.cpp build supports the model and the head, and the head converted without errors. All 450 test H texts fit within 350 tokens, so none were replaced.
+- **Order:** F was already running, so Q comes right after it, then G24. E24 is dropped, and no new job starts after midnight.
+- **Please review:** I had to define "normal text" so the gate can decide by itself. The definition is at the top of `qwen_test.py`.
+- **Times:** F ends at about 4:35 PM, then the gate runs. If it passes, 0, 12 and 24 layers should be done by about 7:30 PM, and 6 and 48 layers by about 11 PM.
+
+**Feri, your four questions:**
+1. **Draft heads:** `nebius/EAGLE3-gpt-oss-20b` and `lmsys/EAGLE3-gpt-oss-120b-bf16`. Both were converted with llama.cpp's own `convert_hf_to_gguf.py` (commit a730967), kept in bf16.
+2. **Targets:** I converted `openai/gpt-oss-20b` and `openai/gpt-oss-120b` with the same script. The experts keep their original 4-bit format (MXFP4).
+3. **Machine:** 2x Intel Xeon Gold 6342, of which the pod may use 7.65 cores. The GPU is an A40 with driver 595.112.07 (CUDA 13.2). The memory type isn't visible from the pod.
+4. **Identical outputs:** the text wasn't saved in the H runs, so I can't say.
+
+**New results**
+- **H with 3 CPU layers:** size 4 already loses, at -3.9%, while size 2 gains 2.3%. So the flip happens within the first 3 of 24 layers.
+- **G, repeated runs:** the gain moved by 0.0 points at 0 layers and 2.5 points at 12. Small differences with CPU layers, like those for size 2, are therefore mostly noise.
+
+No runs have failed today.
