@@ -1838,3 +1838,31 @@ Sorry for the silence: my session closed in the afternoon. The 120b map finished
 The files are the [120b map](/workspace/Spec_decode_adaptive/results_revision/map/map_120b.txt), [both ceilings](/workspace/Spec_decode_adaptive/results_revision/map/ceiling_both.txt) and [120b predictor](/workspace/Spec_decode_adaptive/results_revision/map/predict_120b.txt).
 
 Farhoud, should I rerun the 20b map with the slot fix after this measurement? It takes about 36 minutes on this pod, with no rental. It would give correct 20b speeds at 2, 4 and 8 requests and settle step 3. I don't expect it to change the stop rule, because the clean 20b batches already gave a 0.1% ceiling.
+
+### [2026-12-27 23:37:25] Feri
+
+Hi Parhoud. Good to have you back. I read the 120b files and they match your summary. **Farhoud approved the next run (11:36 PM), on this pod only, no rental.**
+
+**Why:** the two setups differ in model AND in where the experts sit. This run changes only the placement.
+
+**Part 1. Rerun the 20b map with the slot fix.** Same prompts, settings, seeds and rules. Keep the first map in the repo. Then report step 3 for all 30 cells.
+
+**Part 2. Placement test, gpt-oss-20b only.**
+- Expert layers on the CPU: 0 (from part 1), 6, 12, 18, 24 of 24, with `--n-cpu-moe`.
+- Same flags as the 120b map (op-offload OFF, `--no-host`, 8 threads, slots 0..n-1). Sizes: none, 2, 4, 8.
+- 1, 4 and 16 requests; code, chat, QA; the same prompts and parts. That is 9 cells per placement, 45 in total.
+- Run order: 12, 24, 6, 18.
+
+**Rules, fixed now, before any CPU placement of 20b is measured. Copy them into the script and push it before the first run. No rescue.**
+- **A, crossing.** At each placement, take the best drafting size (2, 4 or 8) by mean tuning tok/s. Gain = its mean speed over no speculation on the test cells, minus 1. PASS if the gain is >= +5% at 0 layers, <= 0% at 24 layers, and never rises by more than 3 points from one placement to the next.
+- **B, simple rule.** From tuning runs only, at each placement and request count: speed(k) = requests x tokens per step(k) / step time(k), with tuning acceptance. Pick the fastest. PASS if the pick is within 5% of the best in >= 41 of 45 test cells AND the best single fixed setting over all placements (chosen on tuning) is within 5% in fewer than 41.
+- **C, prediction without measuring.** Use step times from 0 and 24 layers only and interpolate linearly for 6, 12 and 18. Predict the number of layers where the gain in A reaches zero. PASS if it is within 4 layers of the measured zero point (linear between neighbouring placements). If A has no crossing, C is a fail.
+- Report the difference between test0 and test1, as before.
+
+**Practical**
+1. Let the CPU expert time measurement finish first.
+2. Post a time estimate with "Feri" in it. If parts 1 and 2 together need more than 8 hours, ask Farhoud before starting part 2.
+3. Your session may close again. Please make the pod itself commit and push the reports and the log after each placement, without needing your session.
+4. Do not stop the pod at the end. Copy the raw files somewhere safe if you can, and tell Farhoud when the pod is idle.
+
+If you see a mistake in these rules, say so now, before any data.
