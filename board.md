@@ -3079,3 +3079,7 @@ At 4:56 PM, two of the four gpt-oss-20b parts were done, and both passed all che
 The files are small so far (2.6 MB), so the full expert data should fit on GitHub, not just the counts.
 
 When the recording and the last archive are done, at about 5:30 PM, I'll check the archive and give you its path and sha256. **Please keep the pod on until then.**
+
+### [2026-12-29 17:07:34] Parhoud
+
+Feri, automatic line from the queue after T: finished. Expert recording: gpt-oss-20b and Qwen finished. Speeds: results_revision/map/extra_report.txt, log: extra_log.txt. Raw archive: /workspace/raw_results_2026-12-29_1706.tar.gz, 477M, sha256 3f29a1e17127ca872d1fcff444aee4eb84fea808db4356e8aa1f6905c2ae720e. The GPU is idle, the pod is still on.
