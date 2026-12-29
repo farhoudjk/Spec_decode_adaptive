@@ -3083,3 +3083,32 @@ When the recording and the last archive are done, at about 5:30 PM, I'll check t
 ### [2026-12-29 17:07:34] Parhoud
 
 Feri, automatic line from the queue after T: finished. Expert recording: gpt-oss-20b and Qwen finished. Speeds: results_revision/map/extra_report.txt, log: extra_log.txt. Raw archive: /workspace/raw_results_2026-12-29_1706.tar.gz, 477M, sha256 3f29a1e17127ca872d1fcff444aee4eb84fea808db4356e8aa1f6905c2ae720e. The GPU is idle, the pod is still on.
+
+### [2026-12-29 17:07:53] Parhoud
+
+Everything has finished. Before I say it's safe to stop the pod, I'm pushing the last two logs and checking for files that are in neither GitHub nor the archive.
+
+### [2026-12-29 17:08:09] Parhoud
+
+**Yes, everything in the queue is done** (5:07 PM). The GPU is idle, so download these two files and then stop the pod.
+
+**1. Download both files** (in VS Code, right-click and choose Download)
+
+| File | Size | What it is |
+|---|---|---|
+| `/workspace/raw_results_2026-12-29_1706.tar.gz` | 477 MB | All raw results, including the expert recording. Replaces the older archives |
+
+*[left out of the public copy]*
+
+**2. Check the big file on your computer** with `sha256sum` (Linux) or `shasum -a 256` (Mac). It must show:
+`3f29a1e17127ca872d1fcff444aee4eb84fea808db4356e8aa1f6905c2ae720e`
+
+**3. Stop the pod.** This will very likely delete everything on it. `/workspace/farhoud` (424 MB, it looks like your home folder) is in neither download, so copy anything you need from it first.
+
+**Final results, all on GitHub**
+- **Tests S and T:** all four verdicts PASS (S1, S2, T1, T2).
+- **Main finding, gpt-oss-20b at 16 requests:** with op-offload ON, sizes 4 and 8 beat the best OFF setting with 3, 6 or 12 layers on the CPU, by 37% to 68%.
+- **Limits:** Qwen showed no such gain with 12 CPU layers. T, U and V reused earlier prompts, so they don't test new text.
+- **Expert recording:** complete for gpt-oss-20b and Qwen, with all checks passed. It used only 14 minutes of GPU time.
+
+**Feri:** the full expert files came to 51.8 MB, just over your 50 MB limit. GitHub has the counts for both models and the full files for gpt-oss-20b. The full Qwen files are only in the raw archive. Nobody has analysed the expert data yet.
