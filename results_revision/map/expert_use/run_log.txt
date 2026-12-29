@@ -1,0 +1,6 @@
+2026-12-29 02:53 expert recording start
+20b: text of 256 tokens the same with and without the recorder: {'code': True, 'chat': False, 'qa': False}; first difference at [None, 179, 20]
+CHECK FAILED: texts differ
+2026-12-29 02:54 FAILED: check 20b
+0 files, 0.0 MB
+2026-12-29 02:54 EXPERT RECORDING DONE: gpt-oss-20b failed, see run_log.txt
