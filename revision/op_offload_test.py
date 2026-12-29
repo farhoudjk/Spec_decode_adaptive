@@ -65,6 +65,8 @@ def speeds(d, n, rng=None):
 
 def report():
     print("TEST S: llama.cpp's default, op-offload ON, against op-offload OFF on the same prompts. A40 + 8 CPU threads")
+    print("ON and OFF differ in two flags: OFF has --no-op-offload and --no-host (it needs both), ON has neither. So with OFF the CPU weights are also\n"
+          "repacked for faster CPU kernels, and with ON they are not.")
     for setup, (folder, _, tag, layers, off_path) in SETUPS.items():
         print(f"\n{'gpt-oss-20b, 12 of 24' if setup == '20b' else 'Qwen3-30B-A3B, 12 of 48 (information only)'}{'' if setup == '20b' else ','} expert layers on the CPU")
         on, off = load(f"{folder}/raw.{setup}{tag}.jsonl", True), load(off_path, False)
