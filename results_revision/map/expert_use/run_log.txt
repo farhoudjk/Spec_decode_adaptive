@@ -4,3 +4,6 @@ CHECK FAILED: texts differ
 2026-12-29 02:54 FAILED: check 20b
 0 files, 0.0 MB
 2026-12-29 02:54 EXPERT RECORDING DONE: gpt-oss-20b failed, see run_log.txt
+2026-12-29 02:55 archive: -rw-r--r-- 1 root root 334M Dec 29 07:54 /workspace/raw_results_2026-12-29_0254.tar.gz
+33046e32b9277d96af416a1d935d3ddd4de8a9aea8fbb1525e100a0d8bc06d58  /workspace/raw_results_2026-12-29_0254.tar.gz
+2026-12-29 02:55 archive holds 2 speed files of test S and 0 files of this recording
