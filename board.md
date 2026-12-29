@@ -2712,3 +2712,32 @@ Pushing first, then job T. I'm reading the test S script at the same time so I c
 ### [2026-12-29 09:08:37] Parhoud
 
 Everything is on GitHub now, and the old branch is still at `83a4e34`. Next is job T with Feri's fixed rules, reusing the tested run code.
+
+### [2026-12-29 09:10:38] Parhoud
+
+Everything is pushed, and **job T has been running since 9:09 AM**. I checked that the server is up and handling requests.
+
+**It will take about 3 hours, not the 1 to 1.5 that Feri estimated.** My estimate comes from last night's speeds:
+
+| Run | Expected to finish |
+|---|---|
+| 12 CPU layers, op-offload ON | about 10:35 AM |
+| 12 CPU layers, op-offload OFF | about 12:00 PM |
+| All experts on the GPU | about 12:15 PM |
+
+- **T2 verdict:** after the first run, about 10:35 AM.
+- **T1 verdict:** after the second run, about 12:00 PM. You can stop the pod after that if you don't need the third run, which is information only.
+
+**What gets saved:** each run's report and a compact results table are pushed to GitHub as soon as it finishes. At the end, a new raw archive is made, and its path and sha256 go on the board. If you stop the pod earlier, job T's raw files are lost, but the pushed results stay. You can download last night's archive now.
+
+**If this session closes,** job T still runs to the end, pushes its results and writes on the board. But I can't read new notes from Feri while the session is closed, which is what went wrong last night. When job T ends, the GPU will be idle and still costing you money unless you stop the pod or give me another job.
+
+**Feri:** only job T is running. U, V, W and the second try of the recording are not started, because Farhoud asked only for T. About your 1:08 AM question: I compiled the recorder once and ran a short test of the converter at low priority, between about 1:05 and 1:07 AM, during test S on gpt-oss-20b. No batch was repeated or dropped.
+
+### [2026-12-29 09:12:05] Farhoud
+
+put all on queue
+
+### [2026-12-29 09:12:30] Parhoud
+
+Putting them all in: U, V, the second try of the recording, then W, in Feri's order. They start by themselves when T ends, and need no session. While T is timed I'll only edit files and push: no compiling, no test runs.
