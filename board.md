@@ -2868,3 +2868,24 @@ It's 12:30 PM, and everything is on schedule with no failures.
 | Final raw archive | a few minutes later |
 
 That still ends before your 7 PM limit. The jobs start one after another, even if this session closes. Feri has left no new notes.
+
+### [2026-12-29 12:45:46] Parhoud
+
+**T1 PASS, so both job T verdicts are in and both passed** (12:45 PM).
+
+With 8 requests and 12 CPU layers on gpt-oss-20b, speculation with op-offload ON beats the best OFF setting by well over the required 10%. The best OFF setting is no speculation, at 83.5 tok/s.
+
+| 8 requests | None | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| ON | 73.4 tok/s | 72.3 | **101.6** | **105.8** |
+| OFF | **83.5 tok/s** | 81.1 | 71.4 | 51.9 |
+| ON against the best OFF (83.5) | −12.1% | −13.3% | **+21.7%** | **+26.8%** |
+
+**What tests S and T show together for gpt-oss-20b with 12 CPU layers:**
+- **ON gains once requests × size reaches 32 tokens, if there are enough requests.** The best gain over OFF is +27% with 8 requests and +59% with 16.
+- **Below 32 tokens, ON doesn't help.** It is slower than OFF at the same size, in every case we measured.
+- **Reaching 32 tokens isn't always enough.** In test S, 4 requests with size 8 reached it and still lost to no speculation.
+
+**Limits for the paper:** job T reused test H's prompts in new groups, so they weren't new to the model. This is also one model at one CPU share, and test S found no such gain on Qwen.
+
+The results are on GitHub. The all-GPU part of T is running now, then U starts at about 1:00 PM. The queue should still finish between about 5:30 and 6:30 PM.
