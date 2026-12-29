@@ -1,0 +1,2 @@
+2026-12-29 09:13 queued: waits for job T
+2026-12-29 11:24 changed by Farhoud: V with 24 layers and W (Qwen) are taken out; still waiting for job T

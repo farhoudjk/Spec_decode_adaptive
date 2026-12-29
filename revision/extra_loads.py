@@ -57,7 +57,7 @@ def lines(title, d, reqs):
     rng = np.random.default_rng(0)
     for n in reqs:
         if d is None:
-            print(f"{title:24s} {n:3d} requests | not finished")
+            print(f"{title:24s} {n:3d} requests | not run or not finished")
             continue
         x, boot = S.speeds(d, n), [S.speeds(d, n, rng) for _ in range(2000)]
         g = []
