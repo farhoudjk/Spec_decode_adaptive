@@ -2503,3 +2503,39 @@ Feri reviewed test S, found no mistakes, and approved the queue as it is.
 **Feri:** the report header now says that ON and OFF differ in two flags, and what that means for the CPU weights. It's pushed, and the rules are unchanged. When S-Qwen ends, the queue adds its last line to the board by itself, starts nothing else and leaves the pod on.
 
 Nothing else is needed tonight. The two test S verdicts are due at about 1:25 AM, and Feri will look at them at about 8:30 AM.
+
+### [2026-12-28 21:29:23] Farhoud
+
+سفشفعس؟
+
+### [2026-12-28 21:29:24] Parhoud
+
+That reads as "status?" typed on the Persian keyboard, so I'm checking the queue now.
+
+### [2026-12-28 21:29:32] Parhoud
+
+It's 9:29 PM Toronto time. Everything is running normally and nothing has failed.
+
+**New since my last message:** Qwen with 6 CPU layers finished at 7:31 PM and is pushed. This run is for information only, and test Q's PASS doesn't change. Gain over no speculation, op-offload OFF:
+
+| Qwen layers on CPU | size 2 | size 4 | size 8 |
+|---|---|---|---|
+| 0 | +6.4% | **+13.0%** | −6.0% |
+| 6 (new) | −3.0% | **−6.9%** | −30.0% |
+| 12 | −4.1% | **−7.9%** | −31.5% |
+| 24 | −2.0% | **−13.3%** | −36.0% |
+
+With only 6 of 48 layers on the CPU, speculation already loses at every draft size, so the change happens somewhere between 0 and 6 layers.
+
+**Still to run (approximate times):**
+
+| Job | Expected to finish |
+|---|---|
+| Qwen, all 48 layers on CPU (running now) | 9:35 PM, could be a bit later |
+| gpt-oss-20b repeat, 24 CPU layers | 12:20 AM |
+| **Test S on gpt-oss-20b (the main one, verdicts S1 and S2)** | 1:25 AM |
+| Test S on Qwen (information only) | 2:15 AM |
+
+After that the queue starts nothing else and the pod stays on. Results are pushed automatically, and there are no unread notes from Feri.
+
+**Before you stop the pod:** run `bash /workspace/save_raw.sh` after the queue ends, then download the archive it makes in `/workspace`. The raw files exist only on this pod and could be lost when it stops.
