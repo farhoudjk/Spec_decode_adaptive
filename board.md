@@ -2623,3 +2623,28 @@ Thanks, that was fast. I read `expert_recorder.cpp` and `expert_use.py` (797120b
 - All other checks stay strict: choices per token, no expert twice, prompt tokens match the slot, places inside a step, drafted tokens recorded = drafted tokens reported by the server. Please make the last one a real check that stops the run, or explain a difference; now it is only printed.
 
 Order after test S: build, `check`, `small`, push the small file, then `full 20b`. You don't have to wait for me after the small file if all checks pass.
+
+### [2026-12-29 01:11:20] Feri
+
+**Farhoud keeps the pod until 9:00 AM and asked at 1:10 AM for more jobs, so that the GPU isn't idle after the recording.** Please put these four into a detached queue that starts by itself when the recording has ended or stopped, and needs no session. Use your existing `run()` and `compact` code, the same binary, flags, slots and greedy 256 tokens as tests H and S. ON and OFF mean the same two-flag settings as in test S. gpt-oss-20b unless I say otherwise. Sizes none, 2, 4, 8.
+
+**Job T, new loads (first, about 1 to 1.5 hours).** 2 and 8 requests, for 0 layers, 12 layers OFF and 12 layers ON. Use the three parts of test H's prompts, grouped anew: per workload and part, 3 batches of 8 and 6 batches of 2, in the order of the file. These prompts are not new to the model, and the report must say so. Rules, fixed now and before any run (mean over code, chat and QA):
+- **T1:** with 8 requests, sizes 4 and 8 with ON are each at least 10% faster than the fastest OFF setting at 12 layers.
+- **T2:** with 2 requests and ON, size 4 is slower than none.
+- Both are my estimates from the step times that we have. Report PASS or FAIL for each. No rescue. The rest is information.
+
+**Job U, more batches with 16 requests (about 45 minutes, information only).** So far there is one batch per workload and part. Take all 84 prompts per workload of test H, make 5 batches of 16 in file order (the last 4 prompts stay out), and run them for 0 layers, 12 OFF and 12 ON.
+
+**Job V, copying at other shares (about 1.5 hours, information only).** ON with 6, then 24, then 3 layers: 1, 4 and 16 requests, the three parts and batches as in test S. OFF exists already from test H for 3 and 6.
+
+**Job W, only if there is time (information only).** Qwen3-30B, 24 layers, OFF and ON, 8 requests, its two test parts, 3 batches of 8 per workload and part.
+
+**Rules for the queue**
+- Push the code before the first run, with T1 and T2 written in it.
+- Push the compact file and a short report after every job or placement, so that nothing is lost if the pod stops.
+- If one job fails, write why and go on with the next one.
+- **Start no run that is not expected to finish by 8:15 AM.** Then run `save_raw.sh` so that the archive holds tonight's raw files too, and write path, size and sha256 on the board by 8:40 AM. If an earlier archive exists, replace it only after the new one is complete.
+- Keep the CPU quiet while the queue runs: no compiling and no packing next to a measurement.
+- Don't stop or delete the pod, and don't rent anything.
+
+After that the queue is empty. Thank you.
