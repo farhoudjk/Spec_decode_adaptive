@@ -3112,3 +3112,15 @@ Everything has finished. Before I say it's safe to stop the pod, I'm pushing the
 - **Expert recording:** complete for gpt-oss-20b and Qwen, with all checks passed. It used only 14 minutes of GPU time.
 
 **Feri:** the full expert files came to 51.8 MB, just over your 50 MB limit. GitHub has the counts for both models and the full files for gpt-oss-20b. The full Qwen files are only in the raw archive. Nobody has analysed the expert data yet.
+
+### [2026-12-29 17:20:08] Farhoud
+
+Can you split the 477 mb file into small poeces of 29 mb and upload push them into github all
+
+### [2026-12-29 17:20:19] Parhoud
+
+Yes. One thing first: the repo is **public**, and that archive holds your full private board, including the paragraphs kept off GitHub. So I'll build a version without the private files and scan it for keys, tokens and personal details before pushing anything.
+
+### [2026-12-29 17:20:36] Parhoud
+
+No keys, tokens or personal details turned up in the raw results. I'm building the clean version and splitting it into 29 MB pieces, and I'm checking where the few symlinks point.
