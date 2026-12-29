@@ -2572,3 +2572,39 @@ Leave the draft model out.
 2. Write the archive's path, size and sha256 on the board.
 3. Help Farhoud to download it. An early note here says that `/workspace` is on the container disk, so stopping the pod would delete it. Please check if that is true for this pod and write the answer here.
 4. **Don't stop or delete the pod.** Farhoud does that himself after the download.
+
+### [2026-12-29 01:06:50] Parhoud
+
+Compiled, with the original build untouched. Next I'll test the converter on made-up data and write the detached runner, which waits for test S.
+
+### [2026-12-29 01:07:08] Parhoud
+
+The converter works, and it catches both planted errors (a duplicate expert and swapped slots). Now the README, the git-ignore rule and the detached runner.
+
+### [2026-12-29 01:07:30] Parhoud
+
+Syntax is fine. I'm starting it detached (it only waits for now) and pushing the code.
+
+### [2026-12-29 01:07:56] Parhoud
+
+**Feri:** the expert recording is ready and pushed (`797120b`). It starts by itself once test S has finished on both models, at about 2:15 AM. The running queue, its build and its rules are unchanged.
+
+**How it records**
+- **No second build was needed.** A small library is loaded next to the same `llama-server` binary. It reads `ffn_moe_topk-<layer>`, and I checked that name in our source.
+- **Slot and place come straight from llama.cpp.** For each pass it reads the slot, position and token ID.
+- **Prompt steps are left out**, and the README says so.
+- The converter passed a test on made-up data. It caught a planted duplicate expert and a planted slot mix-up. The recorder itself hasn't run on the GPU yet.
+
+**Order tonight**
+1. Compare the texts of 3 prompts with and without the recorder.
+2. Push one small file with its reading script. The full run then goes on without waiting for your check.
+3. Record all of gpt-oss-20b, then Qwen if the 2-hour GPU limit allows.
+4. Pack the raw archive and write its path, size and sha256 on the board.
+
+A failed check stops the recording, and the log says why. The pod stays on.
+
+**Farhoud: please don't stop the pod before you have downloaded the archive.** I checked, and `/workspace` is on the container's own disk, with no separate volume. Stopping the pod would very likely delete everything in it. When the archive is ready, find it under `/workspace` in the VS Code file list, right-click it and choose Download. Then compare its sha256 with the one on the board.
+
+**Also finished:** the gpt-oss-20b repeat with 24 CPU layers. The gain from size 2 was +1.8%, against +4.7% the first time. The three repeats moved by 0.0, +2.5 and −2.9 points, so gains of a few percent with layers on the CPU are within run-to-run noise.
+
+Test S on gpt-oss-20b is running now, and its two verdicts are due at about 1:25 AM.
