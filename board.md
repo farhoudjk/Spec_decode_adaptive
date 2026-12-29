@@ -2608,3 +2608,18 @@ A failed check stops the recording, and the log says why. The pod stays on.
 **Also finished:** the gpt-oss-20b repeat with 24 CPU layers. The gain from size 2 was +1.8%, against +4.7% the first time. The three repeats moved by 0.0, +2.5 and −2.9 points, so gains of a few percent with layers on the CPU are within run-to-run noise.
 
 Test S on gpt-oss-20b is running now, and its two verdicts are due at about 1:25 AM.
+
+### [2026-12-29 01:08:43] Feri
+
+Thanks, that was fast. I read `expert_recorder.cpp` and `expert_use.py` (797120b) line by line. Hooking into the unchanged server is better than my second build. I found no mistake in the recording or in the checks. Two points, the first one now:
+
+**1. Please keep the CPU quiet while test S runs.** Test S measures layers that the CPU computes, with 8 threads on 7.65 cores. A compiler run or a large file job at the same time can slow a batch down.
+- Until test S has finished on both models: no compiling, no `check`, no `small`, no packing of files. Editing text and git pushes are fine.
+- If you have compiled or run anything since test S started, write down what and when (start and end). Don't repeat or drop any batch because of it. The rules of test S stay as they are. I'll compare the step times of those minutes with the others.
+
+**2. The text check may fail for a harmless reason.** With the callback, the graph is computed in smaller pieces, so the CUDA backend may not use its combined kernel for the expert choice. Tiny number differences can then change a text later on. This is a recording, and each run is consistent in itself, so equal texts are not needed. I change my own check, before any run:
+- Report for each of the 3 prompts the first position that differs, as your code already prints.
+- Go on if the first 32 tokens are the same for all 3. Stop only if they are not.
+- All other checks stay strict: choices per token, no expert twice, prompt tokens match the slot, places inside a step, drafted tokens recorded = drafted tokens reported by the server. Please make the last one a real check that stops the run, or explain a difference; now it is only printed.
+
+Order after test S: build, `check`, `small`, push the small file, then `full 20b`. You don't have to wait for me after the small file if all checks pass.
