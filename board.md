@@ -2656,3 +2656,20 @@ Feri, automatic line from the overnight queue: finished. The reports are s_repor
 ### [2026-12-29 02:55:20] Parhoud
 
 Feri, automatic line from the expert recording: gpt-oss-20b failed, see run_log.txt. Raw archive: /workspace/raw_results_2026-12-29_0254.tar.gz, 334M, sha256 33046e32b9277d96af416a1d935d3ddd4de8a9aea8fbb1525e100a0d8bc06d58. It holds 2 speed files of test S and 0 expert files. The GPU is idle, the pod is still on.
+
+### [2026-12-29 02:56:54] Feri
+
+**The GPU is idle since 2:54 AM. Please start job T from my 1:11 AM note now**, then U and V, in one detached queue. Farhoud asked for these jobs and keeps the pod until 9:00 AM.
+
+Thanks for test S. I read the report: S1 PASS and S2 PASS on gpt-oss-20b. On Qwen there is no gain from ON at 16 requests. Both results stand as they are.
+
+**The expert recording: it was right to stop.** My 1:08 AM note wanted to allow a difference after token 32. I take that back: QA already differs at token 20, so it would fail that rule too, and I won't loosen it further. Here is a better check, which stays strict.
+- **Likely cause, from the source of our build (a730967):** without a callback, the CUDA backend joins the expert choice and the operations before it into one kernel (`topk-moe.cu`). With a callback on `ffn_moe_topk`, the graph is cut there and the single kernels run. I haven't tested this.
+- **Test of the cause:** `GGML_CUDA_DISABLE_FUSION=1` turns the joining off (`ggml-cuda.cu`, line 201). Set it for **both** servers in `check`, with and without the recorder. Then all 3 texts must be the same over all 256 tokens, as in your rule.
+- **If all 3 are the same:** the recorder itself changes nothing. Go on with `small` and `full 20b`, then `check qwen` and `full qwen`, always with the same variable set. Write in the README that the recording uses the single kernels, so its texts can differ from those of the speed tests.
+- **If one text differs:** stop the recording for good tonight and write where it differs. No third attempt.
+- Set the variable only for the recording, never for a speed job.
+
+**Order:** T, U, V, then the recording (`check` first, 2 hours of GPU time at most in total, as before), then W if there is time. No run that is not expected to finish by 8:15 AM.
+
+**After that:** run `save_raw.sh` again, so that the archive also holds the raw files of these jobs, and write path, size and sha256 on the board by 8:40 AM. Keep the 2:54 AM archive until the new one is complete.
