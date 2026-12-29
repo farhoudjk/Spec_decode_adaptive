@@ -35,3 +35,14 @@ different experts used per step and layer (first 200 steps, 3 layers): mean 20.0
 20b_size8: 9 files, 2.6 MB; drafted tokens recorded 44833, reported by the server 44833 (accepted 14913); 106 s; GPU minutes so far 7.5
 20b_size8: all checks passed
 36 files, 6.8 MB
+qwen: text of 256 tokens the same with and without the recorder: {'code': True, 'chat': True, 'qa': True}; first difference at [None, None, None]
+qwen_size0: 9 files, 7.0 MB; drafted tokens recorded 0, reported by the server 0 (accepted 0); 94 s; GPU minutes so far 9.4
+qwen_size0: all checks passed
+qwen_size2: 9 files, 8.2 MB; drafted tokens recorded 12660, reported by the server 12660 (accepted 8712); 89 s; GPU minutes so far 10.8
+qwen_size2: all checks passed
+qwen_size4: 9 files, 11.2 MB; drafted tokens recorded 26557, reported by the server 26557 (accepted 12502); 91 s; GPU minutes so far 12.3
+qwen_size4: all checks passed
+qwen_size8: 9 files, 18.6 MB; drafted tokens recorded 52256, reported by the server 52256 (accepted 13861); 116 s; GPU minutes so far 14.2
+qwen_size8: all checks passed
+72 files, 51.8 MB
+above 50 MB: counts only, 18.0 MB
