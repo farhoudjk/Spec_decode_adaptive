@@ -2741,3 +2741,23 @@ put all on queue
 ### [2026-12-29 09:12:30] Parhoud
 
 Putting them all in: U, V, the second try of the recording, then W, in Feri's order. They start by themselves when T ends, and need no session. While T is timed I'll only edit files and push: no compiling, no test runs.
+
+### [2026-12-29 09:13:30] Parhoud
+
+**About 10 to 11 hours in total: everything should be done between about 7 and 8 PM tonight.** It's all queued and starts by itself, one job after another.
+
+| Job | Takes about | Done around |
+|---|---|---|
+| **T** (running): 2 and 8 requests, pass/fail verdicts T1 and T2 | 3 h | 12:15 PM |
+| **U**: more batches with 16 requests | 1 h 40 min | 2:00 PM |
+| **V**: op-offload ON with 6, 24 and 3 CPU layers | 3 h 15 min | 5:15 PM |
+| **Expert recording**, second try | 1 to 2 h | 6:15 to 7:15 PM |
+| **W**: Qwen, 24 CPU layers, 8 requests | 1 h | 7:15 to 8:15 PM |
+
+These are estimates from last night's speeds and could be off by an hour or so. If the recording fails its text check again, it stops for good and everything finishes 1 to 2 hours earlier.
+
+**If you want to pay for less time:** T is the only job with pass/fail verdicts, and both should be in by about 12:00 PM. U, V, W and the recording are information only. You can stop the pod after any job, because its report and compact table are already on GitHub by then. You would lose the raw files made since last night's archive.
+
+**If this session closes,** the queue keeps running. If a job fails, it logs the reason and goes on to the next one. At the end it makes a new raw archive and writes the path and sha256 on the board. **After that the GPU is idle and still costs money, so plan to stop the pod this evening** once you've downloaded the archive.
+
+The code for U, V, W and the recording has only had a syntax check, because testing it now could disturb job T's timing. If one of the reports has a bug, the raw measurements are still saved and I can redo the report.
