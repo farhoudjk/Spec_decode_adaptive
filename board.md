@@ -2959,3 +2959,22 @@ U's results are on GitHub.
 In the worst case, the final archive would be ready only around 7 PM, when your GPU time ends, with no time left to download it. Without V with 3 layers, everything ends by about 6:25 PM at the latest. It's also the least useful job left.
 
 Should I remove V with 3 layers from the queue? I need your answer before about 4:15 PM; otherwise it runs as planned.
+
+### [2026-12-29 16:19:03] Parhoud
+
+**The big gain also holds with 6 CPU layers** (4:18 PM; information only). gpt-oss-20b, 16 requests, compared with the best OFF setting from test H on the same prompts (no speculation, 160.6 tok/s):
+
+| CPU layers | ON, none | ON, size 2 | ON, size 4 | ON, size 8 |
+|---|---|---|---|---|
+| 6 (new) | −10.5% | +14.9% | **+52.7%** | **+56.6%** |
+| 12 (test S) | −20.6% | +14.7% | **+53.8%** | **+59.3%** |
+
+With 1 and 4 requests, nothing with ON beats the best OFF setting at 6 layers either. The results are on GitHub.
+
+**V with 3 layers started at 4:18 PM as planned**, since I had no answer from you. It should finish at about 4:55 PM, and then the expert recording starts.
+
+**The 7 PM limit is still tight.** The recording may use up to 2 hours, so in the worst case the final archive would be ready only around 7 PM. With a limit of 80 minutes instead, everything would end by about 6:20 PM. gpt-oss-20b is recorded first and should fit, so only the Qwen recording might be cut short.
+
+If the time does run out, you'd lose only the raw files made after 1:10 PM and any expert recording not yet pushed. The speed results are already on GitHub, and the 1:09 PM archive is ready to download.
+
+Should I limit the expert recording to 80 minutes, so that you have time to download the final archive before 7 PM? I need your answer before about 4:50 PM; otherwise the 2-hour limit stays.
