@@ -8,3 +8,16 @@ CHECK FAILED: texts differ
 33046e32b9277d96af416a1d935d3ddd4de8a9aea8fbb1525e100a0d8bc06d58  /workspace/raw_results_2026-12-29_0254.tar.gz
 2026-12-29 02:55 archive holds 2 speed files of test S and 0 files of this recording
 2026-12-29 02:55 ALL DONE
+20b: text of 256 tokens the same with and without the recorder: {'code': True, 'chat': True, 'qa': True}; first difference at [None, None, None]
+Traceback (most recent call last):
+  File "/workspace/Spec_decode_adaptive/revision/expert_use.py", line 214, in <module>
+    show(record(sys.argv[2], 4, False)[0])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Spec_decode_adaptive/revision/expert_use.py", line 148, in record
+    files = convert(setup, size, name, sch, "" if full else "small_")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/Spec_decode_adaptive/revision/expert_use.py", line 89, in convert
+    assert prompt[p] == t, "prompt token does not match the slot"
+           ^^^^^^^^^^^^^^
+AssertionError: prompt token does not match the slot
+0 files, 0.0 MB

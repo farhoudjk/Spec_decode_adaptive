@@ -11,3 +11,6 @@ prompts ready: {'code': 80, 'chat': 80, 'qa': 80}
 2026-12-29 16:18 v_on6 finished
 2026-12-29 16:18 v_on3 start
 2026-12-29 16:51 v_on3 finished
+2026-12-29 16:51 expert recording, second try, start
+2026-12-29 16:51 recording FAILED at: small 20b (AssertionError: prompt token does not match the slot)
+2026-12-29 16:51 expert recording: stopped, see run_log.txt
