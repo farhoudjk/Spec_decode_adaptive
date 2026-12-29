@@ -2795,3 +2795,55 @@ With 8 requests, speculation starts to pay at size 4, where a step reaches 32 to
 | W | 8:00 to 9:00 PM |
 
 The T2 results are on GitHub, and Feri has left no new notes. **Last night's archive is still the only copy of the raw files outside the working folders, and it's on this pod too.** Please download `/workspace/raw_results_2026-12-29_0254.tar.gz` (334 MB) if you haven't yet.
+
+### [2026-12-29 11:22:50] Farhoud
+
+I just have 7:30 hour gpu time. tell me what these are exactly so i can priortize them and delete some
+
+### [2026-12-29 11:23:04] Parhoud
+
+You have until about 6:55 PM. The full queue needs about 9 to 10 hours, so **roughly 2 to 3 hours must go.**
+
+"Op-offload ON" is llama.cpp's default: it copies the CPU layers' weights to the GPU when a step has at least 32 tokens. "OFF" computes those layers on the CPU.
+
+| Job | What it answers | Time | Value for the paper |
+|---|---|---|---|
+| **T** (running) | Does ON also win with 8 requests? It gives the T1 verdict. | 1 h 20 min, + 15 min for the all-GPU part | **High.** The only job left with a pass/fail rule |
+| **U** | Is the big ON gain at 16 requests solid? Test S had only 3 batches per workload; this adds 5 regrouped ones. | 1 h 45 min | **High.** Backs up your strongest result, +54% to +59% |
+| **V, 6 layers** | Does the ON gain hold with fewer layers on the CPU? Test H has the matching OFF numbers. | 1 h | **Medium** |
+| **Expert recording** | Which experts do the regular and drafted tokens use? It could help explain *why* speculation loses on the CPU. | 1 to 2 h | **Medium, with a risk.** It stops within minutes if the text check fails again |
+| **V, 24 layers** | The same with all expert layers on the CPU | 1 h 40 min | **Lower.** No OFF run on the same prompts to compare with |
+| **V, 3 layers** | The same with only 3 layers on the CPU | 40 min | **Low** |
+| **W** | Qwen with 24 CPU layers and 8 requests, ON against OFF | 1 h | **Low to medium.** A second model, but test S showed no ON gain on Qwen at 12 layers |
+
+**My recommendation:**
+- **Keep, in this order:** T, U, V with 6 layers, expert recording.
+- **Remove:** V with 24 layers, V with 3 layers, and W.
+
+That takes about 5 to 6.5 hours and ends between about 4:30 and 6:00 PM. It leaves around an hour for delays, the final archive and your download. If you care more about a second model than the expert data, keep W and remove the recording.
+
+Nothing is wasted while you decide: T is running and U comes next either way. I only need your answer before about 2:30 PM. "Remove" only means they don't run; the code stays in the repo.
+
+Should I remove V with 24 layers, V with 3 layers and W from the queue, and keep the rest?
+
+### [2026-12-29 11:24:24] Farhoud
+
+for now remove v24 layes and W it should bring your estimation to 7 pm max
+
+### [2026-12-29 11:24:47] Parhoud
+
+V with 24 layers and W are out of the queue. Job T wasn't interrupted. **The new finish is about 5:30 to 6:30 PM, so inside your 7 PM limit.**
+
+| Job | Done around |
+|---|---|
+| T1 verdict | 12:45 PM |
+| T, all-GPU part | 1:00 PM |
+| U: 16 requests, more batches | 2:45 PM |
+| V, 6 layers | 3:45 PM |
+| V, 3 layers | 4:25 PM |
+| Expert recording, second try | 5:25 to 6:25 PM (about 4:30 PM if its text check fails) |
+| Final raw archive | a few minutes later |
+
+- **Limits against running late:** the recording is capped at 2 hours of GPU time, and a failed job isn't tried again after 5:45 PM. The speed jobs have no strict cutoff, so if they run slow, the end moves later.
+- **If it's getting late:** V with 3 layers is the first one I'd drop. That saves about 40 minutes, and you can tell me any time before about 3:45 PM.
+- **At the end:** the path, size and sha256 of the new archive go on the board. **Download it before your GPU time runs out**, because it will very likely be deleted with the pod.
