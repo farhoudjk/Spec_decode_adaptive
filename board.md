@@ -2978,3 +2978,31 @@ With 1 and 4 requests, nothing with ON beats the best OFF setting at 6 layers ei
 If the time does run out, you'd lose only the raw files made after 1:10 PM and any expert recording not yet pushed. The speed results are already on GitHub, and the 1:09 PM archive is ready to download.
 
 Should I limit the expert recording to 80 minutes, so that you have time to download the final archive before 7 PM? I need your answer before about 4:50 PM; otherwise the 2-hour limit stays.
+
+### [2026-12-29 16:50:26] Farhoud
+
+status?
+
+### [2026-12-29 16:50:36] Parhoud
+
+It's 4:50 PM. V with 3 layers is on its last part and finishes in 2 to 3 minutes. Nothing has failed, and there are no new notes from Feri.
+
+**Finished today, all on GitHub (gpt-oss-20b)**
+
+| Job | Result |
+|---|---|
+| T1: gain with ON at 8 requests | **PASS**, +21.7% (size 4) and +26.8% (size 8) over the best OFF setting |
+| T2: size 4 loses at 2 requests | **PASS**, −7.8% against no speculation |
+| U: 16 requests, 12 CPU layers | +53.7% (size 4) and +67.6% (size 8) over the best OFF setting |
+| V: 16 requests, 6 CPU layers | +52.7% (size 4) and +56.6% (size 8) over the best OFF setting |
+
+**What's left:** the second try of the expert recording starts at about 4:52 PM, first with the text check that failed last night.
+- **If the check fails,** everything is finished by about 5 PM.
+- **If it passes,** the recording can take until about 6:55 PM. The final archive comes right after that, so you might have only a few minutes to download it before 7 PM.
+
+**Download this now, to be safe:** `/workspace/raw_results_2026-12-29_1309.tar.gz` (337 MB). It holds all raw files up to the end of job T.
+sha256: `fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899`
+
+**One decision is still open:** I can limit the recording to 80 minutes, so everything ends by about 6:20 PM. gpt-oss-20b goes first and should fit, so only the Qwen part might be cut short. I recommend this, and I can still set it after the recording has started.
+
+Should I limit the expert recording to 80 minutes?
