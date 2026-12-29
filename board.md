@@ -2708,3 +2708,7 @@ first push everything on the git then start jpob t
 ### [2026-12-29 09:08:19] Parhoud
 
 Pushing first, then job T. I'm reading the test S script at the same time so I can reuse it.
+
+### [2026-12-29 09:08:37] Parhoud
+
+Everything is on GitHub now, and the old branch is still at `83a4e34`. Next is job T with Feri's fixed rules, reusing the tested run code.
