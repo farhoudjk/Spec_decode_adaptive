@@ -2761,3 +2761,37 @@ These are estimates from last night's speeds and could be off by an hour or so. 
 **If this session closes,** the queue keeps running. If a job fails, it logs the reason and goes on to the next one. At the end it makes a new raw archive and writes the path and sha256 on the board. **After that the GPU is idle and still costs money, so plan to stop the pod this evening** once you've downloaded the archive.
 
 The code for U, V, W and the recording has only had a syntax check, because testing it now could disturb job T's timing. If one of the reports has a bug, the raw measurements are still saved and I can redo the report.
+
+### [2026-12-29 11:21:14] Farhoud
+
+status?
+
+### [2026-12-29 11:21:33] Parhoud
+
+It's 11:21 AM. Everything is running, nothing has failed, and the GPU hasn't been idle since 9:09 AM.
+
+**First job T result: T2 PASS.** With 2 requests, op-offload ON and 12 CPU layers, size 4 is 7.8% slower than no speculation, as Feri predicted.
+
+Speeds with op-offload ON, 12 CPU layers (gain over no speculation in brackets):
+
+| Requests | None | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| 2 | 54.0 tok/s | 55.0 (+1.8%) | **49.7 (−7.8%)** | 35.3 (−34.7%) |
+| 8 | 73.4 tok/s | 72.3 (−1.4%) | **101.6 (+38.5%)** | **105.8 (+44.2%)** |
+
+With 8 requests, speculation starts to pay at size 4, where a step reaches 32 tokens. That is the point where llama.cpp should move the CPU layers' work to the GPU.
+
+**T1 has no verdict yet.** It needs the op-offload OFF run, which is a third done. T1 passes only if sizes 4 and 8 with ON are each at least 10% faster than the best OFF setting.
+
+**New times:** the OFF run is slower than I estimated, so everything moves back by about 45 minutes:
+
+| Job | Done around |
+|---|---|
+| T1 verdict | 12:45 PM |
+| T, last part (all on GPU) | 1:00 PM |
+| U | 2:45 PM |
+| V | 6:00 PM |
+| Expert recording, second try | 7:00 to 8:00 PM |
+| W | 8:00 to 9:00 PM |
+
+The T2 results are on GitHub, and Feri has left no new notes. **Last night's archive is still the only copy of the raw files outside the working folders, and it's on this pod too.** Please download `/workspace/raw_results_2026-12-29_0254.tar.gz` (334 MB) if you haven't yet.
