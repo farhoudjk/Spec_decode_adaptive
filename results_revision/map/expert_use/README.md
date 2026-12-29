@@ -7,6 +7,9 @@ Scripts: `revision/expert_recorder.cpp` (recorder), `revision/expert_use.py` (ru
 test Q's prompts). Greedy, 256 tokens per request, same llama-server binary and flags as tests H and Q. The recorder is a small library loaded
 next to that binary, so no second build of llama.cpp was needed. It reads the tensor `ffn_moe_topk-<layer>`.
 
+**Single kernels:** all servers of this recording ran with `GGML_CUDA_DISABLE_FUSION=1`. The speed tests ran without it, so the texts here can
+differ from theirs. A first try without this variable was stopped, because the recorder changed 2 of 3 check texts (`run_log.txt`).
+
 **Files:** one per combination, `<model>_<work>_req<requests>_size<tokens checked, 0 = no speculation>.npz`. 4 batches with 1 request, 2 with 4, 1 with 16.
 `small_...npz` is the first test file. If the files are above 50 MB together, only `counts_...npz` are here and the full ones are in the raw archive.
 

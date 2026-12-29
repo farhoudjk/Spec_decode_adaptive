@@ -7,6 +7,10 @@ Runs: all experts on the GPU, part "tune" of the prompts of test H (Qwen: of tes
  tokens checked; 4 batches of 1, 2 batches of 4, 1 batch of 16; 256 tokens, greedy, no early stop. Same binary and flags as tests H and Q.
 Checks: every pass and layer holds tokens x k choices; no token has an expert twice; the prompt tokens seen by the model in every slot are
  the ones sent to that slot; texts of 3 prompts without drafts are the same with and without the recorder.
+SECOND TRY, 2026-12-29 (Feri, 2:56 AM Toronto; queued by Farhoud): in the first try the text check failed (chat from token 179, QA from token 20).
+ Likely cause: with a callback the CUDA backend cannot join the expert choice into one kernel (topk-moe.cu). So GGML_CUDA_DISABLE_FUSION=1 is
+ now set for every server of this script, with and without the recorder. All 256 tokens of all 3 texts must still be the same; if not, the
+ recording stops for good. Also new: drafted tokens recorded must equal drafted tokens reported by the server.
 Limit: 2 hours of GPU time in total, kept in gpu_minutes.txt. Any failed check stops everything."""
 import json
 import os
@@ -38,7 +42,7 @@ class Server:
     def __init__(self, setup, size, name, record=True):
         assert spent() < LIMIT - 8, "GPU time limit"
         self.rec, self.t = f"{OUT}/raw.{name}.bin", time.time()
-        cmd = M.command(setup, size, False, ncmoe=0)
+        cmd = ["env", "GGML_CUDA_DISABLE_FUSION=1"] + M.command(setup, size, False, ncmoe=0)
         if record:
             cmd = ["env", f"LD_PRELOAD={os.environ['EXPERT_SO']}", f"EXPERT_REC={self.rec}"] + cmd
         self.p = M.start(cmd, f"{OUT}/server_{name}.log")
@@ -142,19 +146,23 @@ def record(setup, size, full=True):
     with Server(setup, size, name):
         rows = [M.batch(p, 32 if w == "warmup" else M.GEN) for w, _, p in sch]
     files = convert(setup, size, name, sch, "" if full else "small_")
-    drafted, acc = (sum(q[k] for r in rows[1:] for s in r["steps"] for q in s) for k in (0, 1))
+    drafted, acc = (sum(t.get(k, 0) for r in rows[1:] for t in r["timings"]) for k in ("draft_n", "draft_n_accepted"))
     placed = sum(int((np.load(f)["place"] > 0).sum()) for f in files)
-    print(f"{name}: checks passed, {len(files)} files, {sum(map(os.path.getsize, files)) / 1e6:.1f} MB; drafted tokens recorded {placed}, reported by the server {drafted}"
+    print(f"{name}: {len(files)} files, {sum(map(os.path.getsize, files)) / 1e6:.1f} MB; drafted tokens recorded {placed}, reported by the server {drafted}"
           f" (accepted {acc}); {time.time() - t:.0f} s; GPU minutes so far {spent():.1f}", flush=True)
+    if placed != drafted:
+        sys.exit(f"CHECK FAILED: drafted tokens recorded {placed}, reported by the server {drafted}")
+    print(f"{name}: all checks passed", flush=True)
     return files
 
 
 def check(setup):
     ps, res = json.load(open(PROMPTS[setup])), {}
     for rec in (False, True):
-        with Server(setup, 0, f"{setup}_text_{'rec' if rec else 'normal'}", rec):
+        with Server(setup, 0, f"{setup}_text2_{'rec' if rec else 'normal'}", rec):
             res[rec] = [requests.post(f"http://127.0.0.1:{M.PORT}/completion", timeout=600, json={"prompt": ps[w]["tune"][0], "n_predict": 256, "temperature": 0, "ignore_eos": True, "cache_prompt": False,
                                                                                               "return_tokens": True, "id_slot": 0}).json()["tokens"] for w in WORK]
+    json.dump({str(k): v for k, v in res.items()}, open(f"{OUT}/raw.{setup}_text2_tokens.json", "w"))
     same = [a == b and len(a) == 256 for a, b in zip(res[False], res[True])]
     first = [next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), None) for a, b in zip(res[False], res[True])]
     print(f"{setup}: text of 256 tokens the same with and without the recorder: {dict(zip(WORK, same))}; first difference at {first}", flush=True)
