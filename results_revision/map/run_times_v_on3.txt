@@ -1,0 +1,12 @@
+[  2.6 min] 20b_v3_on tune size 2: 153 s
+[  5.7 min] 20b_v3_on tune size 8: 186 s
+[  8.3 min] 20b_v3_on tune size 4: 156 s
+[ 10.9 min] 20b_v3_on tune size 0: 160 s
+[ 13.5 min] 20b_v3_on test0 size 2: 153 s
+[ 16.1 min] 20b_v3_on test0 size 4: 157 s
+[ 19.1 min] 20b_v3_on test0 size 8: 181 s
+[ 21.7 min] 20b_v3_on test0 size 0: 158 s
+[ 24.3 min] 20b_v3_on test1 size 2: 154 s
+[ 26.9 min] 20b_v3_on test1 size 4: 156 s
+[ 29.9 min] 20b_v3_on test1 size 8: 181 s
+[ 32.5 min] 20b_v3_on test1 size 0: 158 s

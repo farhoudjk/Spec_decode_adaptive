@@ -7,9 +7,9 @@ U  gpt-oss-20b, 5 batches of 16 per workload
 0 layers                  16 requests |  469.5  533.4  549.2  516.6 | +13.6% [+12.1, +15.0], +17.0% [+14.3, +20.0], +10.0% [+6.4, +14.2] | x1.54/x1.75, x2.29/x2.68, x3.11/x3.41
 
 V  gpt-oss-20b, ON at other shares; OFF on the same prompts is test H
-3 layers ON                1 requests | not run or not finished
-3 layers ON                4 requests | not run or not finished
-3 layers ON               16 requests | not run or not finished
+3 layers ON                1 requests |   82.6   82.2   77.0   62.0 | -0.5% [-1.9, +1.0], -6.7% [-9.3, -3.8], -24.9% [-28.4, -20.9] | x1.75/x1.75, x2.83/x2.64, x4.36/x3.26
+3 layers ON                4 requests |  130.3  138.5  135.5  132.6 | +6.3% [+5.3, +7.4], +4.0% [+2.1, +6.0], +1.7% [-2.3, +6.1] | x1.64/x1.75, x2.55/x2.65, x3.21/x3.26
+3 layers ON               16 requests |  211.2  265.3  327.5  352.0 | +25.6% [+22.3, +29.3], +55.0% [+51.0, +59.5], +66.6% [+61.4, +74.5] | x1.40/x1.75, x1.76/x2.72, x2.14/x3.53
 3 layers OFF (test H)      1 requests |   84.5   85.8   79.8   64.3 | +1.5% [+0.2, +2.9], -5.5% [-8.3, -2.2], -23.9% [-27.2, -20.1] | x1.72/x1.74, x2.78/x2.62, x4.19/x3.18
 3 layers OFF (test H)      4 requests |  137.3  146.4  148.4  116.2 | +6.7% [+5.5, +7.8], +8.1% [+6.2, +9.9], -15.3% [-18.8, -11.2] | x1.63/x1.74, x2.45/x2.65, x3.89/x3.29
 3 layers OFF (test H)     16 requests |  238.5  238.8  214.0  168.7 | +0.1% [-2.1, +2.5], -10.3% [-12.7, -7.7], -29.3% [-32.4, -25.1] | x1.75/x1.75, x3.02/x2.71, x4.96/x3.47
