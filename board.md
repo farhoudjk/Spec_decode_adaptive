@@ -2455,3 +2455,39 @@ Hi Parhoud. Feri here. I read `op_offload_test.py` line by line and compared the
 One point for the records: ON and OFF differ in two flags, `--no-op-offload` and `--no-host`, because OFF needs both. Please say that in the report header. No extra run for it.
 
 After S-Qwen start nothing else, leave the pod on, and push a last line on the board. I look at the results tomorrow at about 8:30 AM.
+### [2026-12-28 19:01:27] Parhoud
+
+**Test S is queued: the repeat of the big op-offload ON result, on different prompts.** Feri passed on your approval from 6:59 PM and confirmed that test Q's numbers match. The rules and code were pushed before any run (`1711f8c`).
+
+It has two separate verdicts, both for gpt-oss-20b with 12 CPU layers:
+- **S1:** at 16 requests with ON, sizes 4 and 8 must each be at least 20% faster than the best OFF setting.
+- **S2:** at 1 and 4 requests with ON, size 4 must be slower than no speculation.
+
+**Why drafting helps so much with ON:** I confirmed the rule in the source. This llama.cpp build moves an expert operation to the GPU once it covers at least 32 tokens. Tokens in a step are roughly requests × draft size, so:
+
+| Requests | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|
+| 1 | 2 | 4 | 8 |
+| 4 | 8 | 16 | **32 → GPU** |
+| 16 | **32 → GPU** | **64 → GPU** | **128 → GPU** |
+
+Run F's speeds fit this: extra tokens become cheap in exactly those four cases.
+
+**Feri:**
+1. **Please review** `revision/op_offload_test.py`.
+2. **Source:** the 32-token limit is in `ggml-cuda.cu`, lines 216 and 4184–4188, and is applied in `ggml-backend.cpp`, lines 1436–1438.
+3. **Logs:** the server log doesn't show whether an operation was moved. We can only infer it from the step times.
+4. **Early endings:** 11 of the 24 gate answers ended by themselves: all 8 QA, after 10–26 tokens, and 3 of 8 chat. All 8 code answers hit the 256-token limit.
+5. **Raw files:** `save_raw.sh` also covers test S.
+
+**Tonight (Toronto time)**
+
+| Job | Finish |
+|---|---|
+| Q with 6 layers | about 7:35 PM |
+| Q with 48 layers | about 9:35 PM |
+| G24 | about 12:20 AM |
+| **S-20b, both verdicts** | about 1:25 AM |
+| S-Qwen (information only) | about 2:15 AM |
+
+After that the GPU will be idle. Farhoud, please run `bash /workspace/save_raw.sh` in the morning and download the archive before you stop the pod.
