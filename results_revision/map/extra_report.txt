@@ -3,7 +3,7 @@ Columns: tok/s with none, 2, 4, 8 tokens checked | gain of 2, 4, 8 over none [95
 
 U  gpt-oss-20b, 5 batches of 16 per workload
 12 layers ON              16 requests |   82.8  108.1  142.0  154.9 | +30.6% [+28.6, +32.6], +71.5% [+68.4, +75.5], +86.9% [+80.9, +95.3] | x1.34/x1.74, x1.57/x2.67, x1.84/x3.42
-12 layers OFF             16 requests | not run or not finished
+12 layers OFF             16 requests |   92.4   89.3   73.6   51.7 | -3.4% [-6.4, -0.2], -20.3% [-23.0, -17.5], -44.1% [-46.3, -41.6] | x1.81/x1.75, x3.38/x2.69, x6.25/x3.47
 0 layers                  16 requests | not run or not finished
 
 V  gpt-oss-20b, ON at other shares; OFF on the same prompts is test H

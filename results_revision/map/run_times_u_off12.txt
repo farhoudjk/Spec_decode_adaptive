@@ -1,0 +1,4 @@
+[ 17.4 min] 20b_u12_off all size 2: 1045 s
+[ 45.5 min] 20b_u12_off all size 8: 1686 s
+[ 66.1 min] 20b_u12_off all size 4: 1238 s
+[ 82.8 min] 20b_u12_off all size 0: 1001 s
