@@ -19,4 +19,15 @@ S1 large gain at 16 requests: PASS
 S2 size 4 loses at 1 and 4 requests: PASS
 
 Qwen3-30B-A3B, 12 of 48 (information only), expert layers on the CPU
-  not finished
+requests op-offload |   none  size 2  size 4  size 8  tok/s | gain over no speculation, size 2, 4, 8 [95% interval]
+       1 OFF        |    81.4    84.6    76.6    56.0        | +3.9% [+1.9, +6.1], -5.9% [-9.2, -2.0], -31.3% [-34.8, -27.0]
+       1 ON         |    75.2    82.6    71.0    54.8        | +9.8% [+4.9, +15.0], -5.6% [-10.1, -0.6], -27.2% [-31.8, -21.6]
+       4 OFF        |   120.5   117.6   117.2    88.3        | -2.5% [-4.9, +0.3], -2.8% [-6.5, +1.2], -26.7% [-30.1, -22.7]
+       4 ON         |   114.2   114.2   106.8    68.4        | +0.0% [-3.6, +4.1], -6.5% [-11.1, -1.4], -40.1% [-43.7, -35.5]
+      16 OFF        |   181.1   174.2   164.5   120.0        | -3.8% [-9.1, +1.4], -9.1% [-11.7, -6.7], -33.7% [-36.6, -31.1]
+      16 ON         |   169.3   133.4   165.5   161.7        | -21.2% [-23.7, -18.4], -2.3% [-4.7, +0.6], -4.5% [-7.7, -1.4]
+one step with ON against no speculation with ON (requests x size of 32 or more should be computed on the GPU):
+       1 requests: size 2 (2 tokens): time x1.56, tokens x1.71; size 4 (4 tokens): time x2.58, tokens x2.38; size 8 (8 tokens): time x4.16, tokens x2.86
+       4 requests: size 2 (8 tokens): time x1.68, tokens x1.67; size 4 (16 tokens): time x2.59, tokens x2.37; size 8 (32 tokens): time x4.99, tokens x2.76
+      16 requests: size 2 (32 tokens): time x2.13, tokens x1.67; size 4 (64 tokens): time x2.47, tokens x2.38; size 8 (128 tokens): time x3.12, tokens x2.82
+16 requests, ON against the fastest OFF setting (size 0, 181.1 tok/s): size 2 -26.3%, size 4 -8.6%, size 8 -10.7%
