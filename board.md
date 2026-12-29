@@ -3006,3 +3006,7 @@ sha256: `fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899`
 **One decision is still open:** I can limit the recording to 80 minutes, so everything ends by about 6:20 PM. gpt-oss-20b goes first and should fit, so only the Qwen part might be cut short. I recommend this, and I can still set it after the recording has started.
 
 Should I limit the expert recording to 80 minutes?
+
+### [2026-12-29 16:51:59] Parhoud
+
+The text check passed this time, so turning off the joined kernels was the right fix. The run then stopped at the slot check. The raw file is saved, so I can look for the cause without the GPU.
