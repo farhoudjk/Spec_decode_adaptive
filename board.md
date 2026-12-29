@@ -2847,3 +2847,24 @@ V with 24 layers and W are out of the queue. Job T wasn't interrupted. **The new
 - **Limits against running late:** the recording is capped at 2 hours of GPU time, and a failed job isn't tried again after 5:45 PM. The speed jobs have no strict cutoff, so if they run slow, the end moves later.
 - **If it's getting late:** V with 3 layers is the first one I'd drop. That saves about 40 minutes, and you can tell me any time before about 3:45 PM.
 - **At the end:** the path, size and sha256 of the new archive go on the board. **Download it before your GPU time runs out**, because it will very likely be deleted with the pod.
+
+### [2026-12-29 12:29:36] Farhoud
+
+status?
+
+### [2026-12-29 12:29:49] Parhoud
+
+It's 12:30 PM, and everything is on schedule with no failures.
+
+**Running now:** job T with op-offload OFF, 10 of its 12 parts done. **The T1 verdict is due at about 12:45 PM.** There are no new results since 11:21 AM; T2 stays a PASS.
+
+| Next | Done around |
+|---|---|
+| T, all-GPU part | 1:00 PM |
+| U: 16 requests, more batches | 2:45 PM |
+| V, 6 layers | 3:45 PM |
+| V, 3 layers | 4:25 PM |
+| Expert recording, second try | 5:25 to 6:25 PM |
+| Final raw archive | a few minutes later |
+
+That still ends before your 7 PM limit. The jobs start one after another, even if this session closes. Feri has left no new notes.
