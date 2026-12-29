@@ -1,0 +1,28 @@
+JOBS U, V, W: INFORMATION ONLY, no verdicts. llama.cpp, A40 + 8 CPU threads. The prompts are not new to the models (tests H, Q).
+Columns: tok/s with none, 2, 4, 8 tokens checked | gain of 2, 4, 8 over none [95% interval] | one step of 2, 4, 8 against none: time/tokens
+
+U  gpt-oss-20b, 5 batches of 16 per workload
+12 layers ON              16 requests |   82.8  108.1  142.0  154.9 | +30.6% [+28.6, +32.6], +71.5% [+68.4, +75.5], +86.9% [+80.9, +95.3] | x1.34/x1.74, x1.57/x2.67, x1.84/x3.42
+12 layers OFF             16 requests | not run or not finished
+0 layers                  16 requests | not run or not finished
+
+V  gpt-oss-20b, ON at other shares; OFF on the same prompts is test H
+3 layers ON                1 requests | not run or not finished
+3 layers ON                4 requests | not run or not finished
+3 layers ON               16 requests | not run or not finished
+3 layers OFF (test H)      1 requests |   84.5   85.8   79.8   64.3 | +1.5% [+0.2, +2.9], -5.5% [-8.3, -2.2], -23.9% [-27.2, -20.1] | x1.72/x1.74, x2.78/x2.62, x4.19/x3.18
+3 layers OFF (test H)      4 requests |  137.3  146.4  148.4  116.2 | +6.7% [+5.5, +7.8], +8.1% [+6.2, +9.9], -15.3% [-18.8, -11.2] | x1.63/x1.74, x2.45/x2.65, x3.89/x3.29
+3 layers OFF (test H)     16 requests |  238.5  238.8  214.0  168.7 | +0.1% [-2.1, +2.5], -10.3% [-12.7, -7.7], -29.3% [-32.4, -25.1] | x1.75/x1.75, x3.02/x2.71, x4.96/x3.47
+6 layers ON                1 requests | not run or not finished
+6 layers ON                4 requests | not run or not finished
+6 layers ON               16 requests | not run or not finished
+6 layers OFF (test H)      1 requests |   66.4   68.2   64.8   50.3 | +2.7% [+0.6, +4.7], -2.3% [-5.6, +1.3], -24.3% [-27.3, -20.5] | x1.70/x1.74, x2.70/x2.63, x4.26/x3.21
+6 layers OFF (test H)      4 requests |  105.9  105.0  100.5   74.8 | -0.9% [-3.2, +1.4], -5.1% [-7.2, -2.8], -29.3% [-32.8, -25.5] | x1.76/x1.74, x2.78/x2.63, x4.58/x3.23
+6 layers OFF (test H)     16 requests |  160.6  152.2  138.8   99.5 | -5.2% [-8.8, -1.0], -13.6% [-16.8, -10.0], -38.0% [-41.2, -34.6] | x1.86/x1.76, x3.15/x2.72, x5.75/x3.52
+24 layers ON               1 requests | not run or not finished
+24 layers ON               4 requests | not run or not finished
+24 layers ON              16 requests | not run or not finished
+
+W  Qwen3-30B-A3B, 24 of 48 layers on the CPU
+24 layers ON               8 requests | not run or not finished
+24 layers OFF              8 requests | not run or not finished
