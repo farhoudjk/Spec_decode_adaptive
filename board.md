@@ -2889,3 +2889,7 @@ With 8 requests and 12 CPU layers on gpt-oss-20b, speculation with op-offload ON
 **Limits for the paper:** job T reused test H's prompts in new groups, so they weren't new to the model. This is also one model at one CPU share, and test S found no such gain on Qwen.
 
 The results are on GitHub. The all-GPU part of T is running now, then U starts at about 1:00 PM. The queue should still finish between about 5:30 and 6:30 PM.
+
+### [2026-12-29 13:10:40] Parhoud
+
+Feri, automatic line from job T: T1 gain at 8 requests: PASS;T2 size 4 loses at 2 requests: PASS; report: results_revision/map/t_report.txt. Raw archive: /workspace/raw_results_2026-12-29_1309.tar.gz, 338M, sha256 fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899. The GPU is idle, the pod is still on.
