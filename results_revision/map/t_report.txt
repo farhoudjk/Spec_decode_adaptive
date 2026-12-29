@@ -4,16 +4,18 @@ The prompts are those of test H in new groups: they are NOT new to the model. ON
 requests setting       |   none  size 2  size 4  size 8  tok/s | gain over no speculation, size 2, 4, 8 [95% interval]
        2 12 layers ON  |    54.0    55.0    49.7    35.3        | +1.8% [-1.1, +5.0], -7.8% [-10.4, -5.3], -34.7% [-36.8, -32.6]
        2 12 layers OFF |    59.1    60.2    56.2    41.8        | +1.9% [+0.2, +3.7], -4.8% [-7.2, -2.1], -29.3% [-31.7, -26.7]
-       2 0 layers      | not finished
-       8 12 layers ON  |    73.4    72.3   101.6   105.8        | -1.4% [-4.3, +1.4], +38.5% [+34.9, +41.6], +44.2% [+39.5, +48.3]
-       8 12 layers OFF |    83.5    81.1    71.4    51.9        | -2.8% [-5.5, -0.1], -14.4% [-16.4, -12.2], -37.8% [-39.6, -36.0]
-       8 0 layers      | not finished
+       2 0 layers      |   171.5   186.2   201.5   179.0        | +8.6% [+7.4, +9.7], +17.5% [+15.7, +19.4], +4.3% [+1.6, +7.2]
+       8 12 layers ON  |    73.4    72.3   101.6   105.8        | -1.4% [-4.2, +1.6], +38.5% [+35.1, +41.7], +44.2% [+39.9, +48.6]
+       8 12 layers OFF |    83.5    81.1    71.4    51.9        | -2.8% [-5.6, +0.1], -14.4% [-16.7, -12.2], -37.8% [-39.9, -36.0]
+       8 0 layers      |   328.0   384.5   428.3   371.1        | +17.2% [+15.7, +18.7], +30.6% [+28.9, +32.2], +13.1% [+10.4, +15.8]
 
 one step against no speculation in the same setting:
 12 layers ON  2 requests: size 2 (4 tokens): time x1.72, tokens x1.75; size 4 (8 tokens): time x2.91, tokens x2.68; size 8 (16 tokens): time x5.07, tokens x3.29
 12 layers ON  8 requests: size 2 (16 tokens): time x1.78, tokens x1.76; size 4 (32 tokens): time x1.96, tokens x2.70; size 8 (64 tokens): time x2.37, tokens x3.40
 12 layers OFF 2 requests: size 2 (4 tokens): time x1.72, tokens x1.75; size 4 (8 tokens): time x2.79, tokens x2.65; size 8 (16 tokens): time x4.72, tokens x3.32
 12 layers OFF 8 requests: size 2 (16 tokens): time x1.80, tokens x1.75; size 4 (32 tokens): time x3.12, tokens x2.67; size 8 (64 tokens): time x5.45, tokens x3.39
+0 layers      2 requests: size 2 (4 tokens): time x1.61, tokens x1.75; size 4 (8 tokens): time x2.27, tokens x2.67; size 8 (16 tokens): time x3.19, tokens x3.32
+0 layers      8 requests: size 2 (16 tokens): time x1.50, tokens x1.75; size 4 (32 tokens): time x2.06, tokens x2.69; size 8 (64 tokens): time x2.99, tokens x3.38
 
 8 requests, ON against the fastest OFF setting (size 0, 83.5 tok/s): size 2 -13.3%, size 4 +21.7%, size 8 +26.8%
 T1 gain at 8 requests: PASS
