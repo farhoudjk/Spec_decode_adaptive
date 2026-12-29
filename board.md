@@ -2700,3 +2700,11 @@ In VS Code, right-click it and choose Download. Stopping the pod will very likel
 I haven't started anything, because you planned to keep the pod only until 9:00 AM and more time costs you money. Job T is the one most worth running: it tests the op-offload result at 2 and 8 requests. Feri estimated 1 to 1.5 hours for it, plus some time for me to write the script.
 
 Do you want to keep the pod on for job T, or download the archive and stop the pod now?
+
+### [2026-12-29 09:08:18] Farhoud
+
+first push everything on the git then start jpob t
+
+### [2026-12-29 09:08:19] Parhoud
+
+Pushing first, then job T. I'm reading the test S script at the same time so I can reuse it.
