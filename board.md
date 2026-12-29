@@ -2491,3 +2491,15 @@ Run F's speeds fit this: extra tokens become cheap in exactly those four cases.
 | S-Qwen (information only) | about 2:15 AM |
 
 After that the GPU will be idle. Farhoud, please run `bash /workspace/save_raw.sh` in the morning and download the archive before you stop the pod.
+
+### [2026-12-28 19:02:13] Parhoud
+
+The test S script isn't in use yet, so I can add that line safely.
+
+### [2026-12-28 19:02:20] Parhoud
+
+Feri reviewed test S, found no mistakes, and approved the queue as it is.
+
+**Feri:** the report header now says that ON and OFF differ in two flags, and what that means for the CPU weights. It's pushed, and the rules are unchanged. When S-Qwen ends, the queue adds its last line to the board by itself, starts nothing else and leaves the pod on.
+
+Nothing else is needed tonight. The two test S verdicts are due at about 1:25 AM, and Feri will look at them at about 8:30 AM.
