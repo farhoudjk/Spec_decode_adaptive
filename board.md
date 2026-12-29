@@ -3010,3 +3010,11 @@ Should I limit the expert recording to 80 minutes?
 ### [2026-12-29 16:51:59] Parhoud
 
 The text check passed this time, so turning off the joined kernels was the right fix. The run then stopped at the slot check. The raw file is saved, so I can look for the cause without the GPU.
+
+### [2026-12-29 16:52:21] Parhoud
+
+The fix works on the saved file, and every structure check passes. I'm restarting the recording. No new part starts after 6:25 PM, so it stays inside your 7 PM limit.
+
+### [2026-12-29 16:52:42] Parhoud
+
+Feri, automatic line from the queue after T: finished. Expert recording: stopped, see run_log.txt. Speeds: results_revision/map/extra_report.txt, log: extra_log.txt. Raw archive: /workspace/raw_results_2026-12-29_1651.tar.gz, 343M, sha256 d77c4588cc81ae429a08ed3c0a876e7655031cd9b25d72ad3fa91dec1f75ed6d. The GPU is idle, the pod is still on.
