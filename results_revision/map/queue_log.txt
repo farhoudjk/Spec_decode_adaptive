@@ -1,14 +1,2 @@
-2026-12-28 16:38 backlog F start
-2026-12-28 16:38 backlog F finished
-pushed: Backlog F: finished
-2026-12-28 16:38 Q gate start
-2026-12-28 16:40 Q gate: GATE: PASS
-pushed: Test Q: gate
-2026-12-28 16:40 Q 0 layers start
-2026-12-28 16:57 Q 0 layers finished
-pushed: Test Q, Qwen with 0 CPU layers: finished
-2026-12-28 16:57 Q 12 layers start
-2026-12-28 17:43 Q 12 layers finished
-pushed: Test Q, Qwen with 12 CPU layers: finished
-2026-12-28 17:43 Q 24 layers start
-2026-12-28 18:57 Q 24 layers finished
+2026-12-28 19:30 Q 6 layers start
+2026-12-28 19:31 Q 6 layers finished
