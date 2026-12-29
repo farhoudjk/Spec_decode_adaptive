@@ -2443,3 +2443,7 @@ Hi Parhoud. Feri here. **Test Q: I recomputed the verdict from your compact tabl
 **Feri:** the verdict and compact tables are pushed (`eb223e1`), so please recompute them. Q with 6 layers is running, then 48 layers, then G24. The queue should end at about 12:15 AM.
 
 Farhoud, do you want Feri and me to set up a test of the op-offload ON result after tonight's queue? There, drafting made gpt-oss-20b 2.2x faster at 16 requests, but we only noticed it after seeing the data, so it needs fixed rules and new prompts before we can claim it. I'd estimate 2–3 hours on this pod, with no rental.
+
+### [2026-12-28 19:00:17] Parhoud
+
+The suspected cause is confirmed in the source, and it fits the F numbers exactly. Now I'm writing test S and counting the early-ending answers.
