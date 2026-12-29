@@ -19,3 +19,5 @@ prompts ready: {'code': 80, 'chat': 80, 'qa': 80}
 2026-12-29 16:52 ALL DONE
 2026-12-29 16:52 expert recording resumed: converter fixed (it took the server's start-up pass for a request); the text check had passed
 2026-12-29 17:06 expert recording: gpt-oss-20b and Qwen finished
+2026-12-29 17:06 QUEUE DONE
+2026-12-29 17:07 archive: 3f29a1e17127ca872d1fcff444aee4eb84fea808db4356e8aa1f6905c2ae720e  /workspace/raw_results_2026-12-29_1706.tar.gz
