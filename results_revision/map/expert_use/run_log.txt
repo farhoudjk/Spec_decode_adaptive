@@ -26,3 +26,12 @@ AssertionError: prompt token does not match the slot
 results_revision/map/expert_use/small_20b_code_req4_size4.npz {'experts': ((1464, 24, 4), 'uint8'), 'batch': ((1464,), 'uint8'), 'step': ((1464,), 'uint16'), 'pass': ((1464,), 'uint8'), 'slot': ((1464,), 'uint8'), 'place': ((1464,), 'uint8'), 'token_index': ((1464,), 'uint16')}
 tokens, layers, experts per token: (1464, 24, 4)  tokens by place in the step: [368, 367, 366, 363]
 different experts used per step and layer (first 200 steps, 3 layers): mean 20.0 of 32
+20b_size0: 9 files, 1.2 MB; drafted tokens recorded 0, reported by the server 0 (accepted 0); 95 s; GPU minutes so far 2.7
+20b_size0: all checks passed
+20b_size2: 9 files, 1.4 MB; drafted tokens recorded 12225, reported by the server 12225 (accepted 9151); 91 s; GPU minutes so far 4.2
+20b_size2: all checks passed
+20b_size4: 9 files, 1.7 MB; drafted tokens recorded 24055, reported by the server 24055 (accepted 13333); 91 s; GPU minutes so far 5.7
+20b_size4: all checks passed
+20b_size8: 9 files, 2.6 MB; drafted tokens recorded 44833, reported by the server 44833 (accepted 14913); 106 s; GPU minutes so far 7.5
+20b_size8: all checks passed
+36 files, 6.8 MB
