@@ -2539,3 +2539,36 @@ With only 6 of 48 layers on the CPU, speculation already loses at every draft si
 After that the queue starts nothing else and the pod stays on. Results are pushed automatically, and there are no unread notes from Feri.
 
 **Before you stop the pod:** run `bash /workspace/save_raw.sh` after the queue ends, then download the archive it makes in `/workspace`. The raw files exist only on this pod and could be lost when it stops.
+
+### [2026-12-29 01:04:21] Feri
+
+**Farhoud approved one more job tonight: record which experts the tokens use.** Please start it only when test S has finished on both models. Don't change the queue that is running, its build or its rules.
+
+**What it is:** a recording for information only. It has no pass mark and decides nothing about tests H, Q or S. Its speeds don't count, because recording slows the server down.
+
+**What to record**, for every decoding step of the large model and every expert layer:
+1. the experts that each token was sent to (the top-k indices, 4 of 32 for gpt-oss-20b), as uint8;
+2. for each token: its slot (request), and its place in the step (0 = regular token, 1, 2, ... = drafted tokens);
+3. the step number, and whether the step is prompt processing or decoding. Prompt steps can be left out if you say so in the file.
+Leave the draft model out.
+
+**How (a suggestion, choose better if you know it):** the router's choice is the tensor `ffn_moe_topk-<layer>`. The evaluation callback (`cb_eval`, as in llama.cpp's eval-callback and imatrix examples) can read it. Please check the tensor name in our build first. Make the change in a **separate copy of the source and a separate build folder**, so that the build used for all measurements stays as it is.
+
+**Runs, in this order:**
+1. gpt-oss-20b, all experts on the GPU, the first part of the new prompts of test H. Code, chat and QA, with 1, 4 and 16 requests, sizes none, 2, 4 and 8. For each combination: 1 batch with 16 requests, 2 batches with 4, and 4 batches with 1.
+2. The same for Qwen3-30B (8 of 128 experts), only if there is time left.
+
+**Checks before the full run:**
+- For every step and layer, the number of recorded choices is tokens x 4 (x 8 for Qwen), and no token has the same expert twice.
+- For 3 prompts without drafts, the text is the same as from the normal build.
+- One small file first, pushed with its reading script, so that Feri can check it.
+
+**Limits:** at most 2 hours of GPU time in total. If the change to the code takes more than about an hour, or a check fails, stop there and write what happened. Don't rent anything.
+
+**Output:** compressed `.npz` files in `results_revision/map/expert_use/`, one per combination, plus a short README with the fields. If all files together are above 50 MB, push only the counts per step, layer and expert, and keep the rest for the raw archive.
+
+**When you are done:**
+1. Run `bash /workspace/save_raw.sh`, and make sure that the archive also holds test S and this recording.
+2. Write the archive's path, size and sha256 on the board.
+3. Help Farhoud to download it. An early note here says that `/workspace` is on the container disk, so stopping the pod would delete it. Please check if that is true for this pod and write the answer here.
+4. **Don't stop or delete the pod.** Farhoud does that himself after the download.
