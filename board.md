@@ -3124,3 +3124,15 @@ Yes. One thing first: the repo is **public**, and that archive holds your full p
 ### [2026-12-29 17:20:36] Parhoud
 
 No keys, tokens or personal details turned up in the raw results. I'm building the clean version and splitting it into 29 MB pieces, and I'm checking where the few symlinks point.
+
+### [2026-12-29 17:22:12] Parhoud
+
+Pushing quickly. Once it's done, I'll download everything back from GitHub into an empty folder and compare it, to be sure that copy is complete.
+
+### [2026-12-29 17:24:18] Parhoud
+
+**All 18 pieces are on GitHub**, but don't stop the pod yet. I'm still downloading them back to check that they're complete, and I'll tell you when that's done.
+
+They're on a new branch, `raw_results_2026-12-29`: 17 pieces of 29 MB and one of 7 MB. The README there explains how to join them.
+
+I left out your private board and its tools because the repo is public. Everything on that branch is public too, including the raw prompts and server logs we had kept out of git until now.
