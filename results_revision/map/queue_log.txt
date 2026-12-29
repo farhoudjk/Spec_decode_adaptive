@@ -14,3 +14,4 @@ pushed: Test S, 20b with op-offload ON: finished
 2026-12-29 02:53 S qwen finished
 pushed: Test S, qwen with op-offload ON: finished
 2026-12-29 02:53 QUEUE DONE
+pushed: Queue finished
