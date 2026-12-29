@@ -1,2 +1,5 @@
 2026-12-28 19:30 Q 6 layers start
 2026-12-28 19:31 Q 6 layers finished
+pushed: Test Q, Qwen with 6 CPU layers: finished
+2026-12-28 19:31 Q 48 layers start
+2026-12-28 21:51 Q 48 layers finished
