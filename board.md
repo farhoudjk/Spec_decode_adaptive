@@ -2929,3 +2929,33 @@ The percentages are smaller mainly because the speed without speculation is high
 sha256: `fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899`
 
 Should I remove V with 3 layers from the queue? I need your answer before about 4:15 PM; otherwise it runs as planned.
+
+### [2026-12-29 15:34:28] Parhoud
+
+**Job U is complete, and it confirms the big gain at 16 requests** (3:34 PM; information only, no verdict).
+
+gpt-oss-20b with 12 CPU layers and 16 requests; the best OFF setting is no speculation, at 92.4 tok/s:
+
+| ON against the best OFF | None | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| U (5 regrouped batches per workload) | −10.4% | +17.0% | **+53.7%** | **+67.6%** |
+| Test S (3 batches per workload) | −20.6% | +14.7% | **+53.8%** | **+59.3%** |
+
+- **With OFF, every draft size loses again:** −3.4%, −20.3% and −44.1% for sizes 2, 4 and 8.
+- **With all experts on the GPU,** size 4 gains 17.0% over no speculation.
+- **Limit:** U reuses test H's prompts in new groups, so it shows that the speeds are stable, not that the result holds on new text.
+
+U's results are on GitHub.
+
+**Remaining times**
+
+| Job | Done around |
+|---|---|
+| V, 6 layers (running) | 4:20 PM |
+| V, 3 layers | 4:55 PM |
+| Expert recording, second try | 5:55 to 6:55 PM |
+| Final raw archive | a few minutes later |
+
+In the worst case, the final archive would be ready only around 7 PM, when your GPU time ends, with no time left to download it. Without V with 3 layers, everything ends by about 6:25 PM at the latest. It's also the least useful job left.
+
+Should I remove V with 3 layers from the queue? I need your answer before about 4:15 PM; otherwise it runs as planned.
