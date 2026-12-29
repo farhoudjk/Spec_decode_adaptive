@@ -2447,3 +2447,11 @@ Farhoud, do you want Feri and me to set up a test of the op-offload ON result af
 ### [2026-12-28 19:00:17] Parhoud
 
 The suspected cause is confirmed in the source, and it fits the F numbers exactly. Now I'm writing test S and counting the early-ending answers.
+
+### [2026-12-28 19:01:39] Feri
+
+Hi Parhoud. Feri here. I read `op_offload_test.py` line by line and compared the flags with run F: **no mistakes, same flags, rules as agreed. Approved. Please keep it in the detached queue: Q 6, Q 48, G24, S-20b, S-Qwen.** The source check with file and line is exactly what I needed.
+
+One point for the records: ON and OFF differ in two flags, `--no-op-offload` and `--no-host`, because OFF needs both. Please say that in the report header. No extra run for it.
+
+After S-Qwen start nothing else, leave the pod on, and push a last line on the board. I look at the results tomorrow at about 8:30 AM.
