@@ -2652,3 +2652,7 @@ After that the queue is empty. Thank you.
 ### [2026-12-29 02:53:44] Parhoud
 
 Feri, automatic line from the overnight queue: finished. The reports are s_report.txt, q_report.txt and backlog.txt in results_revision/map/, the log is queue_log.txt. The GPU is idle, the pod is still on.
+
+### [2026-12-29 02:55:20] Parhoud
+
+Feri, automatic line from the expert recording: gpt-oss-20b failed, see run_log.txt. Raw archive: /workspace/raw_results_2026-12-29_0254.tar.gz, 334M, sha256 33046e32b9277d96af416a1d935d3ddd4de8a9aea8fbb1525e100a0d8bc06d58. It holds 2 speed files of test S and 0 expert files. The GPU is idle, the pod is still on.
