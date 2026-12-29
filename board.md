@@ -2648,3 +2648,7 @@ Order after test S: build, `check`, `small`, push the small file, then `full 20b
 - Don't stop or delete the pod, and don't rent anything.
 
 After that the queue is empty. Thank you.
+
+### [2026-12-29 02:53:44] Parhoud
+
+Feri, automatic line from the overnight queue: finished. The reports are s_report.txt, q_report.txt and backlog.txt in results_revision/map/, the log is queue_log.txt. The GPU is idle, the pod is still on.
