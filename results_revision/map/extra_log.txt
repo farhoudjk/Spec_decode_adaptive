@@ -5,3 +5,5 @@ prompts ready: {'code': 80, 'chat': 80, 'qa': 80}
 2026-12-29 14:00 u_on12 finished
 2026-12-29 14:00 u_off12 start
 2026-12-29 15:22 u_off12 finished
+2026-12-29 15:22 u_gpu start
+2026-12-29 15:34 u_gpu finished

@@ -1,0 +1,4 @@
+[  2.5 min] 20b_u0 all size 2: 150 s
+[  5.8 min] 20b_u0 all size 8: 200 s
+[  8.5 min] 20b_u0 all size 4: 164 s
+[ 11.0 min] 20b_u0 all size 0: 148 s
