@@ -12,3 +12,5 @@ pushed: Backlog G24: finished
 pushed: Test S, 20b with op-offload ON: finished
 2026-12-29 02:07 S qwen start
 2026-12-29 02:53 S qwen finished
+pushed: Test S, qwen with op-offload ON: finished
+2026-12-29 02:53 QUEUE DONE
