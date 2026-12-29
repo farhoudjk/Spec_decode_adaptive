@@ -3018,3 +3018,64 @@ The fix works on the saved file, and every structure check passes. I'm restartin
 ### [2026-12-29 16:52:42] Parhoud
 
 Feri, automatic line from the queue after T: finished. Expert recording: stopped, see run_log.txt. Speeds: results_revision/map/extra_report.txt, log: extra_log.txt. Raw archive: /workspace/raw_results_2026-12-29_1651.tar.gz, 343M, sha256 d77c4588cc81ae429a08ed3c0a876e7655031cd9b25d72ad3fa91dec1f75ed6d. The GPU is idle, the pod is still on.
+
+### [2026-12-29 16:54:26] Parhoud
+
+**The queue stopped at the expert recording. I fixed the cause, and the recording has been running again since 4:52 PM.**
+
+- **The text check passed:** all 3 texts are the same over 256 tokens, with and without the recorder. Feri's explanation of last night's failure fits: the joined GPU kernel had to be turned off.
+- **Then a mistake in my converter stopped it.** llama.cpp runs a tiny test pass while the server starts, and my converter took it for a real request. I now skip only that pass, and the checks are as strict as before.
+- **The first small file passed every check** and is on GitHub. It holds 1,096 drafted tokens, exactly the number the server reported.
+- **Now running:** the full gpt-oss-20b recording, then Qwen.
+
+**The question about limiting the recording is settled.** No new part starts after 6:25 PM, so it should end before your 7 PM limit. If time runs short, only Qwen gets cut.
+
+**V with 3 CPU layers is done too** (information only). With 16 requests, ON beats the best OFF setting again:
+
+| CPU layers | Size 4 | Size 8 |
+|---|---|---|
+| 3 (new) | **+37.1%** | **+47.4%** |
+| 6 | +52.7% | +56.6% |
+| 12 (test S) | +53.8% | +59.3% |
+
+With 1 and 4 requests, ON doesn't beat the best OFF setting at any of these three shares.
+
+**All speed tests are finished, and their raw files are in a new archive you can download now:**
+`/workspace/raw_results_2026-12-29_1651.tar.gz` (342 MB)
+sha256: `d77c4588cc81ae429a08ed3c0a876e7655031cd9b25d72ad3fa91dec1f75ed6d`
+
+It replaces the two older archives. Only the expert recording is still missing from it. That will be in one last archive, and I'll give you its path and sha256 here and on the board.
+
+### [2026-12-29 16:55:11] Farhoud
+
+so are you done>
+
+### [2026-12-29 16:55:16] Parhoud
+
+**Not quite. One job is still running: the expert recording.** All speed tests are done and on GitHub.
+
+It's 4:55 PM, and the recording is going much faster than I expected: the first of the four gpt-oss-20b parts took about 1.5 minutes.
+
+| Left to do | Done around |
+|---|---|
+| gpt-oss-20b recording | 5:05 PM |
+| Qwen recording | 5:30 PM, a rough guess |
+| Final archive | a few minutes later |
+
+**Please keep the pod on until I tell you the final archive is ready.** Then download it and stop the pod.
+
+If you need to stop now, download `/workspace/raw_results_2026-12-29_1651.tar.gz` (342 MB) first. You'd lose only the expert recording, which is information only.
+
+### [2026-12-29 16:55:41] Farhoud
+
+ok finish it
+
+### [2026-12-29 16:56:37] Parhoud
+
+It's finishing by itself now, so you don't need to do anything yet.
+
+At 4:56 PM, two of the four gpt-oss-20b parts were done, and both passed all checks. In the second part, the recorder counted 12,225 drafted tokens, exactly the number the server reported. The other two parts should take about 3 more minutes, then Qwen starts.
+
+The files are small so far (2.6 MB), so the full expert data should fit on GitHub, not just the counts.
+
+When the recording and the last archive are done, at about 5:30 PM, I'll check the archive and give you its path and sha256. **Please keep the pod on until then.**
