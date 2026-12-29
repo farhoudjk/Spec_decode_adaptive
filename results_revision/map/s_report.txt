@@ -1,0 +1,22 @@
+TEST S: llama.cpp's default, op-offload ON, against op-offload OFF on the same prompts. A40 + 8 CPU threads
+ON and OFF differ in two flags: OFF has --no-op-offload and --no-host (it needs both), ON has neither. So with OFF the CPU weights are also
+repacked for faster CPU kernels, and with ON they are not.
+
+gpt-oss-20b, 12 of 24 expert layers on the CPU
+requests op-offload |   none  size 2  size 4  size 8  tok/s | gain over no speculation, size 2, 4, 8 [95% interval]
+       1 OFF        |    47.2    49.6    44.8    33.6        | +5.0% [+2.9, +7.1], -5.2% [-9.9, -0.5], -28.8% [-32.6, -24.7]
+       1 ON         |    42.1    43.2    36.2    28.0        | +2.4% [-0.6, +5.8], -14.1% [-17.5, -10.3], -33.5% [-36.8, -29.5]
+       4 OFF        |    69.2    72.9    63.9    44.4        | +5.4% [+2.6, +8.1], -7.6% [-9.7, -5.3], -35.9% [-39.0, -32.2]
+       4 ON         |    57.4    58.8    48.1    51.6        | +2.5% [-1.4, +6.1], -16.3% [-21.0, -11.5], -10.2% [-15.7, -4.1]
+      16 OFF        |    97.3    94.4    80.2    56.5        | -2.9% [-7.8, +1.6], -17.5% [-23.0, -13.2], -41.9% [-44.6, -39.2]
+      16 ON         |    77.3   111.6   149.6   154.9        | +44.4% [+36.2, +52.6], +93.6% [+81.1, +107.6], +100.5% [+92.0, +110.3]
+one step with ON against no speculation with ON (requests x size of 32 or more should be computed on the GPU):
+       1 requests: size 2 (2 tokens): time x1.69, tokens x1.73; size 4 (4 tokens): time x3.06, tokens x2.63; size 8 (8 tokens): time x4.90, tokens x3.24
+       4 requests: size 2 (8 tokens): time x1.70, tokens x1.75; size 4 (16 tokens): time x3.12, tokens x2.62; size 8 (32 tokens): time x3.62, tokens x3.24
+      16 requests: size 2 (32 tokens): time x1.22, tokens x1.75; size 4 (64 tokens): time x1.41, tokens x2.71; size 8 (128 tokens): time x1.76, tokens x3.49
+16 requests, ON against the fastest OFF setting (size 0, 97.3 tok/s): size 2 +14.7%, size 4 +53.8%, size 8 +59.3%
+S1 large gain at 16 requests: PASS
+S2 size 4 loses at 1 and 4 requests: PASS
+
+Qwen3-30B-A3B, 12 of 48 (information only), expert layers on the CPU
+  not finished

@@ -6,3 +6,6 @@ pushed: Test Q, Qwen with 6 CPU layers: finished
 pushed: Test Q, Qwen with 48 CPU layers: finished
 2026-12-28 21:51 backlog G24 start
 2026-12-29 00:52 backlog G24 finished
+pushed: Backlog G24: finished
+2026-12-29 00:52 S 20b start
+2026-12-29 02:07 S 20b finished
