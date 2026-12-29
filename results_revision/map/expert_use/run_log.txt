@@ -21,3 +21,8 @@ Traceback (most recent call last):
            ^^^^^^^^^^^^^^
 AssertionError: prompt token does not match the slot
 0 files, 0.0 MB
+20b_size4_small: 1 files, 0.1 MB; drafted tokens recorded 1096, reported by the server 1096 (accepted 652); 12 s; GPU minutes so far 1.2
+20b_size4_small: all checks passed
+results_revision/map/expert_use/small_20b_code_req4_size4.npz {'experts': ((1464, 24, 4), 'uint8'), 'batch': ((1464,), 'uint8'), 'step': ((1464,), 'uint16'), 'pass': ((1464,), 'uint8'), 'slot': ((1464,), 'uint8'), 'place': ((1464,), 'uint8'), 'token_index': ((1464,), 'uint16')}
+tokens, layers, experts per token: (1464, 24, 4)  tokens by place in the step: [368, 367, 366, 363]
+different experts used per step and layer (first 200 steps, 3 layers): mean 20.0 of 32

@@ -16,3 +16,5 @@ prompts ready: {'code': 80, 'chat': 80, 'qa': 80}
 2026-12-29 16:51 expert recording: stopped, see run_log.txt
 2026-12-29 16:51 QUEUE DONE
 2026-12-29 16:52 archive: d77c4588cc81ae429a08ed3c0a876e7655031cd9b25d72ad3fa91dec1f75ed6d  /workspace/raw_results_2026-12-29_1651.tar.gz
+2026-12-29 16:52 ALL DONE
+2026-12-29 16:52 expert recording resumed: converter fixed (it took the server's start-up pass for a request); the text check had passed

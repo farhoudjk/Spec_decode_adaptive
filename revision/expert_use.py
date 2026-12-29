@@ -11,6 +11,9 @@ SECOND TRY, 2026-12-29 (Feri, 2:56 AM Toronto; queued by Farhoud): in the first 
  Likely cause: with a callback the CUDA backend cannot join the expert choice into one kernel (topk-moe.cu). So GGML_CUDA_DISABLE_FUSION=1 is
  now set for every server of this script, with and without the recorder. All 256 tokens of all 3 texts must still be the same; if not, the
  recording stops for good. Also new: drafted tokens recorded must equal drafted tokens reported by the server.
+FIX, 2026-12-29 4:55 PM: the text check passed, then the slot check stopped the small run: the converter took the server's own start-up pass
+ (tokens 0, 0 in slot 0, before any request) for a request. That one pass is now skipped, and the run stops if it looks different. No check was
+ loosened.
 Limit: 2 hours of GPU time in total, kept in gpu_minutes.txt. Any failed check stops everything."""
 import json
 import os
@@ -41,6 +44,7 @@ def spent(add=0.):
 class Server:
     def __init__(self, setup, size, name, record=True):
         assert spent() < LIMIT - 8, "GPU time limit"
+        assert time.time() < 1798586700, "too late: no new server after 6:25 PM Toronto, 29 Dec (Farhoud's GPU time ends at 7 PM)"
         self.rec, self.t = f"{OUT}/raw.{name}.bin", time.time()
         cmd = ["env", "GGML_CUDA_DISABLE_FUSION=1"] + M.command(setup, size, False, ncmoe=0)
         if record:
@@ -78,6 +82,9 @@ def convert(setup, size, name, batches, prefix=""):
     per_slot = [[b for b, (_, _, ps) in enumerate(batches) if len(ps) > s] for s in range(16)]
     cur, seen, got = [-1] * 16, {}, {}
     for step, pas, (slot, pos, tok, outp), lay in passes(f"{OUT}/raw.{name}.bin"):
+        if step == 0:  # llama.cpp's own two-token test pass while the server starts, before any request
+            assert pas == 0 and slot.tolist() == [0, 0] and pos.tolist() == [0, 1] and tok.tolist() == [0, 0], "unexpected first pass"
+            continue
         assert sorted(lay) == list(range(L)), "a layer is missing"
         keep, meta = [], []
         for i, (s, p, t) in enumerate(zip(slot.tolist(), pos.tolist(), tok.tolist())):
