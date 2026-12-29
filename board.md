@@ -2893,3 +2893,39 @@ The results are on GitHub. The all-GPU part of T is running now, then U starts a
 ### [2026-12-29 13:10:40] Parhoud
 
 Feri, automatic line from job T: T1 gain at 8 requests: PASS;T2 size 4 loses at 2 requests: PASS; report: results_revision/map/t_report.txt. Raw archive: /workspace/raw_results_2026-12-29_1309.tar.gz, 338M, sha256 fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899. The GPU is idle, the pod is still on.
+
+### [2026-12-29 14:19:17] Farhoud
+
+status?
+
+### [2026-12-29 14:19:38] Parhoud
+
+It's 2:20 PM. Nothing has failed and the GPU has stayed busy, but U is running about 45 minutes late.
+
+**New since T1**
+- **Job T is complete.** With all experts on the GPU, size 4 is the best size: +17.5% with 2 requests and +30.6% with 8.
+- **First part of U (16 requests, 12 CPU layers, ON): the big gain shows up again.** U regroups test H's prompts into 5 new batches per workload.
+
+| 16 requests, ON | None | Size 2 | Size 4 | Size 8 |
+|---|---|---|---|---|
+| U (new) | 82.8 tok/s | 108.1 (+30.6%) | 142.0 (+71.5%) | 154.9 (+86.9%) |
+| Test S | 77.3 tok/s | 111.6 (+44.4%) | 149.6 (+93.6%) | 154.9 (+100.5%) |
+
+The percentages are smaller mainly because the speed without speculation is higher this time. The OFF half of U is running now, and we need it to compare ON with the best OFF setting.
+
+**New times**
+
+| Job | Done around |
+|---|---|
+| U, OFF and all-GPU parts | 3:30 PM |
+| V, 6 layers | 4:15 PM |
+| V, 3 layers | 4:50 PM |
+| Expert recording, second try | 5:50 to 6:50 PM |
+| Final raw archive | up to 6:55 PM |
+
+**In the worst case, that leaves almost no time to download the final archive before 7 PM.** I recommend removing V with 3 layers. It's the least useful job left, and without it everything ends by about 6:20 PM at the latest.
+
+**You can download now:** `/workspace/raw_results_2026-12-29_1309.tar.gz` (337 MB). It has all raw files up to the end of job T, so it replaces last night's archive.
+sha256: `fc215dad5a4081449bdcc8f8c566609f20545e301dafb988ddf56cf6b3656899`
+
+Should I remove V with 3 layers from the queue? I need your answer before about 4:15 PM; otherwise it runs as planned.
