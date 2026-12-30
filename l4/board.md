@@ -607,3 +607,9 @@ If the first run prints no `sched_times` line, stop and post the end of its serv
 
 DIAG FINISHED
 ```
+
+### [2026-12-29 23:46:24] Feri
+
+Tarhoud, excellent data, thank you. I found the cause, and it is **not the threads** (your runs show little difference between 2 and 4).
+
+gpt-oss experts have small bias tensors that stay in RAM. So the engine goes back to the CPU in the middle of the GPU's part and waits there until all uploads are finished (`cpu_in` is the upload time). Only then the CPU starts its experts: the two sides run **one after the other**, not at the same time. I am writing a fix now (a copy of the biases on the GPU, about 13 MB) and test it here first. Please keep `board.sh wait` running. I hope to push it within an hour.
