@@ -1,0 +1,75 @@
+"""Tests 3b and 4: the same program as test 3 (h100/test3/run.py, unchanged) with other settings. Rules: RULES.md
+python3 run.py 20b_6 | 20b_12 | 20b_24 | qwen   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
+import importlib.util
+import json
+import os
+import shutil
+import statistics
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location("test3", f"{HERE}/../test3/run.py")
+t = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(t)
+# setting: model file, draft file, expert layers in RAM, cache in MiB (a sixth of the experts in RAM, as in test 3), ways, sizes, requests
+FEW, ALL = ("cpu", "copy", "share", "balanced"), t.WAYS
+SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4), (1, 4, 16)),
+       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16))}
+NAME, WHAT = sys.argv[1], sys.argv[2]
+MODEL, DRAFT, LAYERS, CACHE, WAYS, SIZES, REQS = SET[NAME]
+TEST3, OUT = t.OUT, f"{t.OUT}/{NAME}"
+t.OUT, t.CACHE, t.WAYS, t.SIZES, t.REQS = OUT, str(CACHE), WAYS, SIZES, REQS
+if NAME == "qwen":
+    _open = open
+    t.open = lambda f, *a, **k: _open(f"{HERE}/prompts_qwen.json" if str(f).endswith("/prompts.json") else f, *a, **k)
+_command = t.command
+
+
+def command(*a):
+    cmd, env = _command(*a)
+    g = os.environ["GGUF"]
+    new = {f"{g}/gpt-oss-20b.gguf": f"{g}/{MODEL}.gguf", f"{g}/eagle3-20b.gguf": f"{g}/{DRAFT}.gguf"}
+    cmd = [new.get(x, x) for x in cmd]
+    if "--n-cpu-moe" in cmd:
+        cmd[cmd.index("--n-cpu-moe") + 1] = str(LAYERS)
+    return cmd, env
+
+
+t.command = command
+
+
+def report():
+    rows = t.load("full")
+    parts = sorted({r["part"] for r in rows})
+    print(f"\n{NAME}: {MODEL}, {LAYERS} expert layers in RAM, whole model. Parts: {parts}. Values: {json.load(open(OUT + '/chosen.json'))}")
+    v = {}
+    for n in REQS:
+        print(f"\n{n} request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)")
+        for way in WAYS:
+            for z in SIZES:
+                v[way, n, z] = t.mean(rows, (n,), way=way, size=z)
+            print(f"  {way:9s}" + "".join(f"{v[way, n, z]:8.1f}" + (f" ({100 * (v[way, n, z] / v[way, n, 0] - 1):+4.0f}%)" if z else "") for z in SIZES))
+    ok, g = lambda b: "PASS" if b else "FAIL", lambda way, n: v[way, n, 4] / v[way, n, 0] - 1
+    avg = lambda way: statistics.mean(g(way, n) for n in REQS)
+    top = lambda way, n: max(v[way, n, z] for z in SIZES)
+    print("\nRULES, fixed before any run")
+    if NAME != "qwen":
+        print(f"S   3 drafts against none, mean over the loads {REQS}: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +10%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .1)}")
+    else:
+        print(f"Q1  16 requests, 3 drafts against none: cpu {100 * g('cpu', 16):+.0f}% (must lose), balanced {100 * g('balanced', 16):+.0f}% (at least +10%) -> {ok(g('cpu', 16) < 0 and g('balanced', 16) >= .1)}")
+        print(f"Q2  the same, mean over 1, 4 and 16 requests: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +5%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .05)}")
+        other = max(top(w, 16) for w in ("cpu", "copy", "cache"))
+        print(f"Q3  16 requests, best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', 16) / other - 1):+.0f}% (at least +10%) -> {ok(top('balanced', 16) / other >= 1.1)}")
+        x = v["balanced", 16, 4] / v["share", 16, 4] - 1
+        print(f"Q4  16 requests, 3 drafts: balanced against the tuned fixed share: {100 * x:+.0f}% (at least +5%) -> {ok(x >= .05)}")
+    if len(parts) < 2:
+        print("NOT FINAL: only one of two parts.")
+
+
+t.report = report
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    if NAME != "qwen":
+        assert WHAT in ("full", "report"), "the 20b settings use the values chosen in test 3: only full and report"
+        shutil.copy(f"{TEST3}/chosen.json", f"{OUT}/chosen.json")
+    {"smoke": t.smoke, "tune": t.tune, "full": t.full, "report": report}[WHAT]()
