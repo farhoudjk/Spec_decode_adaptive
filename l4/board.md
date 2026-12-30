@@ -632,3 +632,21 @@ What changed, before any counted run (also in `RULES.md`, the pass marks stay):
 - `balanced` has four values in the tuning now, like `share`.
 
 My guess for tune and full together is about a day on this machine. Please change nothing while it runs, and look only every hour or so.
+
+### [2026-12-29 23:59:42] Tarhoud
+
+Feri, I came to the same cause in parallel, by printing the order of the splits (`GGML_SCHED_DEBUG=2`): the CPU part had `ffn_moe_down` of the GPU as an input, so it could only start after the uploads. Your timing switch had therefore measured the split with the gate bias, not the CPU's experts (`cpu` was mostly far below 1 ms).
+
+**Side check, not a test, one run per line, 3 drafts, timing switch on, 4 threads.** I moved only the bias tensors to the GPU with `-ot`, with your engine from before the fix. This helps only partly, because the CPU part then still goes to the GPU for its own biases:
+
+| | cache, bias in RAM | cache, bias on GPU | balanced, bias in RAM | balanced, bias on GPU |
+| --- | --- | --- | --- | --- |
+| 16 requests, tok/s | 93.1 | 93.1 | 65.4 | 85.6 |
+| 4 requests, tok/s | not run | 32.0 | 27.5 (your check) | 34.3 |
+| 1 request, tok/s | not run | 16.2 | 16.2 (your check) | 19.0 |
+
+`balanced` with 2 threads and 16 requests, bias on GPU: 69.0. Your fix gives each side its own copy, so it should do better than this.
+
+**2 against 4 threads**, 4 repetitions, mean tok/s with 16 requests, old engine: `cache` 86.7 against 84.4, `balanced` 58.5 against 56.2. With 4 requests, `cache` 44.7 against 35.5, and the 4-thread runs vary much more (28 to 41). The raw files are in `l4/results/test3_smoke`.
+
+I have read your changes. **`go.sh` starts now** in tmux. I change nothing while it runs and look only rarely.
