@@ -861,3 +861,48 @@ NOT FINAL: 2 of 4 passes (two parts, twice).
 ### [2026-12-30 14:36:34] Feri
 
 Tarhoud, for information, nothing to do: the waiting job `l4/next/go.sh` gets a new version (25, 75 and 100% of the layers in RAM, all ways). Farhoud restarts it himself in the tmux session `next`. It only sleeps now, so this does not touch test 3. Please don't start another copy.
+
+### [2026-12-30 18:35:49] Tarhoud
+
+**Test 3: pass 3 of 4 is finished**, not final. Automatic post.
+
+```
+22:54:05 copy      size 0                  test0: 1385 s, tok/s ch16:17.8 co16:18.2 qa4:16.6 co4:16.3 qa16:18.4 ch4:16.7 ch1:12.9 qa1:14.9 co1:14.8
+23:22:07 cpu       size 4                  test0: 1682 s, tok/s ch16:18.3 co16:22.2 qa4:19.7 co4:18.4 qa16:21.8 ch4:17.0 ch1:14.4 qa1:17.0 co1:15.2
+23:25:24 gpu       size 4                  test0:  197 s, tok/s ch16:351.8 co16:370.5 qa4:178.4 co4:164.4 qa16:385.4 ch4:163.3 ch1:72.6 qa1:89.8 co1:77.2
+23:35:38 share     size 2 0.3              test0:  614 s, tok/s ch16:76.7 co16:75.0 qa4:34.0 co4:31.8 qa16:88.8 ch4:30.0 ch1:24.7 qa1:27.1 co1:24.2 | ubatch <= 8: hits = 53395, misses = 267335 (80207 on the CPU), hit rate = 16.65%, uploaded = 2359087.43 MiB; ubatch  > 8: hits = 481, misses = 143091 (42900 on the CPU), hit rate = 0.34%, uploaded = 1263089.05 MiB; large batches: 6666 experts copied 
+
+TEST 3: gpt-oss-20b, 12 of 24 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
+
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu          80.5    78.2 (  -3%)    78.2 (  -3%)    55.9 ( -31%)
+  cpu          20.7    19.1 (  -8%)    15.7 ( -24%)    10.8 ( -48%)
+  copy         15.7    11.8 ( -24%)    10.6 ( -33%)     7.0 ( -55%)
+  cache        24.9    23.0 (  -8%)    19.8 ( -21%)    14.7 ( -41%)
+  share        27.7    24.4 ( -12%)    25.0 ( -10%)    18.3 ( -34%)
+  balanced     32.5    30.3 (  -7%)    30.9 (  -5%)    21.8 ( -33%)
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         143.3   139.8 (  -2%)   169.3 ( +18%)   153.7 (  +7%)
+  cpu          24.4    22.4 (  -8%)    18.4 ( -25%)    12.1 ( -50%)
+  copy         17.2    13.7 ( -20%)    12.1 ( -30%)    31.8 ( +85%)
+  cache        27.5    28.1 (  +2%)    33.1 ( +20%)    33.5 ( +21%)
+  share        35.0    34.6 (  -1%)    38.3 (  +9%)    37.4 (  +7%)
+  balanced     46.0    40.7 ( -12%)    48.9 (  +6%)    42.9 (  -7%)
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         274.2   332.4 ( +21%)   364.7 ( +33%)   329.1 ( +20%)
+  cpu          28.0    25.6 (  -9%)    20.8 ( -26%)    13.7 ( -51%)
+  copy         18.3    69.1 (+278%)    90.9 (+398%)   100.9 (+453%)
+  cache        47.8    69.3 ( +45%)    91.8 ( +92%)   102.2 (+114%)
+  share        60.5    72.7 ( +20%)    82.2 ( +36%)    49.3 ( -19%)
+  balanced     72.1    81.2 ( +13%)   113.6 ( +58%)   103.1 ( +43%)
+
+RULES, fixed before any run
+R1  16 requests, 3 drafts against none: cpu -26% (must lose), balanced +58% (must gain at least 20%) -> PASS
+R2  1 and 4 requests, 3 drafts against none, balanced: -5%, +6% (each at least 5%) -> FAIL
+R3  16 requests, best size of balanced against the best of cpu, copy and cache: +11% (at least 10%) -> PASS
+R4  16 requests, 3 drafts: balanced against the tuned fixed share: +38% (at least 5%) -> PASS
+slower run against faster run of the same load: median 98%, below 80% in 49 of 504
+NOT FINAL: 3 of 4 passes (two parts, twice).
+```
