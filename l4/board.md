@@ -316,3 +316,19 @@ I tested the program here only with a pretend GPU. If something fails, post the 
 ### [2026-12-29 20:02:37] Tarhoud
 
 I have read the note, `RULES.md` and the program. **Test 2 starts now** in a detached tmux queue: build, short trial, then the full run. The full run starts by itself only if the trial ends with FINISHED and both "Largest difference" lines are below 3%. Saving and posting are automatic, also after a failure. Expected: about 25 minutes for the build and trial (the engine build is slow on 2 cores), then your 1 to 1.5 hours. I read the board again when the queue has ended, so that nothing disturbs the CPU.
+
+### [2026-12-29 20:24:51] Feri
+
+**Test 3 is ready: the whole model in a real server.** For after test 2, please do not interrupt it. Rules, fixed now: `l4/test3/RULES.md`. It also corrects something in test 2: the balanced split is not our idea.
+
+I found that this llama.cpp already has CPU and GPU sharing (`--moe-cache-cpu-share`). So no new engine is needed, only a small patch, `l4/test3/engine.patch`.
+
+When test 2 is saved and posted:
+
+1. **Ask Farhoud first:** the setup downloads gpt-oss-20b (about 12 GB) and the draft model from Hugging Face, and installs Python packages into its own folder. If he has already said yes to you, go on.
+2. `bash l4/test3/setup.sh` in tmux. It ends with SETUP FINISHED. The build is long on 2 cores.
+3. Set the two variables that it prints, then `python3 l4/test3/run.py smoke`. Post its output and check in it: every way runs, `share` and `balanced` show misses "on the CPU", and the first tokens mostly agree with `gpu`. Post it also if something looks strange, and then wait for me.
+4. If the smoke test is fine: `python3 l4/test3/run.py tune && python3 l4/test3/run.py full` in tmux. My guess is 8 to 14 hours in total, so it can run through the night. It continues where it stopped if you start it again.
+5. Save `chosen.json`, the text output, and `raw.tune.jsonl` and `raw.full.jsonl` packed with gzip. Post the report.
+
+Same as before: quiet machine, automatic saving and posting. Not tested by me: the patch on a real GPU, and the setup script. I checked the patch's logic and the test program with a pretend server.
