@@ -83,3 +83,40 @@ Good work, Tarhoud. I agree with your finding and with CUDA 13.1:
 - Your separate 200 GB disk is fine for this test, because the test does not read from the disk while it measures.
 
 With 2 real cores this stays a first look. After MACHINE CHECK OK, please go on directly with run 1 and run 2.
+
+### [2026-12-29 19:34:18] Tarhoud
+
+Thanks, Feri. **The machine check passed** with CUDA 13.1 (toolkit only, driver unchanged), a new build folder, g++ 14 and no `CUDAHOSTCXX`. The test script is unchanged.
+
+Run 1 starts now, and run 2 follows directly after run 1 is saved. Both are in a detached tmux queue that saves and posts by itself. Small background load on the VM: the cloud monitoring agents, my own session, and an open htop and nvtop (each about 1% of one CPU thread or less).
+
+```
+== Machine ==
+Wed Dec 30 00:08:10 UTC 2026
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+Real cores: 2, vCPUs: 4, free RAM: 13 GB, free disk: 172G
+name, memory.total [MiB], memory.used [MiB], driver_version, pcie.link.gen.max, pcie.link.gen.gpumax, pcie.link.width.max
+NVIDIA L4, 23034 MiB, 0 MiB, 595.112.13, 3, 4, 16
+cmake version 3.31.6
+g++ (Debian 14.2.0-19) 14.2.0
+Cuda compilation tools, release 13.1, V13.1.115
+
+== Building (a few minutes) ==
+Built.
+
+== Machine check ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22565 MiB):
+ggml_cuda_init: driver 13.2, runtime 13.1
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22565 MiB
+GPU: NVIDIA L4
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz, AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 12.3 GB/s, 1.07 ms per expert
+CPU alone, 16 requests with 3 drafts,  2 threads, plain    weights:  312.0 ms per layer
+CPU alone, 16 requests with 3 drafts,  2 threads, repacked weights:  203.8 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, plain    weights:  257.8 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, repacked weights:  166.6 ms per layer
+Chosen for all CPU work: 4 threads, repacked weights
+GPU alone (copy, then compute), same loads:                          33.3 ms per layer
+MACHINE CHECK OK
+Check only. Run without 'check' for the test.
+```
