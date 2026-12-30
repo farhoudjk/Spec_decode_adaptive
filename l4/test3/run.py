@@ -18,14 +18,14 @@ SIZES, REQS, WORK = (0, 2, 4, 8), (1, 4, 16), ("code", "chat", "qa")
 BATCHES = {1: 4, 2: 3, 4: 2, 8: 2, 16: 1}     # how the prompt file is laid out, as on the A40
 WAYS = ("gpu", "cpu", "copy", "cache", "share", "balanced")
 CACHE = "800"                                   # MiB on the GPU for experts of the 12 layers, the same for cache, share and balanced
-TUNE = {"share": ("0.15", "0.3", "0.5", "0.7"), "balanced": ("0.12,0.7,1.136", "0.12,1.0,1.136", "0.12,1.5,1.136")}
+TUNE = {"share": ("0.15", "0.3", "0.5", "0.7"), "balanced": ("0.12,0.7,1.136", "0.12,1.0,1.136", "0.12,1.5,1.136", "0.12,2.2,1.136")}
 
 
 def command(way, size, value, threads):
     g = os.environ["GGUF"]
     cmd = [os.environ["LLAMA_SERVER"], "-m", f"{g}/gpt-oss-20b.gguf", "--port", str(PORT), "-ngl", "999", "--fit", "off", "-np", "16", "-c", str(16 * 768), "-b", "2048", "-ub", "512",
            "-fa", "on", "-t", threads, "-tb", threads, "--load-mode", "none", "--cache-ram", "0", "--no-warmup", "--no-webui"]
-    env = dict(os.environ)
+    env = dict(os.environ) | {"LLAMA_ARG_LOG_VERBOSITY": "4"}   # the cache statistics are only printed at this level
     if way != "gpu":
         cmd += ["--n-cpu-moe", "12"]
     if way == "cpu":
@@ -94,7 +94,7 @@ def batch(ps, gen):
             "times": [[round(t - t0, 4) for t in r["times"]] for r in res], "out": [r["out"] for r in res]}
 
 
-def server_run(way, size, value, threads, part, cells, gen, path, log):
+def server_run(way, size, value, threads, part, cells, gen, path, log, rep=0):
     """one server start; cells: (work, requests, batches)"""
     ps, t, rows = json.load(open(f"{HERE}/prompts.json")), time.time(), []
     p = start(*command(way, size, value, threads), log)
@@ -103,11 +103,11 @@ def server_run(way, size, value, threads, part, cells, gen, path, log):
         for w, n, k in cells:
             i = sum(m * BATCHES[m] for m in BATCHES if m < n)
             for j in range(k):
-                rows.append({"way": way, "size": size, "value": value, "threads": threads, "part": part, "work": w, "n": n, "gen": gen, **batch(ps[w][part][i + j * n:i + (j + 1) * n], gen)})
+                rows.append({"way": way, "size": size, "value": value, "threads": threads, "part": part, "work": w, "n": n, "gen": gen, "j": j, "rep": rep, **batch(ps[w][part][i + j * n:i + (j + 1) * n], gen)})
     finally:
         stop(p)
     text = open(log, errors="replace").read()
-    stats = re.findall(r"llama_moe_cache: (ubatch.*?|large batches.*?)\n", text)
+    stats = re.findall(r"llama_moe_cache: (ubatch.*?|large batches.*?|balance.*?)\n", text)
     for r in rows:
         r["cache"] = stats
     with open(path, "a") as f:
@@ -123,6 +123,16 @@ def speed(rows):
 def load(name):
     f = f"{OUT}/raw.{name}.jsonl"
     return [json.loads(l) for l in open(f)] if os.path.exists(f) else []
+
+
+def best(rows):
+    """every load of 'full' runs twice, far apart in time; the faster one counts, for all ways alike (protection against slow phases of the machine)"""
+    x = {}
+    for r in rows:
+        k = r["part"], r["way"], r["size"], r["work"], r["n"], r["j"]
+        if k not in x or speed([r]) > speed([x[k]]):
+            x[k] = r
+    return list(x.values())
 
 
 def mean(rows, reqs, **kw):
@@ -177,21 +187,23 @@ def tune():
 
 
 def full():
-    best, path = json.load(open(f"{OUT}/chosen.json")), f"{OUT}/raw.full.jsonl"
-    done = {(r["part"], r["way"], r["size"]) for r in load("full")}
-    for k, part in enumerate(("test0", "test1")):
-        plan = [(w, z) for w in WAYS for z in SIZES]
-        random.Random(300 + k).shuffle(plan)
-        for way, size in plan:
-            if (part, way, size) not in done:
-                cells = [(w, n, BATCHES[n]) for w in WORK for n in REQS]
-                random.Random(k).shuffle(cells)
-                server_run(way, size, best.get(way), best["threads"], part, cells, 256, path, f"{OUT}/server_{part}_{way}_{size}.log")
-        report()
+    best_, path = json.load(open(f"{OUT}/chosen.json")), f"{OUT}/raw.full.jsonl"
+    done = {(r["part"], r["way"], r["size"], r["rep"]) for r in load("full")}
+    for rep in range(2):
+        for k, part in enumerate(("test0", "test1")):
+            plan = [(w, z) for w in WAYS for z in SIZES]
+            random.Random(300 + k + 10 * rep).shuffle(plan)
+            for way, size in plan:
+                if (part, way, size, rep) not in done:
+                    cells = [(w, n, BATCHES[n]) for w in WORK for n in REQS]
+                    random.Random(k + 10 * rep).shuffle(cells)
+                    server_run(way, size, best_.get(way), best_["threads"], part, cells, 256, path, f"{OUT}/server_{part}_{way}_{size}_{rep}.log", rep)
+            report()
 
 
 def report():
-    rows = load("full")
+    every = load("full")
+    rows, passes = best(every), len({(r["part"], r["rep"]) for r in every})
     parts = sorted({r["part"] for r in rows})
     print(f"\nTEST 3: gpt-oss-20b, 12 of 24 expert layers in RAM, whole model. Parts: {parts}. Values: {json.load(open(OUT + '/chosen.json'))}")
     v = {}
@@ -210,8 +222,11 @@ def report():
     print(f"R3  16 requests, best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', 16) / other - 1):+.0f}% (at least 10%) -> {ok(top('balanced', 16) / other >= 1.1)}")
     x = v['balanced', 16, 4] / v['share', 16, 4] - 1
     print(f"R4  16 requests, 3 drafts: balanced against the tuned fixed share: {100 * x:+.0f}% (at least 5%) -> {ok(x >= .05)}")
-    if len(parts) < 2:
-        print("NOT FINAL: only one of two parts.")
+    slow = [speed([a]) / speed([b]) for a in every for b in rows if all(a[k] == b[k] for k in ("part", "way", "size", "work", "n", "j")) and a["rep"] != b["rep"]]
+    if slow:
+        print(f"slower run against faster run of the same load: median {100 * statistics.median(slow):.0f}%, below 80% in {sum(x < .8 for x in slow)} of {len(slow)}")
+    if passes < 4:
+        print(f"NOT FINAL: {passes} of 4 passes (two parts, twice).")
 
 
 if __name__ == "__main__":
