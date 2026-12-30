@@ -1,11 +1,12 @@
 """Tests 3b and 4: the same program as test 3 (h100/test3/run.py, unchanged) with other settings. Rules: RULES.md
-python3 run.py 20b_6 | 20b_12 | 20b_24 | qwen   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
+python3 run.py 20b_6 | 20b_12 | 20b_24 | 20b_32users | qwen   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
 import importlib.util
 import json
 import os
 import shutil
 import statistics
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("test3", f"{HERE}/../test3/run.py")
@@ -14,7 +15,7 @@ spec.loader.exec_module(t)
 # setting: model file, draft file, expert layers in RAM, cache in MiB (a sixth of the experts in RAM, as in test 3), ways, sizes, requests
 FEW, ALL = ("cpu", "copy", "share", "balanced"), t.WAYS
 SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4), (1, 4, 16)),
-       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16))}
+       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16))}
 NAME, WHAT = sys.argv[1], sys.argv[2]
 MODEL, DRAFT, LAYERS, CACHE, WAYS, SIZES, REQS = SET[NAME]
 TEST3, OUT = t.OUT, f"{t.OUT}/{NAME}"
@@ -22,6 +23,15 @@ t.OUT, t.CACHE, t.WAYS, t.SIZES, t.REQS = OUT, str(CACHE), WAYS, SIZES, REQS
 if NAME == "qwen":
     _open = open
     t.open = lambda f, *a, **k: _open(f"{HERE}/prompts_qwen.json" if str(f).endswith("/prompts.json") else f, *a, **k)
+if NAME == "20b_32users":
+    t.BATCHES = {32: 1}      # the first 32 prompts of each part (they are also used one by one in smaller loads)
+    _one = t.one
+
+    def one(ids, gen, res, i):   # 32 connections in the same instant are too many for a small listen queue
+        time.sleep(.005 * i)
+        _one(ids, gen, res, i)
+
+    t.one = one
 _command = t.command
 
 
@@ -32,6 +42,8 @@ def command(*a):
     cmd = [new.get(x, x) for x in cmd]
     if "--n-cpu-moe" in cmd:
         cmd[cmd.index("--n-cpu-moe") + 1] = str(LAYERS)
+    if NAME == "20b_32users":
+        cmd[cmd.index("-np") + 1], cmd[cmd.index("-c") + 1] = "32", str(32 * 768)
     return cmd, env
 
 
@@ -54,7 +66,12 @@ def report():
     avg = lambda way: statistics.mean(g(way, n) for n in REQS)
     top = lambda way, n: max(v[way, n, z] for z in SIZES)
     print("\nRULES, fixed before any run")
-    if NAME != "qwen":
+    if NAME == "20b_32users":
+        print(f"U1  32 requests, 3 drafts against none: balanced {100 * g('balanced', 32):+.0f}% (at least +10%) -> {ok(g('balanced', 32) >= .1)}")
+        print(f"U2  the same drafts help more with balanced ({100 * g('balanced', 32):+.0f}%) than with everything in GPU memory ({100 * g('gpu', 32):+.0f}%), by at least 10 points -> {ok(g('balanced', 32) >= g('gpu', 32) + .1)}")
+        other = max(top(w, 32) for w in ("cpu", "copy", "cache"))
+        print(f"U3  best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', 32) / other - 1):+.0f}% (at least +10%) -> {ok(top('balanced', 32) / other >= 1.1)}")
+    elif NAME != "qwen":
         print(f"S   3 drafts against none, mean over the loads {REQS}: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +10%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .1)}")
     else:
         print(f"Q1  16 requests, 3 drafts against none: cpu {100 * g('cpu', 16):+.0f}% (must lose), balanced {100 * g('balanced', 16):+.0f}% (at least +10%) -> {ok(g('cpu', 16) < 0 and g('balanced', 16) >= .1)}")

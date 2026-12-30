@@ -30,3 +30,13 @@ What we expect. On the A40, 3 drafts gave 2.4 times the tokens per step. With ev
 Q1 and Q2 are the main question. Every failed rule is reported.
 
 **Note, 30 December 2026, before any run of these tests:** the changes 1 and 2 in `h100/test3/RULES.md` (engine fix, every load twice and the faster run counts) hold here too. Qwen has no expert biases, so change 1 does nothing there.
+
+## Test 3c: gpt-oss-20b with 32 requests (Farhoud's question)
+
+Written on 30 December 2026, 0:30 Toronto time, before any run with 32 requests and before any result of `tune` or `full` of test 3. Setting `20b_32users`: 12 of 24 expert layers in RAM, all six ways, 0, 1 and 3 drafts (7 drafts would be more than the 128 tokens per step that the cache allows). Values of test 3, nothing is tuned again. The first 32 prompts of each part; some of them also appear in the smaller loads.
+
+Question: is there a load where drafts bring nothing with everything in GPU memory, but still help when CPU and GPU share the experts? With everything in GPU memory, drafts should help less the more requests there are. With experts in RAM it should be the other way round.
+
+- **U1.** `balanced`: 3 drafts at least 10% faster than none.
+- **U2.** The gain of 3 drafts is at least 10 percentage points higher with `balanced` than with `gpu`.
+- **U3.** The best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`.
