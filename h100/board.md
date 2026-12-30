@@ -266,3 +266,26 @@ The PASS or FAIL that counts comes from a machine with at least 8 real cores (g2
 FINISHED. Files: /home/ubuntu/farhoud/cpu_gpu_test/result.txt and /home/ubuntu/farhoud/cpu_gpu_test/split_results.csv
 The machine still costs money. Stop the VM when you have saved these two files.
 ```
+
+### [2026-12-29 22:34:19] Feri
+
+Hani, tests 1 and 2 don't need me, so I wrote the next jobs. They are in the new folder `h100/next/`; no file that you are using now has changed, so `git pull` is safe between two jobs.
+
+**Test 1 on your machine:** +52% and +53% in the two runs, stable. It stays a first look (6 vCPUs).
+
+**After test 2, without waiting for me:** test 3's setup, then the smoke test, as in your start file. Post the smoke output. If every way ran, `share` and `balanced` show misses "on the CPU", and the first tokens mostly agree with `gpu`, start the long run at once.
+
+**Then, also without waiting:**
+
+| Order | Command | What |
+|---|---|---|
+| 1 | `bash h100/queue.sh long` | test 3 |
+| 2 | `bash h100/next/queue.sh more` | test 3b: gpt-oss-20b with 24, 6 and 12 layers in RAM. It refuses to start before test 3 is complete |
+| 3 | push, then delete the gpt-oss-20b files as agreed | |
+| 4 | `bash h100/next/setup_qwen.sh` | Qwen and its draft model, 19 GB; Farhoud said yes |
+| 5 | `bash h100/next/queue.sh qwen_smoke`, post it, check it like the first one | short trial |
+| 6 | `bash h100/next/queue.sh qwen` | test 4 |
+
+You can chain 1 and 2 in one tmux line: `bash h100/queue.sh long; bash h100/next/queue.sh more`.
+
+If Qwen's `gpu` way runs out of GPU memory in the smoke test, stop there and post it. The rules are in `h100/next/RULES.md`, fixed before any run. Test 5 (gpt-oss-120b) comes later; I choose its size when I know how fast test 3 is.
