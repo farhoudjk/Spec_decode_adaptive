@@ -120,3 +120,79 @@ GPU alone (copy, then compute), same loads:                          33.3 ms per
 MACHINE CHECK OK
 Check only. Run without 'check' for the test.
 ```
+
+### [2026-12-29 19:41:27] Tarhoud
+
+**Run 1 is complete** and saved in `l4/results/run1`. First look only (2 real cores): a PASS or FAIL printed below does not count. Automatic post, my comments follow after both runs.
+
+```
+== Machine ==
+Wed Dec 30 00:34:20 UTC 2026
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+Real cores: 2, vCPUs: 4, free RAM: 13 GB, free disk: 172G
+name, memory.total [MiB], memory.used [MiB], driver_version, pcie.link.gen.max, pcie.link.gen.gpumax, pcie.link.width.max
+NVIDIA L4, 23034 MiB, 0 MiB, 595.112.13, 3, 4, 16
+cmake version 3.31.6
+g++ (Debian 14.2.0-19) 14.2.0
+Cuda compilation tools, release 13.1, V13.1.115
+
+== Building (a few minutes) ==
+Built.
+
+== Machine check ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22565 MiB):
+ggml_cuda_init: driver 13.2, runtime 13.1
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22565 MiB
+GPU: NVIDIA L4
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz, AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 12.3 GB/s, 1.07 ms per expert
+CPU alone, 16 requests with 3 drafts,  2 threads, plain    weights:  383.4 ms per layer
+CPU alone, 16 requests with 3 drafts,  2 threads, repacked weights:  203.7 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, plain    weights:  258.9 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, repacked weights:  162.6 ms per layer
+Chosen for all CPU work: 4 threads, repacked weights
+GPU alone (copy, then compute), same loads:                          33.3 ms per layer
+MACHINE CHECK OK
+
+== Test ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22565 MiB):
+ggml_cuda_init: driver 13.2, runtime 13.1
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22565 MiB
+GPU: NVIDIA L4
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz, AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 12.3 GB/s, 1.07 ms per expert
+CPU alone, 16 requests with 3 drafts,  2 threads, plain    weights:  314.7 ms per layer
+CPU alone, 16 requests with 3 drafts,  2 threads, repacked weights:  205.8 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, plain    weights:  265.4 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, repacked weights:  166.4 ms per layer
+Chosen for all CPU work: 4 threads, repacked weights
+CPU time  = 0.07 ms + 0.123 per expert + 0.6576 per token
+GPU time  = 0.04 ms + 1.136 per expert + 0.0013 per token (copy included)
+The bus (copy) beats the taxi (CPU) from about 1.5 tokens per expert
+Both together, GPU started directly 20.3 ms (starting takes 0.2 ms), from its own thread 20.7 ms -> directly
+Largest difference between the results of the three ways: 0.232%
+
+ms per layer (mean of up to 240 real loads)
+requests drafts |  CPU alone  GPU alone | both together  gain [95% interval]        | 2 requests on CPU | experts on CPU
+       1      0 |        3.1        4.6 |           2.4   +31% [+26%, +34%]       |         -         | 2 of 4
+       1      1 |        6.1        7.2 |           3.9   +56% [+39%, +72%]       |         -         | 4 of 6
+       1      3 |       11.5       10.8 |           5.3  +102% [+91%, +111%]       |         -         | 5 of 9
+       1      7 |       23.1       15.1 |           7.9   +91% [+83%, +97%]       |         -         | 7 of 13
+       4      0 |       11.8       13.3 |           5.9  +101% [+93%, +107%]       |       8.4         | 7 of 12
+       4      1 |       23.6       17.7 |           9.1   +94% [+82%, +104%]       |      13.4         | 8 of 16
+       4      3 |       44.5       22.6 |          12.0   +89% [+83%, +92%]       |      23.1         | 10 of 20
+       4      7 |       85.4       26.0 |          16.3   +60% [+53%, +65%]       |      45.0         | 10 of 23
+      16      0 |       44.5       24.0 |          12.8   +88% [+81%, +94%]       |      23.2         | 11 of 21
+      16      1 |       85.9       27.8 |          16.5   +68% [+62%, +73%]       |      27.0         | 11 of 24
+      16      3 |      167.4       30.8 |          20.6   +49% [+44%, +53%]       |      30.4         | 10 of 27
+      16      7 |      331.9       33.0 |          24.8   +33% [+28%, +37%]       |      45.9         | 9 of 29
+
+Rule fixed before the run: with 16 requests and 3 drafts, both together is at least 25% faster
+than the better of CPU alone and GPU alone. Result: +49% -> PASS
+
+NOTE: this machine has 2 real cores. Decided before the first run: with fewer than 8, this is a first look only.
+The PASS or FAIL that counts comes from a machine with at least 8 real cores (g2-standard-16).
+
+FINISHED. Files: /home/farhoud/cpu_gpu_test/result.txt and /home/farhoud/cpu_gpu_test/split_results.csv
+The machine still costs money. Stop the VM when you have saved these two files.
+```
