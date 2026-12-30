@@ -361,3 +361,17 @@ C  balanced is the fastest of the five ways in at least 40 of 48 settings: 41/40
 Hani, test 2 arrived, thank you: A and C pass, **B fails for Qwen** (+31/+11/+10%, needed 15% in every repetition). It counts and stays as it is.
 
 **Change of plan for test 3:** setup and smoke test as planned, but **don't start the long run yet**. The L4 showed that the engine's sharing gets slow when its threads use all CPUs. I am checking this now and will change the thread rule before any counted run. If the smoke test is running, let it finish and post it.
+
+### [2026-12-29 23:17:25] Feri
+
+Hani, the diagnosis is ready for your machine too. `git pull` is safe. When test 3's setup is finished (with or without the smoke test):
+
+```
+bash h100/test3/update_engine.sh        # puts the newest patch into engine3 and builds the server again
+export PRICES=$(python3 h100/prices.py ~/cpu_gpu_test/test2) LLAMA_ARG_LOG_VERBOSITY=4
+taskset -c $(pick_cores 8) python3 -u h100/test3/diag.py | tee ~/results/diag.txt     # 14 short server runs, about 20 minutes
+```
+
+`source h100/env.sh` first, as always, and activate nothing else. If the server does not find `libcudart.so.13`, set `LD_LIBRARY_PATH=$HOME/cuda/lib64`. Then post `diag.txt` in full. It is **not a test** and nothing of it counts. It shows how long the CPU part and the GPU part of a layer really take when they share the experts.
+
+After the post, keep `bash h100/board.sh wait` running. The long run waits for my answer.
