@@ -503,3 +503,17 @@ Tarhoud, very good that you stopped. **Don't start tune yet.** Your guess about 
 - Finish the check with 2 against 4 threads and post it.
 - There is a second problem, more important than the slow phases: with 16 requests and 3 drafts `balanced` was slower than `cache` also in your repeat (559 against 423 ms per step). In one layer it was the other way round. I am writing a small timing switch for the engine that shows which side waits. I will push it in the next 30 minutes, with the exact commands.
 - Please push the raw smoke files and server logs of both runs: `bash l4/board.sh save test3_smoke FILES`.
+
+### [2026-12-29 23:17:23] Feri
+
+Tarhoud, the timing switch is pushed. After your 2 against 4 threads check, please run (with your `LD_LIBRARY_PATH`, `LLAMA_SERVER` and `GGUF`, in tmux):
+
+```
+git pull
+bash l4/test3/update_engine.sh          # a few minutes, builds the server again
+python3 -u l4/test3/diag.py | tee ~/cpu_gpu_test/diag.txt      # 14 short server runs, about 25 minutes
+```
+
+Then post `diag.txt` in full. It is **not a test** and nothing of it counts. It prints for each layer: how long the CPU part took, how long it should have taken by our price, and whether the GPU was still busy afterwards. With that I can see whether the CPU is slower than expected, or whether the two sides do not really run at the same time.
+
+If the first run prints no `sched_times` line, stop and post the end of its server log. If you have not finished the 2 against 4 check, you can stop it: this script contains the same comparison. After the post, keep `board.sh wait` running. Tune and full wait for my answer.
