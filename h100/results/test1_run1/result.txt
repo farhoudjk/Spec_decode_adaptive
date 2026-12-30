@@ -1,0 +1,65 @@
+== Machine ==
+Wed Dec 30 03:06:28 UTC 2026
+CPU: Intel Xeon Processor (Icelake)
+Real cores: 6, vCPUs: 6, free RAM: 66 GB, free disk: 92G
+name, memory.total [MiB], memory.used [MiB], driver_version, pcie.link.gen.max, pcie.link.gen.gpumax, pcie.link.width.max
+NVIDIA H100L-1-24C, 24576 MiB, 1 MiB, 580.105.08, [N/A], [N/A], [N/A]
+cmake version 3.31.10
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+Cuda compilation tools, release 13.1, V13.1.115
+
+== Building (a few minutes) ==
+Built.
+
+== Machine check ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24362 MiB):
+ggml_cuda_init: driver 13.0, runtime 13.1
+  Device 0: NVIDIA H100L-1-24C MIG 1g.24gb, compute capability 9.0, VMM: no, VRAM: 24362 MiB
+GPU: NVIDIA H100L-1-24C MIG 1g.24gb
+CPU: Intel Xeon Processor (Icelake), AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 27.8 GB/s, 0.48 ms per expert
+CPU alone, 16 requests with 3 drafts,  6 threads, plain    weights:   71.7 ms per layer
+CPU alone, 16 requests with 3 drafts,  6 threads, repacked weights:   58.1 ms per layer
+Chosen for all CPU work: 6 threads, repacked weights
+GPU alone (copy, then compute), same loads:                          17.9 ms per layer
+MACHINE CHECK OK
+
+== Test ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24362 MiB):
+ggml_cuda_init: driver 13.0, runtime 13.1
+  Device 0: NVIDIA H100L-1-24C MIG 1g.24gb, compute capability 9.0, VMM: no, VRAM: 24362 MiB
+GPU: NVIDIA H100L-1-24C MIG 1g.24gb
+CPU: Intel Xeon Processor (Icelake), AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 27.8 GB/s, 0.48 ms per expert
+CPU alone, 16 requests with 3 drafts,  6 threads, plain    weights:   71.5 ms per layer
+CPU alone, 16 requests with 3 drafts,  6 threads, repacked weights:   57.0 ms per layer
+Chosen for all CPU work: 6 threads, repacked weights
+CPU time  = 0.13 ms + 0.158 per expert + 0.2080 per token
+GPU time  = 0.01 ms + 0.553 per expert + 0.0073 per token (copy included)
+The bus (copy) beats the taxi (CPU) from about 2.0 tokens per expert
+Both together, GPU started directly 10.6 ms (starting takes 0.2 ms), from its own thread 21.6 ms -> directly
+Largest difference between the results of the three ways: 0.232%
+
+ms per layer (mean of up to 240 real loads)
+requests drafts |  CPU alone  GPU alone | both together  gain [95% interval]        | 2 requests on CPU | experts on CPU
+       1      0 |        1.9        2.1 |           1.5   +26% [-4%, +68%]       |         -         | 2 of 4
+       1      1 |        3.1        3.4 |           2.2   +39% [+15%, +66%]       |         -         | 4 of 6
+       1      3 |        5.3        5.4 |           2.8   +85% [+76%, +93%]       |         -         | 5 of 9
+       1      7 |        9.3        7.6 |           3.9   +96% [+90%, +100%]       |         -         | 7 of 13
+       4      0 |        5.7        6.7 |           3.3   +75% [+65%, +86%]       |       3.8         | 7 of 12
+       4      1 |       10.0        8.9 |           4.6   +94% [+79%, +105%]       |       6.6         | 9 of 16
+       4      3 |       17.2       11.4 |           6.2   +84% [+79%, +89%]       |      10.3         | 11 of 20
+       4      7 |       30.9       13.5 |           8.2   +64% [+58%, +69%]       |      17.9         | 11 of 23
+      16      0 |       17.6       12.1 |           6.8   +78% [+62%, +89%]       |      11.7         | 12 of 21
+      16      1 |       31.4       14.4 |           8.6   +66% [+59%, +73%]       |      14.1         | 12 of 24
+      16      3 |       57.6       16.8 |          11.1   +52% [+47%, +57%]       |      16.5         | 12 of 27
+      16      7 |      109.2       18.1 |          13.7   +32% [+26%, +37%]       |      18.8         | 11 of 29
+
+Rule fixed before the run: with 16 requests and 3 drafts, both together is at least 25% faster
+than the better of CPU alone and GPU alone. Result: +52% -> PASS
+
+NOTE: this machine has 6 real cores. Decided before the first run: with fewer than 8, this is a first look only.
+The PASS or FAIL that counts comes from a machine with at least 8 real cores (g2-standard-16).
+
+FINISHED. Files: /home/ubuntu/farhoud/cpu_gpu_test/result.txt and /home/ubuntu/farhoud/cpu_gpu_test/split_results.csv
+The machine still costs money. Stop the VM when you have saved these two files.
