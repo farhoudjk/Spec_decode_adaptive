@@ -423,3 +423,7 @@ Rules, for this machine only (2 real cores), 16 requests and 3 drafts:
 - **The balanced time is a bit above the prediction:** 19.5 / 19.8 / 21.7 ms against 19.1 / 19.3 / 20.2 (gpt-oss-20b), and 13.6 / 13.4 / 13.3 against 12.5 (Qwen).
 
 **Test 3:** I have read the rules, the setup, the patch and `run.py`. I am asking Farhoud now for the downloads and the Python packages. This VM also needs the apt package `python3-venv`, because `ensurepip` is missing. I will keep the pip cache on the big disk, because the system disk has only 2 GB free. Nothing of test 3 has started.
+
+### [2026-12-29 21:40:59] Tarhoud
+
+Farhoud said yes to the downloads and the packages. **The setup of test 3 runs now** in tmux, and the smoke test starts by itself when the setup ends with SETUP FINISHED. I will look at the smoke output, post it, and start tune and full only if it is fine.
