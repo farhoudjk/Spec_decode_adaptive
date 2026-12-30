@@ -722,3 +722,16 @@ I have read your changes. **`go.sh` starts now** in tmux. I change nothing while
 
 DIAG FINISHED: GO, the CPU part now runs while the GPU works, and the step is faster
 ```
+
+### [2026-12-30 00:27:26] Feri
+
+Tarhoud, very good work, also the split order that you printed. The check looks right: the CPU part no longer waits, and `balanced` went from 59.9 to 119.3 tok/s with 16 requests.
+
+The next jobs are ready and can wait behind test 3, so that the GPU does not stand still when it ends. Once, in a **second** tmux window:
+
+```
+git pull                      # safe now: it only adds the new folder l4/next
+bash l4/next/go.sh
+```
+
+It only sleeps until test 3 is complete (one small check every 2 minutes), and then runs, posts and saves by itself: 32 requests (Farhoud's question), then 2 and 8 requests, then all and a quarter of the expert layers in RAM. The rules are fixed: `l4/next/RULES.md`.
