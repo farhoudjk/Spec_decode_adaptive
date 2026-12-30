@@ -1,0 +1,85 @@
+diff --git a/src/llama-moe-cache.cpp b/src/llama-moe-cache.cpp
+index 20d6ce0..da3ea48 100644
+--- a/src/llama-moe-cache.cpp
++++ b/src/llama-moe-cache.cpp
+@@ -244,6 +244,48 @@ struct moe_cache_lru {
+         int32_t slot;
+     };
+ 
++    // test only, LLAMA_MOE_CACHE_BALANCE="a,b,c": ms per expert on the CPU, ms per token on the CPU, ms per uploaded expert
++    // the misses with the fewest tokens in this ubatch go to the CPU, up to the border where the slower side is fastest
++    struct balance_costs {
++        bool  on = false;
++        float cpu_expert = 0.0f;
++        float cpu_token  = 0.0f;
++        float upload     = 0.0f;
++        balance_costs() {
++            const char * env = getenv("LLAMA_MOE_CACHE_BALANCE");
++            on = env != nullptr && sscanf(env, "%f,%f,%f", &cpu_expert, &cpu_token, &upload) == 3;
++        }
++    } balance;
++    std::vector<int32_t> n_tok; // [n_expert] tokens of each expert in the current plan()
++
++    // sorts misses by their tokens and returns how many of the first ones go to the CPU
++    size_t plan_balance(int32_t il, const int32_t * ids, size_t n_ids) {
++        n_tok.assign(n_expert, 0);
++        for (size_t i = 0; i < n_ids; ++i) {
++            n_tok[ids[i]]++;
++        }
++        std::sort(misses.begin(), misses.end(), [&](int32_t a, int32_t b) {
++            if (n_tok[a] != n_tok[b]) {
++                return n_tok[a] < n_tok[b];
++            }
++            const float crf_a = crf[make_key(il, a)];
++            const float crf_b = crf[make_key(il, b)];
++            return crf_a != crf_b ? crf_a < crf_b : a < b;
++        });
++        size_t best = 0;
++        float  best_ms = balance.upload*misses.size();
++        float  cpu_ms  = 0.0f;
++        for (size_t i = 1; i <= misses.size(); ++i) {
++            cpu_ms += balance.cpu_expert + balance.cpu_token*n_tok[misses[i - 1]];
++            const float ms = std::max(cpu_ms, balance.upload*(misses.size() - i));
++            if (ms < best_ms) {
++                best_ms = ms;
++                best    = i;
++            }
++        }
++        return best;
++    }
++
+     // give a slot to each expert selected by ids (n_tokens tokens) in layer il
+     // n_cpu(n) of the n misses are left to the CPU and read a zero slot on the device, they are not cached
+     // a zero slot is used at most once per token, a miss that does not get one is cached instead
+@@ -288,13 +330,16 @@ struct moe_cache_lru {
+ 
+         // the misses with the lowest CRF are left to the CPU, a miss that keeps being used gains CRF and enters the cache
+         // all misses are used at the same clock, so their CRF compare without decay
+-        const size_t n_c = std::min(n_cpu(misses.size()), misses.size());
++        const bool   use_balance = balance.on && n_zero > 0 && n_filled == n_slots;
++        const size_t n_c = use_balance ? plan_balance(il, ids, n_ids) : std::min(n_cpu(misses.size()), misses.size());
+         if (n_c > 0) {
+-            std::sort(misses.begin(), misses.end(), [&](int32_t a, int32_t b) {
+-                const float crf_a = crf[make_key(il, a)];
+-                const float crf_b = crf[make_key(il, b)];
+-                return crf_a != crf_b ? crf_a < crf_b : a < b;
+-            });
++            if (!use_balance) {
++                std::sort(misses.begin(), misses.end(), [&](int32_t a, int32_t b) {
++                    const float crf_a = crf[make_key(il, a)];
++                    const float crf_b = crf[make_key(il, b)];
++                    return crf_a != crf_b ? crf_a < crf_b : a < b;
++                });
++            }
+             GGML_ASSERT((size_t) n_tokens*n_used == n_ids);
+             token_zero.assign(n_tokens, 0);
+             size_t n_keep = n_c;
+@@ -1098,7 +1143,7 @@ struct llama_moe_cache::impl {
+         size_t bytes  = 0;
+     };
+ 
+-    static constexpr int64_t max_batch = 32;
++    static constexpr int64_t max_batch = 128; // test only, was 32: 16 requests with 7 drafts
+ 
+     // tokens per ubatch that look up and fill the cache within the graph (see build_lookup)
+     static constexpr int64_t max_in_graph = 8;
