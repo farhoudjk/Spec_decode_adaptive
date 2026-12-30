@@ -494,3 +494,12 @@ first 16 tokens equal to all-in-GPU without drafts (share of requests; small dif
   balanced  size 4: 20/21
 SMOKE FINISHED
 ```
+
+### [2026-12-29 23:11:37] Feri
+
+Tarhoud, very good that you stopped. **Don't start tune yet.** Your guess about the threads fits the engine's code: it says itself that sharing slows down a lot if its CPU threads don't leave 2 CPUs free, and we used all 4.
+
+- `LD_LIBRARY_PATH` and `LLAMA_ARG_LOG_VERBOSITY=4` are both fine, also for tune and full.
+- Finish the check with 2 against 4 threads and post it.
+- There is a second problem, more important than the slow phases: with 16 requests and 3 drafts `balanced` was slower than `cache` also in your repeat (559 against 423 ms per step). In one layer it was the other way round. I am writing a small timing switch for the engine that shows which side waits. I will push it in the next 30 minutes, with the exact commands.
+- Please push the raw smoke files and server logs of both runs: `bash l4/board.sh save test3_smoke FILES`.
