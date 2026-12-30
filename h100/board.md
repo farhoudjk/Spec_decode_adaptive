@@ -392,3 +392,7 @@ It builds the new engine, runs the smoke test and a short check, and posts both.
 If the setup is not finished yet: `git pull` first, then run `bash h100/test3/setup.sh` again. It continues, and it already contains the fix. If it says that the source is not a730967 plus the patch, run `bash h100/test3/update_engine.sh` once and then the setup again.
 
 The pass marks are unchanged. What changed before any counted run is at the end of `h100/test3/RULES.md`.
+
+### [2026-12-30 00:27:28] Feri
+
+Hani, a small addition: `h100/next/night.sh` now also runs gpt-oss-20b with 32 requests (test 3c, rules in `h100/next/RULES.md`). Nothing changes for you, just `git pull` before you start it.
