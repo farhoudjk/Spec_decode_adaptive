@@ -1,5 +1,5 @@
 """Tests 3b, 3c, 4 and 5: the same program as test 3 (h100/test3/run.py, unchanged) with other settings. Rules: RULES.md
-python3 run.py 20b_6 | 20b_12 | 20b_24 | 20b_32users | qwen | 120b   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
+python3 run.py 20b_6 | 20b_12 | 20b_18 | 20b_24 | 20b_32users | qwen | 120b   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
 import importlib.util
 import json
 import os
@@ -13,9 +13,10 @@ spec = importlib.util.spec_from_file_location("test3", f"{HERE}/../test3/run.py"
 t = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(t)
 # setting: model file, draft file, expert layers in RAM, cache in MiB (a sixth of the experts in RAM, as in test 3), ways, sizes, requests
-FEW, ALL = ("cpu", "copy", "share", "balanced"), t.WAYS
-SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4), (1, 4, 16)),
-       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16)),
+FEW, ALL = ("cpu", "copy", "cache", "share", "balanced"), t.WAYS
+SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4, 8), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4, 8), (1, 4, 16)),
+       "20b_18": ("gpt-oss-20b", "eagle3-20b", 18, 1200, FEW, (0, 4, 8), (1, 4, 16)),
+       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4, 8), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16)),
        "120b": ("gpt-oss-120b", "eagle3-120b", 32, 6000, ALL[1:], (0, 2, 4), (1, 4, 16))}
 NAME, WHAT = sys.argv[1], sys.argv[2]
 MODEL, DRAFT, LAYERS, CACHE, WAYS, SIZES, REQS = SET[NAME]
@@ -96,6 +97,8 @@ def report():
             print(f"B2  {n} request(s), best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', n) / other - 1):+.0f}% (at least +10% at every load) -> {ok(top('balanced', n) / other >= 1.1)}")
     elif NAME != "qwen":
         print(f"S   3 drafts against none, mean over the loads {REQS}: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +10%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .1)}")
+        x = {n: top("balanced", n) / max(top(w, n) for w in ("cpu", "copy", "cache")) - 1 for n in REQS}
+        print("S2  best size of balanced against the best of cpu, copy and cache: " + ", ".join(f"{n} request(s) {100 * y:+.0f}%" for n, y in x.items()) + f"; mean {100 * statistics.mean(x.values()):+.0f}% (at least +10%) -> {ok(statistics.mean(x.values()) >= .1)}")
     else:
         print(f"Q1  16 requests, 3 drafts against none: cpu {100 * g('cpu', 16):+.0f}% (must lose), balanced {100 * g('balanced', 16):+.0f}% (at least +10%) -> {ok(g('cpu', 16) < 0 and g('balanced', 16) >= .1)}")
         print(f"Q2  the same, mean over 1, 4 and 16 requests: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +5%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .05)}")

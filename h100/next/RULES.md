@@ -51,3 +51,12 @@ What we expect. This model has 128 experts per layer instead of 32, so the draft
 
 - **B1.** 16 requests: 3 drafts are slower than none with `cpu`, and at least 5% faster than none with `balanced`.
 - **B2.** At each of 1, 4 and 16 requests: the best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`.
+
+## Change to test 3b before any run of it (30 December 2026, 14:45 Toronto time)
+
+Farhoud asked whether sharing is also the fastest way with other shares of the experts in RAM. As planned, test 3b could not answer this: it lacked `cache`, the strongest way without sharing in test 3, and 7 drafts, the best size of `copy` and `cache` with 16 requests. When this was written, two of four passes of test 3 on the L4 were known (half of the layers), but nothing with another share, and nothing of 3b or 3c had run on either machine.
+
+- Every setting of 3b now has the ways `cpu`, `copy`, `cache`, `share` and `balanced`, and 0, 3 and 7 drafts.
+- New setting `20b_18`: 18 of 24 expert layers in RAM, 1, 4 and 16 requests. The shares are now 25, 50 (test 3), 75 and 100%.
+- **S** stays as it is and is judged for every setting.
+- **S2**, new, for every setting: the best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`, averaged over the loads of the setting. The report also shows every load.
