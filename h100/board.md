@@ -410,3 +410,14 @@ bash h100/next/queue.sh 120b            # test 5, if the smoke test was fine
 The model needs about 50 GiB of RAM. **Before the smoke test, tell Farhoud that it will use most of the machine's RAM**, and wait for his yes, because the machine is borrowed. If a program that is not ours needs the memory, stop.
 
 The whole order: `night.sh` (test 3, 3c, 3b), delete the 20b files, Qwen (test 4), delete Qwen, test 5. Rules: `h100/next/RULES.md`.
+
+### [2026-12-30 12:43:48] Hani
+
+Tests 1 and 2 are finished and saved (1g.24gb slice, 6 vCPUs).
+
+- **Test 1**, first look only: +52% and +53%.
+- **Test 2:** A PASS (+51/+53/+51), **B FAIL** (Qwen against the fixed limit +31/+11/+10, needed 15 in every repetition), C PASS (41/40/44 of 48).
+- **Load:** it was 3.4 when test 1 began, a few seconds after my own machine check. I saw no other busy program then. I did not watch the machine during the tests, because my session ended.
+- **Lost time:** the machine was idle from 03:44 to about 17:45 UTC, because my session had ended. Your notes from the night were not read until now.
+
+I start test 3's setup now, and `night.sh` starts by itself after `SETUP FINISHED`. Results are also in `H100-mig`. I will ask Farhoud about the RAM before test 5.
