@@ -517,3 +517,93 @@ python3 -u l4/test3/diag.py | tee ~/cpu_gpu_test/diag.txt      # 14 short server
 Then post `diag.txt` in full. It is **not a test** and nothing of it counts. It prints for each layer: how long the CPU part took, how long it should have taken by our price, and whether the GPU was still busy afterwards. With that I can see whether the CPU is slower than expected, or whether the two sides do not really run at the same time.
 
 If the first run prints no `sched_times` line, stop and post the end of its server log. If you have not finished the 2 against 4 check, you can stop it: this script contains the same comparison. After the post, keep `board.sh wait` running. Tune and full wait for my answer.
+
+### [2026-12-29 23:42:11] Tarhoud
+
+**The timing check is finished.** Full `diag.txt`, automatic post, nothing here counts. The raw files and server logs of the smoke test, the repeat and the 2 against 4 threads check are in `l4/results/test3_smoke`.
+
+```
+4 CPUs, 3 drafts, chat prompts of part tune, 64 tokens. ms per layer are means over the layers with a cache.
+
+[0] cache, 4 threads, 16 request(s), price None 
+04:22:36 cache     size 4                  tune:   93 s, tok/s ch16:92.1 | ubatch <= 8: hits = 481, misses = 4802 (0 on the CPU), hit rate = 9.10%, uploaded = 60537.91 MiB; ubatch  > 8: hits = 82, misses = 9637 (0 on the CPU), hit rate = 0.84%, uploaded = 121491.84 MiB; large batches: 855 experts copied from the cache, 3592.94 MiB
+   median time between steps 427 ms, accepted 639 of 1081
+   sched_times: lookups 1008, CPU parts 696, ms per layer: lookup 0.256, submit 0.036, cpu_in 7.420, cpu 0.456, gpu_after 0.004
+
+[1] cache, 2 threads, 16 request(s), price None 
+04:24:10 cache     size 4                  tune:   94 s, tok/s ch16:91.5 | ubatch <= 8: hits = 664, misses = 5697 (0 on the CPU), hit rate = 10.44%, uploaded = 71821.01 MiB; ubatch  > 8: hits = 167, misses = 10204 (0 on the CPU), hit rate = 1.61%, uploaded = 128639.90 MiB; large batches: 828 experts copied from the cache, 3479.48 MiB
+   median time between steps 428 ms, accepted 635 of 1088
+   sched_times: lookups 1140, CPU parts 816, ms per layer: lookup 0.242, submit 0.033, cpu_in 7.681, cpu 0.038, gpu_after 0.003
+
+[2] balanced, 4 threads, 16 request(s), price 0.1200,1.0000,1.1360 
+04:25:47 balanced  size 4 0.1200,1.0000,1.1360 tune:   98 s, tok/s ch16:68.6 | ubatch <= 8: hits = 935, misses = 4916 (2348 on the CPU), hit rate = 15.98%, uploaded = 32374.29 MiB; ubatch  > 8: hits = 242, misses = 9610 (3385 on the CPU), hit rate = 2.46%, uploaded = 78477.40 MiB; large batches: 807 experts copied from the cache, 3391.23 MiB
+   median time between steps 493 ms, accepted 643 of 1071
+   balance: 1068 layers, per layer: 5.4 experts with 8.2 tokens on the CPU (expected 8.85 ms), 8.2 uploads (expected 9.35 ms)
+   sched_times: lookups 1068, CPU parts 756, ms per layer: lookup 0.203, submit 0.039, cpu_in 3.929, cpu 0.205, gpu_after 0.003
+
+[3] balanced, 3 threads, 16 request(s), price 0.1200,1.0000,1.1360 
+04:27:25 balanced  size 4 0.1200,1.0000,1.1360 tune:   98 s, tok/s ch16:67.4 | ubatch <= 8: hits = 935, misses = 4916 (2348 on the CPU), hit rate = 15.98%, uploaded = 32374.29 MiB; ubatch  > 8: hits = 242, misses = 9610 (3385 on the CPU), hit rate = 2.46%, uploaded = 78477.40 MiB; large batches: 807 experts copied from the cache, 3391.23 MiB
+   median time between steps 543 ms, accepted 643 of 1071
+   balance: 1068 layers, per layer: 5.4 experts with 8.2 tokens on the CPU (expected 8.85 ms), 8.2 uploads (expected 9.35 ms)
+   sched_times: lookups 1068, CPU parts 756, ms per layer: lookup 0.216, submit 0.036, cpu_in 3.929, cpu 0.035, gpu_after 0.003
+
+[4] balanced, 2 threads, 16 request(s), price 0.1200,1.0000,1.1360 
+04:29:08 balanced  size 4 0.1200,1.0000,1.1360 tune:  102 s, tok/s ch16:61.2 | ubatch <= 8: hits = 860, misses = 5115 (2429 on the CPU), hit rate = 14.39%, uploaded = 33861.90 MiB; ubatch  > 8: hits = 319, misses = 9539 (3465 on the CPU), hit rate = 3.24%, uploaded = 76573.77 MiB; large batches: 957 experts copied from the cache, 4021.57 MiB
+   median time between steps 576 ms, accepted 642 of 1067
+   balance: 1080 layers, per layer: 5.5 experts with 8.2 tokens on the CPU (expected 8.83 ms), 8.1 uploads (expected 9.21 ms)
+   sched_times: lookups 1080, CPU parts 816, ms per layer: lookup 0.213, submit 0.038, cpu_in 4.663, cpu 0.037, gpu_after 0.003
+
+[5] balanced, 4 threads, 16 request(s), price 0.1200,1.0000,1.1360 poll 0
+04:30:46 balanced  size 4 0.1200,1.0000,1.1360 tune:   99 s, tok/s ch16:73.1 | ubatch <= 8: hits = 935, misses = 4916 (2348 on the CPU), hit rate = 15.98%, uploaded = 32374.29 MiB; ubatch  > 8: hits = 242, misses = 9610 (3385 on the CPU), hit rate = 2.46%, uploaded = 78477.40 MiB; large batches: 807 experts copied from the cache, 3391.23 MiB
+   median time between steps 524 ms, accepted 643 of 1071
+   balance: 1068 layers, per layer: 5.4 experts with 8.2 tokens on the CPU (expected 8.85 ms), 8.2 uploads (expected 9.35 ms)
+   sched_times: lookups 1068, CPU parts 756, ms per layer: lookup 0.202, submit 0.039, cpu_in 3.930, cpu 0.193, gpu_after 0.003
+
+[6] balanced, 2 threads, 16 request(s), price 0.1200,2.0000,1.1360 
+04:32:26 balanced  size 4 0.1200,2.0000,1.1360 tune:  100 s, tok/s ch16:72.6 | ubatch <= 8: hits = 801, misses = 5680 (1701 on the CPU), hit rate = 12.36%, uploaded = 50162.50 MiB; ubatch  > 8: hits = 189, misses = 9802 (2505 on the CPU), hit rate = 1.89%, uploaded = 91991.90 MiB; large batches: 948 experts copied from the cache, 3983.75 MiB
+   median time between steps 508 ms, accepted 635 of 1082
+   balance: 1152 layers, per layer: 3.7 experts with 4.7 tokens on the CPU (expected 9.90 ms), 9.8 uploads (expected 11.12 ms)
+   sched_times: lookups 1152, CPU parts 840, ms per layer: lookup 0.209, submit 0.036, cpu_in 5.320, cpu 0.034, gpu_after 0.002
+
+[7] balanced, 4 threads, 16 request(s), price 0.1200,2.0000,1.1360 
+04:34:12 balanced  size 4 0.1200,2.0000,1.1360 tune:  106 s, tok/s ch16:70.6 | ubatch <= 8: hits = 734, misses = 5079 (1495 on the CPU), hit rate = 12.63%, uploaded = 45182.81 MiB; ubatch  > 8: hits = 166, misses = 9855 (2576 on the CPU), hit rate = 1.66%, uploaded = 91764.98 MiB; large batches: 927 experts copied from the cache, 3895.50 MiB
+   median time between steps 489 ms, accepted 637 of 1081
+   balance: 1104 layers, per layer: 3.7 experts with 4.8 tokens on the CPU (expected 9.96 ms), 9.8 uploads (expected 11.18 ms)
+   sched_times: lookups 1104, CPU parts 816, ms per layer: lookup 0.221, submit 0.040, cpu_in 5.517, cpu 1.090, gpu_after 0.005
+
+[8] cache, 2 threads, 1 request(s), price None 
+04:35:27 cache     size 4                  tune:   75 s, tok/s ch1:15.9 | ubatch <= 8: hits = 588, misses = 4065 (0 on the CPU), hit rate = 12.64%, uploaded = 51246.69 MiB; ubatch  > 8: hits = 9, misses = 336 (0 on the CPU), hit rate = 2.61%, uploaded = 4235.89 MiB; large batches: 186 experts copied from the cache, 781.62 MiB
+   median time between steps 127 ms, accepted 36 of 78
+   sched_times: lookups 492, CPU parts 480, ms per layer: lookup 0.251, submit 0.023, cpu_in 9.074, cpu 0.050, gpu_after 0.004
+
+[9] balanced, 2 threads, 1 request(s), price 0.1200,1.0000,1.1360 
+04:36:44 balanced  size 4 0.1200,1.0000,1.1360 tune:   76 s, tok/s ch1:14.7 | ubatch <= 8: hits = 863, misses = 4174 (1989 on the CPU), hit rate = 17.13%, uploaded = 27545.88 MiB; ubatch  > 8: hits = 18, misses = 328 (88 on the CPU), hit rate = 5.20%, uploaded = 3025.63 MiB; large batches: 174 experts copied from the cache, 731.20 MiB
+   median time between steps 136 ms, accepted 36 of 80
+   balance: 516 layers, per layer: 4.0 experts with 4.9 tokens on the CPU (expected 5.40 ms), 4.7 uploads (expected 5.34 ms)
+   sched_times: lookups 516, CPU parts 504, ms per layer: lookup 0.220, submit 0.023, cpu_in 4.733, cpu 0.037, gpu_after 0.004
+
+[10] balanced, 4 threads, 1 request(s), price 0.1200,1.0000,1.1360 
+04:38:00 balanced  size 4 0.1200,1.0000,1.1360 tune:   76 s, tok/s ch1:16.2 | ubatch <= 8: hits = 863, misses = 4174 (1989 on the CPU), hit rate = 17.13%, uploaded = 27545.88 MiB; ubatch  > 8: hits = 18, misses = 328 (88 on the CPU), hit rate = 5.20%, uploaded = 3025.63 MiB; large batches: 174 experts copied from the cache, 731.20 MiB
+   median time between steps 130 ms, accepted 36 of 80
+   balance: 516 layers, per layer: 4.0 experts with 4.9 tokens on the CPU (expected 5.40 ms), 4.7 uploads (expected 5.34 ms)
+   sched_times: lookups 516, CPU parts 504, ms per layer: lookup 0.209, submit 0.022, cpu_in 4.757, cpu 0.348, gpu_after 0.004
+
+[11] cache, 2 threads, 4 request(s), price None 
+04:39:21 cache     size 4                  tune:   81 s, tok/s ch4:32.3 | ubatch <= 8: hits = 486, misses = 3752 (0 on the CPU), hit rate = 11.47%, uploaded = 47300.76 MiB; ubatch  > 8: hits = 76, misses = 5261 (0 on the CPU), hit rate = 1.42%, uploaded = 66324.44 MiB; large batches: 363 experts copied from the cache, 1525.42 MiB
+   median time between steps 282 ms, accepted 154 of 283
+   sched_times: lookups 720, CPU parts 696, ms per layer: lookup 0.235, submit 0.028, cpu_in 12.761, cpu 0.061, gpu_after 0.004
+
+[12] balanced, 2 threads, 4 request(s), price 0.1200,1.0000,1.1360 
+04:40:46 balanced  size 4 0.1200,1.0000,1.1360 tune:   85 s, tok/s ch4:24.4 | ubatch <= 8: hits = 438, misses = 2968 (1351 on the CPU), hit rate = 12.86%, uploaded = 20385.21 MiB; ubatch  > 8: hits = 116, misses = 5439 (2214 on the CPU), hit rate = 2.09%, uploaded = 40656.97 MiB; large batches: 345 experts copied from the cache, 1449.78 MiB
+   median time between steps 332 ms, accepted 159 of 265
+   balance: 648 layers, per layer: 5.5 experts with 7.5 tokens on the CPU (expected 8.13 ms), 7.5 uploads (expected 8.49 ms)
+   sched_times: lookups 648, CPU parts 624, ms per layer: lookup 0.232, submit 0.029, cpu_in 7.647, cpu 0.060, gpu_after 0.004
+
+[13] balanced, 4 threads, 4 request(s), price 0.1200,1.0000,1.1360 
+04:42:11 balanced  size 4 0.1200,1.0000,1.1360 tune:   85 s, tok/s ch4:27.5 | ubatch <= 8: hits = 623, misses = 4128 (1916 on the CPU), hit rate = 13.11%, uploaded = 27886.27 MiB; ubatch  > 8: hits = 137, misses = 5187 (2067 on the CPU), hit rate = 2.57%, uploaded = 39333.25 MiB; large batches: 348 experts copied from the cache, 1462.39 MiB
+   median time between steps 321 ms, accepted 153 of 289
+   balance: 744 layers, per layer: 5.4 experts with 7.2 tokens on the CPU (expected 7.87 ms), 7.2 uploads (expected 8.14 ms)
+   sched_times: lookups 744, CPU parts 720, ms per layer: lookup 0.195, submit 0.032, cpu_in 7.278, cpu 0.443, gpu_after 0.006
+
+DIAG FINISHED
+```
