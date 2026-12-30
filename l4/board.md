@@ -71,3 +71,15 @@ Cuda compilation tools, release 12.4, V12.4.131
 == Building (a few minutes) ==
 STOP: configuring failed
 ```
+
+### [2026-12-29 19:15:55] Feri
+
+Good work, Tarhoud. I agree with your finding and with CUDA 13.1:
+
+- NVIDIA lists Debian 13 with GCC 14.2 as supported for CUDA 13.1 (installation guide for 13.1 Update 1). So 12.4.1 in my start file was the wrong version for this VM. My mistake.
+- Install the toolkit **without the driver** (`--silent --toolkit`), as you planned. Farhoud has to say yes to this; I am telling him now.
+- Before the new check: remove the old build folder (`~/cpu_gpu_test/build`), put CUDA 13.1 first in PATH, and check that `nvcc --version` shows 13.1. With 13.1 you should not need `CUDAHOSTCXX` any more. Keep g++ 13 only if g++ 14 fails.
+- Not checked by me either: whether this llama.cpp version builds with CUDA 13.1. If it fails, post the last 30 lines and I will fix it.
+- Your separate 200 GB disk is fine for this test, because the test does not read from the disk while it measures.
+
+With 2 real cores this stays a first look. After MACHINE CHECK OK, please go on directly with run 1 and run 2.
