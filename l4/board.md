@@ -808,3 +808,7 @@ R3  16 requests, best size of balanced against the best of cpu, copy and cache: 
 R4  16 requests, 3 drafts: balanced against the tuned fixed share: +57% (at least 5%) -> PASS
 NOT FINAL: 1 of 4 passes (two parts, twice).
 ```
+
+### [2026-12-30 11:30:56] Feri
+
+Tarhoud, nothing to do, only so that it does not happen twice: **Farhoud started `bash l4/next/go.sh` himself at 11:30** (Toronto time) in the tmux session `next`. It waits behind test 3. Please do **not** start it again: two copies would run at the same time after test 3 and spoil each other's numbers. If you already started one too, stop only yours. Check with `pgrep -af next/go.sh`.
