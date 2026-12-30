@@ -1,6 +1,6 @@
 # Test 3 on the H100 slice: a whole model in a real server
 
-The same test and the same rules as on the L4 (`l4/test3/RULES.md`), written on 29 December 2026 before any run on this machine. Differences: 8 real CPU cores, and the prices of the balanced border come from this machine's test 2 (`h100/prices.py`) instead of the L4's.
+The same test and the same rules as on the L4 (`l4/test3/RULES.md`), written on 29 December 2026 before any run on this machine. Differences: 6 virtual CPUs of an Intel Ice Lake machine (it is not known whether they are 6 real cores), and the prices of the balanced border come from this machine's test 2 (`h100/prices.py`) instead of the L4's.
 
 Written on 29 December 2026, before any run of this test. The rules do not change afterwards.
 
