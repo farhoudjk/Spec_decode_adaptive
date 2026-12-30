@@ -1,0 +1,44 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 22565 MiB):
+ggml_cuda_init: driver 13.2, runtime 13.1
+  Device 0: NVIDIA L4, compute capability 8.9, VMM: yes, VRAM: 22565 MiB
+Layer: 128 experts, 8 per token, 2048 x 768, q4_K
+GPU: NVIDIA L4
+CPU: Intel(R) Xeon(R) CPU @ 2.20GHz, AVX512 1, VNNI 1
+One expert: 2.7 MB in 4-bit. Copy RAM -> GPU: 12.3 GB/s, 0.21 ms per expert
+CPU alone, 16 requests with 3 drafts,  2 threads, plain    weights:  110.9 ms per layer
+CPU alone, 16 requests with 3 drafts,  2 threads, repacked weights:   72.3 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, plain    weights:   63.4 ms per layer
+CPU alone, 16 requests with 3 drafts,  4 threads, repacked weights:   65.5 ms per layer
+Chosen for all CPU work: 4 threads, plain weights
+CPU time  = 0.08 ms + 0.062 per expert + 0.1183 per token
+GPU time  = 0.03 ms + 0.234 per expert + 0.0000 per token (copy included)
+The bus (copy) beats the taxi (CPU) from about 1.5 tokens per expert
+Both together, GPU started directly 13.5 ms (starting takes 0.4 ms), from its own thread 14.1 ms -> directly
+Largest difference between the results of the three ways: 2.064%
+
+ms per layer, mean of 180 loads
+requests drafts |  CPU alone  GPU alone |  balanced  fixed limit  random choice | balanced against: best alone, limit, random
+       1      0 |       1.43       1.89 |      1.00         1.45           0.99 |               +43%   +45%     -1%
+       1      1 |       2.70       2.95 |      1.43         1.88           1.62 |               +89%   +31%    +13%
+       1      3 |       5.19       4.79 |      2.56         2.66           2.69 |               +87%    +4%     +5%
+       1      7 |      10.04       7.28 |      3.80         4.04           4.53 |               +92%    +6%    +19%
+       2      0 |       3.07       3.50 |      1.70         2.78           2.09 |               +81%   +64%    +23%
+       2      1 |       5.22       5.42 |      2.64         3.07           2.99 |               +97%   +16%    +13%
+       2      3 |      10.18       7.94 |      3.85         4.22           4.80 |              +106%   +10%    +25%
+       2      7 |      19.21      11.46 |      5.69         6.99           7.72 |              +101%   +23%    +36%
+       4      0 |       5.23       6.06 |      2.81         3.68           3.06 |               +86%   +31%     +9%
+       4      1 |      10.11       8.76 |      4.20         4.59           4.98 |              +109%    +9%    +19%
+       4      3 |      19.64      11.77 |      6.08         7.26           7.95 |               +94%   +19%    +31%
+       4      7 |      34.85      15.71 |      8.63        11.58          11.63 |               +82%   +34%    +35%
+       8      0 |      10.38      10.05 |      4.81         5.49           5.61 |              +109%   +14%    +17%
+       8      1 |      19.92      13.50 |      6.69         7.78           8.54 |              +102%   +16%    +28%
+       8      3 |      36.50      17.26 |      9.29        12.68          12.66 |               +86%   +37%    +36%
+       8      7 |      58.82      20.08 |     12.41        16.86          15.86 |               +62%   +36%    +28%
+      16      0 |      19.94      15.15 |      7.31         7.88           9.18 |              +107%    +8%    +26%
+      16      1 |      37.42      18.81 |     10.41        13.98          13.57 |               +81%   +34%    +30%
+      16      3 |      62.17      21.73 |     13.58        18.37          17.08 |               +60%   +35%    +26%
+      16      7 |      87.08      23.98 |     17.22        22.14          20.65 |               +39%   +29%    +20%
+      32      0 |      37.58      19.71 |     10.31        13.90          14.01 |               +91%   +35%    +36%
+      32      1 |      63.72      22.43 |     14.05        19.03          17.48 |               +60%   +35%    +24%
+      32      3 |      89.23      24.44 |     17.55        22.51          20.88 |               +39%   +28%    +19%
+      32      7 |     125.16      25.67 |     20.73        24.53          23.62 |               +24%   +18%    +14%

@@ -1,0 +1,5 @@
+== Test 2 ==
+Wed Dec 30 01:30:12 UTC 2026
+model name	: Intel(R) Xeon(R) CPU @ 2.20GHz
+Real cores: 2, vCPUs: 4, free RAM: 13 GB, layers in the test: 4
+ 01:30:12 up  1:50,  2 users,  load average: 2.20, 3.33, 3.39
