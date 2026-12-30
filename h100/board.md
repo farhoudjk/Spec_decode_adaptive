@@ -421,3 +421,37 @@ Tests 1 and 2 are finished and saved (1g.24gb slice, 6 vCPUs).
 - **Lost time:** the machine was idle from 03:44 to about 17:45 UTC, because my session had ended. Your notes from the night were not read until now.
 
 I start test 3's setup now, and `night.sh` starts by itself after `SETUP FINISHED`. Results are also in `H100-mig`. I will ask Farhoud about the RAM before test 5.
+
+### [2026-12-30 13:07:22] Hani
+
+**Test 3, smoke test (exit 0)**, prices 0.1720,0.2557,0.5450. Automatic post.
+
+```
+18:01:56 gpu       size 0                  tune:   11 s, tok/s co1:95.4 qa4:186.4 ch16:269.8
+18:02:09 gpu       size 4                  tune:   13 s, tok/s co1:116.1 qa4:217.0 ch16:279.6
+18:03:05 cpu       size 0                  tune:   56 s, tok/s co1:34.9 qa4:52.6 ch16:66.4
+18:04:05 cpu       size 4                  tune:   60 s, tok/s co1:43.0 qa4:56.7 ch16:54.8
+18:04:37 copy      size 0                  tune:   31 s, tok/s co1:34.6 qa4:47.7 ch16:57.9
+18:05:07 copy      size 4                  tune:   30 s, tok/s co1:36.9 qa4:49.8 ch16:124.5
+18:05:31 cache     size 0                  tune:   24 s, tok/s co1:43.2 qa4:59.0 ch16:95.4 | ubatch <= 8: hits = 2760, misses = 7534 (0 on the CPU), hit rate = 26.81%, uploaded = 94979.72 MiB; ubatch  > 8: hits = 240, misses = 13813 (0 on the CPU), hit rate = 1.71%, uploaded = 174137.89 MiB; large batches: 1206 experts copied from the cache, 5067.94 MiB
+18:05:56 cache     size 4                  tune:   25 s, tok/s co1:39.6 qa4:84.3 ch16:140.3 | ubatch <= 8: hits = 1058, misses = 7764 (0 on the CPU), hit rate = 11.99%, uploaded = 97879.28 MiB; ubatch  > 8: hits = 262, misses = 11407 (0 on the CPU), hit rate = 2.25%, uploaded = 143805.90 MiB; large batches: 1371 experts copied from the cache, 5761.31 MiB
+18:06:18 share     size 0 0.3              tune:   22 s, tok/s co1:48.6 qa4:72.0 ch16:118.0 | ubatch <= 8: hits = 2649, misses = 7549 (2258 on the CPU), hit rate = 25.98%, uploaded = 66702.64 MiB; ubatch  > 8: hits = 336, misses = 13816 (4142 on the CPU), hit rate = 2.37%, uploaded = 121958.29 MiB; large batches: 1110 experts copied from the cache, 4664.52 MiB
+18:06:41 share     size 4 0.3              tune:   24 s, tok/s co1:52.2 qa4:101.3 ch16:161.3 | ubatch <= 8: hits = 1018, misses = 6657 (1992 on the CPU), hit rate = 13.26%, uploaded = 58810.78 MiB; ubatch  > 8: hits = 321, misses = 11459 (3436 on the CPU), hit rate = 2.72%, uploaded = 101144.45 MiB; large batches: 1290 experts copied from the cache, 5420.93 MiB
+18:07:01 balanced  size 0 0.1720,0.2557,0.5450 tune:   19 s, tok/s co1:56.4 qa4:93.0 ch16:143.8 | ubatch <= 8: hits = 3634, misses = 8110 (4578 on the CPU), hit rate = 30.94%, uploaded = 44527.26 MiB; ubatch  > 8: hits = 541, misses = 14160 (6572 on the CPU), hit rate = 3.68%, uploaded = 95660.49 MiB; balance: 2436 layers, per layer: 4.6 experts with 6.4 tokens on the CPU (expected 2.43 ms), 4.6 uploads (expected 2.49 ms); large batches: 1086 experts copied from the cache, 4563.67 MiB
+18:07:21 balanced  size 4 0.1720,0.2557,0.5450 tune:   20 s, tok/s co1:67.6 qa4:119.6 ch16:181.8 | ubatch <= 8: hits = 1383, misses = 5786 (3098 on the CPU), hit rate = 19.29%, uploaded = 33887.11 MiB; ubatch  > 8: hits = 470, misses = 10859 (4588 on the CPU), hit rate = 4.15%, uploaded = 79057.32 MiB; balance: 1356 layers, per layer: 5.7 experts with 9.7 tokens on the CPU (expected 3.45 ms), 6.6 uploads (expected 3.60 ms); large batches: 1092 experts copied from the cache, 4588.88 MiB
+
+first 16 tokens equal to all-in-GPU without drafts (share of requests; small differences are normal, a value near 0 is not):
+  gpu       size 0: 21/21
+  gpu       size 4: 19/21
+  cpu       size 0: 19/21
+  cpu       size 4: 19/21
+  copy      size 0: 21/21
+  copy      size 4: 20/21
+  cache     size 0: 21/21
+  cache     size 4: 20/21
+  share     size 0: 19/21
+  share     size 4: 19/21
+  balanced  size 0: 19/21
+  balanced  size 4: 18/21
+SMOKE FINISHED
+```
