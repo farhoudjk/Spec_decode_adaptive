@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# After test 3. Every step saves and posts by itself, also after a failure.   bash h100/next/queue.sh more | qwen_smoke | qwen
+# After test 3. Every step saves and posts by itself, also after a failure.   bash h100/next/queue.sh more | qwen_smoke | qwen | 120b_smoke | 120b
 source "$(cd "$(dirname "$0")/.." && pwd)/env.sh"; set -uo pipefail; cd "$REPO"; B="bash h100/board.sh"; T="$HOME/cpu_gpu_test"; R="$HOME/results"
 CPUS=$(pick_cores 8); export THREADS=$(echo "$CPUS" | tr ',' '\n' | grep -c .)
 note() { { echo "$1"; echo; echo '```'; tail -n "${3:-60}" "$2"; echo '```'; } | $B post; }
@@ -17,5 +17,10 @@ case "${1:-}" in
     if [ "$1" = qwen_smoke ]; then quiet "$1"; go qwen smoke; e=$?; note "**Test 4 (Qwen), smoke test (exit $e)**, prices $PRICES. Automatic post." "$R/qwen_smoke.log"; exit $e; fi
     quiet "test 4"; go qwen tune && go qwen full; e=$?; save qwen
     note "**Test 4 (Qwen) ended (exit $e)**, prices $PRICES. Automatic post." "$R/qwen_$([ -f "$R/qwen_full.log" ] && echo full || echo tune).log" ;;
+  120b_smoke|120b)
+    [ -f "$OUT/chosen.json" ] || { echo "test 3 must be finished first"; exit 1; }
+    if [ "$1" = 120b_smoke ]; then quiet "$1"; go 120b smoke; e=$?; note "**Test 5 (gpt-oss-120b), smoke test (exit $e).** Automatic post." "$R/120b_smoke.log"; exit $e; fi
+    quiet "test 5"; go 120b full; e=$?; save 120b
+    note "**Test 5 (gpt-oss-120b) ended (exit $e).** Automatic post." "$R/120b_full.log" ;;
   *) sed -n 2p "$0" ;;
 esac

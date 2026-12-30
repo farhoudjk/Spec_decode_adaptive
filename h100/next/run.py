@@ -1,5 +1,5 @@
-"""Tests 3b and 4: the same program as test 3 (h100/test3/run.py, unchanged) with other settings. Rules: RULES.md
-python3 run.py 20b_6 | 20b_12 | 20b_24 | 20b_32users | qwen   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
+"""Tests 3b, 3c, 4 and 5: the same program as test 3 (h100/test3/run.py, unchanged) with other settings. Rules: RULES.md
+python3 run.py 20b_6 | 20b_12 | 20b_24 | 20b_32users | qwen | 120b   smoke | tune | full | report        (LLAMA_SERVER, GGUF, OUT as in test 3; results go to OUT/<setting>)"""
 import importlib.util
 import json
 import os
@@ -15,7 +15,8 @@ spec.loader.exec_module(t)
 # setting: model file, draft file, expert layers in RAM, cache in MiB (a sixth of the experts in RAM, as in test 3), ways, sizes, requests
 FEW, ALL = ("cpu", "copy", "share", "balanced"), t.WAYS
 SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4), (1, 4, 16)),
-       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16))}
+       "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16)),
+       "120b": ("gpt-oss-120b", "eagle3-120b", 32, 6000, ALL[1:], (0, 2, 4), (1, 4, 16))}
 NAME, WHAT = sys.argv[1], sys.argv[2]
 MODEL, DRAFT, LAYERS, CACHE, WAYS, SIZES, REQS = SET[NAME]
 TEST3, OUT = t.OUT, f"{t.OUT}/{NAME}"
@@ -48,6 +49,23 @@ def command(*a):
 
 
 t.command = command
+if NAME == "120b":           # 63 GB are read from the disk at every start
+    _sleep, _range = time.sleep, range
+    t.range = lambda *a: _range(7200) if a == (1200,) else _range(*a)
+
+
+def smoke_120b():
+    """the first ways of test 5 start, fit into both memories, and write the same text as the CPU"""
+    path = f"{OUT}/raw.smoke.jsonl"
+    if os.path.exists(path):
+        os.remove(path)
+    best, ref = json.load(open(f"{OUT}/chosen.json")), None
+    for way, size in (("cpu", 0), ("cpu", 4), ("copy", 4), ("cache", 4), ("share", 4), ("balanced", 0), ("balanced", 4)):
+        rows = t.server_run(way, size, best.get(way), best["threads"], "tune", [("code", 1, 1), ("chat", 16, 1)], 48, path, f"{OUT}/server_smoke_{way}_{size}.log")
+        out = [o[:16] for x in rows for o in x["out"]]
+        ref = ref or out
+        print(f"          first 16 tokens equal to the CPU without drafts: {sum(a == b for a, b in zip(out, ref))}/{len(ref)}", flush=True)
+    print("SMOKE FINISHED")
 
 
 def report():
@@ -71,6 +89,11 @@ def report():
         print(f"U2  the same drafts help more with balanced ({100 * g('balanced', 32):+.0f}%) than with everything in GPU memory ({100 * g('gpu', 32):+.0f}%), by at least 10 points -> {ok(g('balanced', 32) >= g('gpu', 32) + .1)}")
         other = max(top(w, 32) for w in ("cpu", "copy", "cache"))
         print(f"U3  best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', 32) / other - 1):+.0f}% (at least +10%) -> {ok(top('balanced', 32) / other >= 1.1)}")
+    elif NAME == "120b":
+        print(f"B1  16 requests, 3 drafts against none: cpu {100 * g('cpu', 16):+.0f}% (must lose), balanced {100 * g('balanced', 16):+.0f}% (at least +5%) -> {ok(g('cpu', 16) < 0 and g('balanced', 16) >= .05)}")
+        for n in REQS:
+            other = max(top(w, n) for w in ("cpu", "copy", "cache"))
+            print(f"B2  {n} request(s), best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', n) / other - 1):+.0f}% (at least +10% at every load) -> {ok(top('balanced', n) / other >= 1.1)}")
     elif NAME != "qwen":
         print(f"S   3 drafts against none, mean over the loads {REQS}: cpu {100 * avg('cpu'):+.0f}% (must lose), balanced {100 * avg('balanced'):+.0f}% (at least +10%) -> {ok(avg('cpu') < 0 and avg('balanced') >= .1)}")
     else:
@@ -88,6 +111,6 @@ t.report = report
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     if NAME != "qwen":
-        assert WHAT in ("full", "report"), "the 20b settings use the values chosen in test 3: only full and report"
+        assert WHAT in ("full", "report") or (NAME, WHAT) == ("120b", "smoke"), "the gpt-oss settings use the values chosen in test 3: only full and report"
         shutil.copy(f"{TEST3}/chosen.json", f"{OUT}/chosen.json")
-    {"smoke": t.smoke, "tune": t.tune, "full": t.full, "report": report}[WHAT]()
+    {"smoke": smoke_120b if NAME == "120b" else t.smoke, "tune": t.tune, "full": t.full, "report": report}[WHAT]()

@@ -40,3 +40,14 @@ Question: is there a load where drafts bring nothing with everything in GPU memo
 - **U1.** `balanced`: 3 drafts at least 10% faster than none.
 - **U2.** The gain of 3 drafts is at least 10 percentage points higher with `balanced` than with `gpu`.
 - **U3.** The best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`.
+
+## Test 5: gpt-oss-120b, a model that does not fit
+
+Written on 30 December 2026, 0:45 Toronto time, before any run of this model on this machine and before any result of `tune` or `full` of test 3. Setting `120b`: 32 of 36 expert layers in RAM (about 50 GiB), 4 in GPU memory, a cache of 6000 MiB (about a ninth of the experts in RAM; more does not fit). Five ways (`gpu` is not possible), 0, 1 and 3 drafts, 1, 4 and 16 requests, prompts and parts of test 3. Draft model `lmsys/EAGLE3-gpt-oss-120b-bf16`, as on the A40.
+
+Threads, share and price are the values of test 3 on this machine, nothing is tuned: one expert of the 120b model has the same size as one of the 20b model.
+
+What we expect. This model has 128 experts per layer instead of 32, so the drafted tokens of a step meet on the same experts less often. That makes it harder for drafts, and on the A40 they brought almost nothing for this model with the experts of 12 layers on the CPU. We do not know whether they pay here.
+
+- **B1.** 16 requests: 3 drafts are slower than none with `cpu`, and at least 5% faster than none with `balanced`.
+- **B2.** At each of 1, 4 and 16 requests: the best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`.
