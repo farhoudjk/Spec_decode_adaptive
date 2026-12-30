@@ -1,8 +1,95 @@
+diff --git a/ggml/src/ggml-backend.cpp b/ggml/src/ggml-backend.cpp
+index 2e7e0ed..f2048ce 100644
+--- a/ggml/src/ggml-backend.cpp
++++ b/ggml/src/ggml-backend.cpp
+@@ -2373,17 +2373,43 @@ static void ggml_backend_sched_prefetch_inputs(ggml_backend_sched_t sched, int s
+     }
+ }
+ 
++// test only, GGML_SCHED_TIMES=1: where the time of the layers with a MoE cache goes, printed when the program ends
++// lookup: wait for the device, choose the experts and queue their uploads; cpu_in: wait for the input of the CPU part
++// cpu: compute the CPU part; gpu_after: the device is still busy after the CPU part (it is waited for here, then the split goes on)
++struct ggml_sched_times {
++    bool on = getenv("GGML_SCHED_TIMES") != NULL;
++    int64_t n_lookup = 0, n_cpu = 0, lookup = 0, submit = 0, cpu_in = 0, cpu = 0, gpu_after = 0;
++    ~ggml_sched_times() {
++        if (on && n_lookup > 0) {
++            fprintf(stderr, "sched_times: lookups %lld, CPU parts %lld, ms per layer: lookup %.3f, submit %.3f, cpu_in %.3f, cpu %.3f, gpu_after %.3f\n",
++                (long long) n_lookup, (long long) n_cpu, lookup/1e3/n_lookup, submit/1e3/n_lookup, cpu_in/1e3/n_lookup, cpu/1e3/n_lookup, gpu_after/1e3/n_lookup);
++        }
++    }
++};
++static ggml_sched_times g_sched_times;
++
+ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t sched) {
+     GGML_ASSERT(sched);
+     struct ggml_backend_sched_split * splits = sched->splits;
+ 
+     int prev_backend_id = -1;
+ 
++    ggml_sched_times & times = g_sched_times;
++    bool after_lookup = false; // the previous split looked up the MoE cache
++    bool after_cpu    = false; // the previous split computed the CPU part of such a layer
++
+     for (int split_id = 0; split_id < sched->n_splits; split_id++) {
+         struct ggml_backend_sched_split * split = &splits[split_id];
+         int split_backend_id = split->backend_id;
+         ggml_backend_t split_backend = sched->backends[split_backend_id];
+ 
++        if (times.on && after_cpu) {
++            const int64_t t = ggml_time_us();
++            ggml_backend_synchronize(sched->backends[0]);
++            times.gpu_after += ggml_time_us() - t;
++        }
++        const int64_t t_in = times.on ? ggml_time_us() : 0;
++
+         // ensure the previous split's async work has completed before we start
+         // this split, the allocator may have reused buffer regions across splits
+         if (split->n_inputs == 0 && prev_backend_id >= 0 && prev_backend_id != split_backend_id) {
+@@ -2410,18 +2436,38 @@ static enum ggml_status ggml_backend_sched_compute_splits(ggml_backend_sched_t s
+         // after the copies above, which may read host memory reused by the copies of the next split
+         // before the weights, whose copy callback may queue large uploads
+         ggml_backend_sched_prefetch_inputs(sched, split_id);
++        bool is_lookup = false; // times only: the slot map of the MoE cache, a small I32 host weight
++        const int64_t t_1 = times.on ? ggml_time_us() : 0;
+         for (int input_id = 0; input_id < split->n_inputs; input_id++) {
+             struct ggml_tensor * input = split->inputs[input_id].tensor;
+             if (ggml_backend_sched_is_host_weight(input) && ggml_backend_sched_split_input_requires_copy(sched, &split->inputs[input_id])) {
+                 ggml_backend_sched_copy_input(sched, split, input_id);
++                is_lookup = is_lookup || (input->type == GGML_TYPE_I32 && ggml_nbytes(input) <= 4096);
+             }
+         }
++        const int64_t t_2 = times.on ? ggml_time_us() : 0;
+ 
+         if (!sched->callback_eval) {
+             enum ggml_status ec = ggml_backend_graph_compute_async(split_backend, &split->graph);
+             if (ec != GGML_STATUS_SUCCESS) {
+                 return ec;
+             }
++            if (times.on) {
++                const int64_t t_3 = ggml_time_us();
++                if (is_lookup) {
++                    times.n_lookup++;
++                    times.lookup += t_2 - t_1;
++                    times.submit += t_3 - t_2;
++                }
++                const bool on_cpu = ggml_backend_dev_type(ggml_backend_get_device(split_backend)) == GGML_BACKEND_DEVICE_TYPE_CPU;
++                after_cpu = on_cpu && after_lookup;
++                if (after_cpu) {
++                    times.n_cpu++;
++                    times.cpu_in += t_1 - t_in;
++                    times.cpu    += t_3 - t_2;
++                }
++                after_lookup = is_lookup;
++            }
+         } else {
+             // similar to ggml_backend_compare_graph_backend
+             for (int j0 = 0; j0 < split->graph.n_nodes; j0++) {
 diff --git a/src/llama-moe-cache.cpp b/src/llama-moe-cache.cpp
-index 20d6ce0..da3ea48 100644
+index 20d6ce0..9ce614d 100644
 --- a/src/llama-moe-cache.cpp
 +++ b/src/llama-moe-cache.cpp
-@@ -244,6 +244,48 @@ struct moe_cache_lru {
+@@ -244,6 +244,59 @@ struct moe_cache_lru {
          int32_t slot;
      };
  
@@ -45,13 +132,24 @@ index 20d6ce0..da3ea48 100644
 +                best    = i;
 +            }
 +        }
++        for (size_t i = 0; i < misses.size(); ++i) {
++            if (i < best) {
++                sum_cpu_ms += balance.cpu_expert + balance.cpu_token*n_tok[misses[i]];
++                sum_cpu_tokens += n_tok[misses[i]];
++            }
++        }
++        sum_cpu    += best;
++        sum_upload += misses.size() - best;
++        n_balanced++;
 +        return best;
 +    }
++    double sum_cpu_ms = 0.0;
++    size_t sum_cpu = 0, sum_cpu_tokens = 0, sum_upload = 0, n_balanced = 0;
 +
      // give a slot to each expert selected by ids (n_tokens tokens) in layer il
      // n_cpu(n) of the n misses are left to the CPU and read a zero slot on the device, they are not cached
      // a zero slot is used at most once per token, a miss that does not get one is cached instead
-@@ -288,13 +330,16 @@ struct moe_cache_lru {
+@@ -288,13 +341,16 @@ struct moe_cache_lru {
  
          // the misses with the lowest CRF are left to the CPU, a miss that keeps being used gains CRF and enters the cache
          // all misses are used at the same clock, so their CRF compare without decay
@@ -74,7 +172,7 @@ index 20d6ce0..da3ea48 100644
              GGML_ASSERT((size_t) n_tokens*n_used == n_ids);
              token_zero.assign(n_tokens, 0);
              size_t n_keep = n_c;
-@@ -1098,7 +1143,7 @@ struct llama_moe_cache::impl {
+@@ -1098,7 +1154,7 @@ struct llama_moe_cache::impl {
          size_t bytes  = 0;
      };
  
@@ -83,3 +181,17 @@ index 20d6ce0..da3ea48 100644
  
      // tokens per ubatch that look up and fill the cache within the graph (see build_lookup)
      static constexpr int64_t max_in_graph = 8;
+@@ -2978,6 +3034,13 @@ struct llama_moe_cache::impl {
+         };
+         log("ubatch <= 8", stats_small);
+         log("ubatch  > 8", stats_large);
++        for (const group & g : groups) {
++            if (g.lru.n_balanced > 0) {
++                const double n = g.lru.n_balanced;
++                LLAMA_LOG_INFO("llama_moe_cache: balance: %zu layers, per layer: %.1f experts with %.1f tokens on the CPU (expected %.2f ms), %.1f uploads (expected %.2f ms)\n",
++                    g.lru.n_balanced, g.lru.sum_cpu/n, g.lru.sum_cpu_tokens/n, g.lru.sum_cpu_ms/n, g.lru.sum_upload/n, g.lru.balance.upload*g.lru.sum_upload/n);
++            }
++        }
+         if (stats_copy.hits > 0) {
+             LLAMA_LOG_INFO("llama_moe_cache: large batches: %zu experts copied from the cache, %.2f MiB\n", stats_copy.hits, stats_copy.bytes/1024.0/1024.0);
+         }

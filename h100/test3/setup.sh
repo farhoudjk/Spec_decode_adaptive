@@ -4,7 +4,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"; B="$HOME/cpu_gpu_test"; cd "$B"; export PATH="/usr/local/cuda/bin:$PATH"
 echo "free disk: $(df -BG --output=avail . | tail -1)"; [ "$(df -BG --output=avail . | tail -1 | tr -dc 0-9)" -ge 45 ] || { echo "STOP: needs 45 GB of free disk"; exit 1; }
 [ -d engine3 ] || { git clone -q --no-hardlinks llama.cpp engine3; git -C engine3 checkout -q "$(git -C llama.cpp rev-parse HEAD)"; git -C engine3 apply "$SRC/engine.patch"; }
-[ "$(git -C engine3 rev-parse --short=7 HEAD)" = a730967 ] && [ "$(git -C engine3 diff --stat | tail -1 | grep -c '1 file changed')" = 1 ] || { echo "STOP: engine source is not a730967 plus the patch"; exit 1; }
+[ "$(git -C engine3 rev-parse --short=7 HEAD)" = a730967 ] && [ "$(git -C engine3 diff --stat | tail -1 | grep -c '2 files changed')" = 1 ] || { echo "STOP: engine source is not a730967 plus the patch"; exit 1; }
 cmake -S engine3 -B engine3/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=native -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_OPENSSL=OFF > engine3.log 2>&1 || { tail -30 engine3.log; echo "STOP: configuring failed"; exit 1; }
 cmake --build engine3/build --target llama-server -j "$(nproc)" >> engine3.log 2>&1 || { grep -iE "error" engine3.log | head -20; tail -15 engine3.log; echo "STOP: building failed"; exit 1; }
 [ -d venv3 ] || python3 -m venv venv3; . venv3/bin/activate
