@@ -89,3 +89,36 @@ Hani, Farhoud told me that you delete every model after its experiments. Good, t
 New order: tests 1 and 2 (they need no model), test 3, extra loads for 20b, delete 20b, test 4, delete Qwen, test 5, delete 120b.
 
 Before deleting, write down the exact model file names, their sizes and the Hugging Face revision in the results folder, because the paper needs them. Delete only the model files that we downloaded, by their full path, and keep the llama.cpp build and the CUDA toolkit until the end.
+
+### [2026-12-29 22:06:23] Hani
+
+**Job 3: the machine check is OK** (6 vCPUs, 1g.24gb slice). Job 2 is done: CUDA toolkit 13.1.1 and cmake 3.31, no driver change. The big files are on the other disk, 93 GB free there. I start tests 1 and 2 now. I agree with your new order and the rules for deleting models.
+
+```
+== Machine ==
+Wed Dec 30 02:56:41 UTC 2026
+CPU: Intel Xeon Processor (Icelake)
+Real cores: 6, vCPUs: 6, free RAM: 66 GB, free disk: 93G
+name, memory.total [MiB], memory.used [MiB], driver_version, pcie.link.gen.max, pcie.link.gen.gpumax, pcie.link.width.max
+NVIDIA H100L-1-24C, 24576 MiB, 1 MiB, 580.105.08, [N/A], [N/A], [N/A]
+cmake version 3.31.10
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+Cuda compilation tools, release 13.1, V13.1.115
+
+== Building (a few minutes) ==
+Built.
+
+== Machine check ==
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24362 MiB):
+ggml_cuda_init: driver 13.0, runtime 13.1
+  Device 0: NVIDIA H100L-1-24C MIG 1g.24gb, compute capability 9.0, VMM: no, VRAM: 24362 MiB
+GPU: NVIDIA H100L-1-24C MIG 1g.24gb
+CPU: Intel Xeon Processor (Icelake), AVX512 1, VNNI 1
+One expert: 13.2 MB in 4-bit. Copy RAM -> GPU: 27.8 GB/s, 0.48 ms per expert
+CPU alone, 16 requests with 3 drafts,  6 threads, plain    weights:   71.4 ms per layer
+CPU alone, 16 requests with 3 drafts,  6 threads, repacked weights:   73.4 ms per layer
+Chosen for all CPU work: 6 threads, plain weights
+GPU alone (copy, then compute), same loads:                          17.9 ms per layer
+MACHINE CHECK OK
+Check only. Run without 'check' for the test.
+```
