@@ -33,3 +33,12 @@ The patch does two things: it lets the cache work up to 128 tokens per step (the
 - **R4.** 16 requests, 3 drafts: `balanced` is at least 5% faster than `share`.
 
 R1 and R2 are the main question. R4 only says whether the better border matters in a whole model. The two machines are judged separately. Every failed rule is reported.
+
+## Changes before any counted run (30 December 2026, 0:00 Toronto time)
+
+Only a short trial and a timing check had run on the L4, nothing of `tune` or `full` on either machine. **The rules R1 to R4 and their pass marks stay as they are.**
+
+1. **Engine fix.** The timing check showed that CPU and GPU did not work at the same time. gpt-oss experts have bias tensors, and `--n-cpu-moe` keeps them in RAM. So the GPU part of a layer went back to the CPU for each bias, waited there for all uploads, and the CPU's experts started only afterwards. The patch now puts a copy of these biases on the GPU (`LLAMA_MOE_CACHE_BIAS=0` turns it off). `cache`, `share` and `balanced` all get this fix; `cpu` and `copy` are the unchanged engine. With a tiny random gpt-oss model and a simulated device, the tokens are the same with and without it.
+2. **Slow phases.** On the L4, some loads of the trial were 1.5 to 4 times slower than in a repeat, for an unknown reason. So `full` now runs everything twice, in another order and hours apart. Of the two runs of the same load the faster one counts, for all ways alike. The report shows how much the two differ.
+3. **Tuning.** `balanced` gets a fourth value (2.2 times the measured price per token), so that `share` and `balanced` both have four.
+4. The long runs start only if a check on the real GPU shows that the CPU part now runs while the GPU works (`diag.py` says GO). The check compares only the old and the new engine.

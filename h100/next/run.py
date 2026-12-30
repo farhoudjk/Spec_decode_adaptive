@@ -39,7 +39,8 @@ t.command = command
 
 
 def report():
-    rows = t.load("full")
+    every = t.load("full")
+    rows, passes = t.best(every), len({(r["part"], r["rep"]) for r in every})
     parts = sorted({r["part"] for r in rows})
     print(f"\n{NAME}: {MODEL}, {LAYERS} expert layers in RAM, whole model. Parts: {parts}. Values: {json.load(open(OUT + '/chosen.json'))}")
     v = {}
@@ -62,8 +63,8 @@ def report():
         print(f"Q3  16 requests, best size of balanced against the best of cpu, copy and cache: {100 * (top('balanced', 16) / other - 1):+.0f}% (at least +10%) -> {ok(top('balanced', 16) / other >= 1.1)}")
         x = v["balanced", 16, 4] / v["share", 16, 4] - 1
         print(f"Q4  16 requests, 3 drafts: balanced against the tuned fixed share: {100 * x:+.0f}% (at least +5%) -> {ok(x >= .05)}")
-    if len(parts) < 2:
-        print("NOT FINAL: only one of two parts.")
+    if passes < 4:
+        print(f"NOT FINAL: {passes} of 4 passes (two parts, twice).")
 
 
 t.report = report

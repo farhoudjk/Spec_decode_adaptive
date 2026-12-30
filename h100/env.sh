@@ -2,6 +2,7 @@
 # Everything stays in Farhoud's folder: HOME points there, so settings, logins, downloads and results go there too.
 export HOME=/home/ubuntu/farhoud; mkdir -p "$HOME/tmp" "$HOME/results"; unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME PIP_CACHE_DIR HF_HOME
 export TMPDIR="$HOME/tmp" ME=Hani BOARD_BRANCH=h100_test REPO="$HOME/Spec_decode_adaptive"
+[ ! -d "$HOME/cuda/lib64" ] || export LD_LIBRARY_PATH="$HOME/cuda/lib64:${LD_LIBRARY_PATH:-}"
 export PATH="$HOME/.local/bin:$HOME/cuda/bin:$PATH:/usr/local/cuda/bin"
 export LLAMA_SERVER="$HOME/cpu_gpu_test/engine3/build/bin/llama-server" GGUF="$HOME/cpu_gpu_test/gguf" OUT="$HOME/cpu_gpu_test/test3"
 alias tm='tmux -L farhoud'      # own tmux server, apart from the owner's

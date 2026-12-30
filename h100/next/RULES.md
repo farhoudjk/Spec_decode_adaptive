@@ -28,3 +28,5 @@ What we expect. On the A40, 3 drafts gave 2.4 times the tokens per step. With ev
 - **Q4.** 16 requests, 3 drafts: `balanced` is at least 5% faster than `share`.
 
 Q1 and Q2 are the main question. Every failed rule is reported.
+
+**Note, 30 December 2026, before any run of these tests:** the changes 1 and 2 in `h100/test3/RULES.md` (engine fix, every load twice and the faster run counts) hold here too. Qwen has no expert biases, so change 1 does nothing there.

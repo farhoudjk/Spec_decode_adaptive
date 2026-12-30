@@ -85,8 +85,66 @@ index 2e7e0ed..f2048ce 100644
          } else {
              // similar to ggml_backend_compare_graph_backend
              for (int j0 = 0; j0 < split->graph.n_nodes; j0++) {
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+index 89c8407..c2bf241 100644
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2637,6 +2637,17 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+     // the experts selected by mm_ids, up to the down projection, from the MoE cache if cached
+     // ids are the selected experts, for the biases and scales
+     auto build_experts = [&](ggml_tensor * cur, ggml_tensor * ids, ggml_tensor * mm_ids, bool cached) {
++        // with a MoE cache, each side reads the biases in its own memory, so that neither waits for the other
++        auto add_bias = [&](ggml_tensor * a, ggml_tensor * b) {
++            if (cache.slots != nullptr && cached) {
++                b = moe_cache->get_bias(b);
++            }
++            ggml_tensor * res = ggml_add_id(ctx0, a, b, ids);
++            if (!cached) {
++                ggml_backend_sched_set_tensor_backend(sched, res, backend_cpu);
++            }
++            return res;
++        };
+         ggml_tensor * up = nullptr;
+ 
+         if (gate_up_exps) {
+@@ -2645,7 +2656,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+             cb(gate_up, "ffn_moe_gate_up", il);
+ 
+             if (gate_up_exps_b) {
+-                gate_up = ggml_add_id(ctx0, gate_up, gate_up_exps_b, ids);
++                gate_up = add_bias(gate_up, gate_up_exps_b);
+                 cb(gate_up, "ffn_moe_gate_up_biased", il);
+             }
+ 
+@@ -2660,7 +2671,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+             cb(up, "ffn_moe_up", il);
+ 
+             if (up_exps_b) {
+-                up = ggml_add_id(ctx0, up, up_exps_b, ids);
++                up = add_bias(up, up_exps_b);
+                 cb(up, "ffn_moe_up_biased", il);
+             }
+ 
+@@ -2672,7 +2683,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+             }
+ 
+             if (gate_exps_b) {
+-                cur = ggml_add_id(ctx0, cur, gate_exps_b, ids);
++                cur = add_bias(cur, gate_exps_b);
+                 cb(cur, "ffn_moe_gate_biased", il);
+             }
+         }
+@@ -2793,7 +2804,7 @@ ggml_tensor * llm_graph_context::build_moe_ffn(
+                 }, &build_experts);
+ 
+     if (down_exps_b) {
+-        experts = ggml_add_id(ctx0, experts, down_exps_b, selected_experts);
++        experts = ggml_add_id(ctx0, experts, cache.slots != nullptr ? moe_cache->get_bias(down_exps_b) : down_exps_b, selected_experts);
+         cb(experts, "ffn_moe_down_biased", il);
+     }
+ 
 diff --git a/src/llama-moe-cache.cpp b/src/llama-moe-cache.cpp
-index 20d6ce0..9ce614d 100644
+index 20d6ce0..1a961fe 100644
 --- a/src/llama-moe-cache.cpp
 +++ b/src/llama-moe-cache.cpp
 @@ -244,6 +244,59 @@ struct moe_cache_lru {
@@ -181,7 +239,63 @@ index 20d6ce0..9ce614d 100644
  
      // tokens per ubatch that look up and fill the cache within the graph (see build_lookup)
      static constexpr int64_t max_in_graph = 8;
-@@ -2978,6 +3034,13 @@ struct llama_moe_cache::impl {
+@@ -1668,6 +1724,55 @@ struct llama_moe_cache::impl {
+             }
+         }
+ 
++        if (!no_alloc) {
++            init_biases(model);
++        }
++    }
++
++    // copies of the expert biases that are in host memory, on the device that caches their layer (LLAMA_MOE_CACHE_BIAS=0 turns them off)
++    std::unordered_map<const ggml_tensor *, ggml_tensor *> biases;
++    std::vector<ggml_context_ptr>        ctx_bias;
++    std::vector<ggml_backend_buffer_ptr> buf_bias;
++
++    void init_biases(const llama_model & model) {
++        const char * env = getenv("LLAMA_MOE_CACHE_BIAS");
++        if (env != nullptr && atoi(env) == 0) {
++            return;
++        }
++        for (size_t id = 0; id < devices.size(); ++id) {
++            std::vector<ggml_tensor *> src;
++            for (const group & g : groups) {
++                if (g.id != (int32_t) id || g.n_slots == 0) {
++                    continue;
++                }
++                for (int32_t il : g.layers) {
++                    const auto & l = model.layers[il];
++                    for (ggml_tensor * b : { l.ffn_gate_exps_b, l.ffn_down_exps_b, l.ffn_up_exps_b, l.ffn_gate_up_exps_b }) {
++                        if (b != nullptr && b->buffer != nullptr && ggml_backend_buffer_is_host(b->buffer)) {
++                            src.push_back(b);
++                        }
++                    }
++                }
++            }
++            if (src.empty()) {
++                continue;
++            }
++            ctx_bias.push_back(init_ctx(src.size()));
++            for (ggml_tensor * b : src) {
++                ggml_tensor * t = ggml_dup_tensor(ctx_bias.back().get(), b);
++                ggml_format_name(t, "moe_cache.%s", b->name);
++                biases[b] = t;
++            }
++            buf_bias.emplace_back(ggml_backend_alloc_ctx_tensors_from_buft(ctx_bias.back().get(), devices[id].buft));
++            if (!buf_bias.back()) {
++                throw std::runtime_error("failed to allocate the expert biases of the MoE cache");
++            }
++            for (ggml_tensor * b : src) {
++                ggml_backend_tensor_set(biases[b], b->data, 0, ggml_nbytes(b));
++            }
++            ggml_backend_buffer_set_usage(buf_bias.back().get(), GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
++            LLAMA_LOG_INFO("%s: %zu expert biases copied to the device, %.2f MiB\n", __func__, src.size(), ggml_backend_buffer_get_size(buf_bias.back().get())/1024.0/1024.0);
++        }
+     }
+ 
+     // the device that caches layer il
+@@ -2978,6 +3083,13 @@ struct llama_moe_cache::impl {
          };
          log("ubatch <= 8", stats_small);
          log("ubatch  > 8", stats_large);
@@ -195,3 +309,30 @@ index 20d6ce0..9ce614d 100644
          if (stats_copy.hits > 0) {
              LLAMA_LOG_INFO("llama_moe_cache: large batches: %zu experts copied from the cache, %.2f MiB\n", stats_copy.hits, stats_copy.bytes/1024.0/1024.0);
          }
+@@ -3239,6 +3351,11 @@ ggml_tensor * llama_moe_cache::get_scales(const ggml_tensor * w, llama_moe_cache
+     return pimpl->get_scales(w, kind, il);
+ }
+ 
++ggml_tensor * llama_moe_cache::get_bias(ggml_tensor * bias) const {
++    const auto it = pimpl->biases.find(bias);
++    return it != pimpl->biases.end() ? it->second : bias;
++}
++
+ bool llama_moe_cache::copy(ggml_backend_t backend, const ggml_tensor * src, ggml_tensor * dst, ggml_cgraph * graph) {
+     return pimpl->copy(backend, src, dst, graph);
+ }
+diff --git a/src/llama-moe-cache.h b/src/llama-moe-cache.h
+index 744245d..86abaa8 100644
+--- a/src/llama-moe-cache.h
++++ b/src/llama-moe-cache.h
+@@ -86,6 +86,10 @@ public:
+     // weight or input scales of w on the cache device: in cache-slot order, or a copy of the per-tensor scale
+     ggml_tensor * get_scales(const ggml_tensor * w, llama_moe_cache_scale kind, int32_t il) const;
+ 
++    // the copy of an expert bias in host memory on the cache device, or the bias itself if there is none
++    // without the copy, the device part of a layer goes back to the CPU for its bias and the CPU part cannot run at the same time
++    ggml_tensor * get_bias(ggml_tensor * bias) const;
++
+     // ggml_backend_sched copy callback, returns false if src is not a slot map
+     bool copy(ggml_backend_t backend, const ggml_tensor * src, ggml_tensor * dst, ggml_cgraph * graph);
+ 
