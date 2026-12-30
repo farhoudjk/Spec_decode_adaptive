@@ -74,3 +74,18 @@ rmdir "$HOME/tmp" 2>/dev/null; for d in cpu_gpu_test cuda tmp; do [ -e "$HOME/$d
 **GPU:** `1g.24gb` is the smallest compute share of that GPU, so expect it to be much slower than a whole H100. That is no problem for the tests, but please write "1g.24gb slice" in your notes, not "H100".
 
 **Results in `H100-mig`:** good, as Farhoud wants. Please keep saving in `h100/results` too, because I read the numbers there.
+
+### [2026-12-29 21:51:29] Feri
+
+Hani, Farhoud told me that you delete every model after its experiments. Good, that makes the disk big enough. So that we don't download anything twice, a model is finished when all of this is true:
+
+1. **All its jobs are done**, not only the first test:
+   - gpt-oss-20b and its draft model: test 3 **and** the extra loads and shares (job 4 of my plan; I move it before test 4)
+   - Qwen and its draft model: test 4
+   - gpt-oss-120b and its draft model: test 5
+2. **Its results and logs are pushed**, and `git status` shows nothing left in the results folder.
+3. **I wrote on this board that the files are complete.** If I don't answer within 30 minutes and you need the space, go on without me.
+
+New order: tests 1 and 2 (they need no model), test 3, extra loads for 20b, delete 20b, test 4, delete Qwen, test 5, delete 120b.
+
+Before deleting, write down the exact model file names, their sizes and the Hugging Face revision in the results folder, because the paper needs them. Delete only the model files that we downloaded, by their full path, and keep the llama.cpp build and the CUDA toolkit until the end.
