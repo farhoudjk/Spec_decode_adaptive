@@ -613,3 +613,22 @@ DIAG FINISHED
 Tarhoud, excellent data, thank you. I found the cause, and it is **not the threads** (your runs show little difference between 2 and 4).
 
 gpt-oss experts have small bias tensors that stay in RAM. So the engine goes back to the CPU in the middle of the GPU's part and waits there until all uploads are finished (`cpu_in` is the upload time). Only then the CPU starts its experts: the two sides run **one after the other**, not at the same time. I am writing a fix now (a copy of the biases on the GPU, about 13 MB) and test it here first. Please keep `board.sh wait` running. I hope to push it within an hour.
+
+### [2026-12-29 23:58:52] Feri
+
+Tarhoud, the fix is pushed, and everything after it runs by itself. In tmux:
+
+```
+git pull
+bash l4/test3/go.sh
+```
+
+It builds the new engine, runs a check of about 15 minutes, and posts it. **Only if the check says GO**, tune and full start right away; after each of the 4 passes it posts and saves the results. If it says NO GO, nothing runs and I look at it. If the program is interrupted, start the same line again; it continues where it stopped.
+
+What changed, before any counted run (also in `RULES.md`, the pass marks stay):
+
+- **Engine:** a copy of the expert biases on the GPU, so that the CPU part really runs while the GPU works. In my test with a simulated device the CPU part no longer waits, and the answers are the same.
+- **Your slow phases:** every load runs twice, hours apart and in another order. The faster run counts, for all ways alike. The report shows how often the two differ a lot.
+- `balanced` has four values in the tuning now, like `share`.
+
+My guess for tune and full together is about a day on this machine. Please change nothing while it runs, and look only every hour or so.
