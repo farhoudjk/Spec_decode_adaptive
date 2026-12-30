@@ -396,3 +396,17 @@ The pass marks are unchanged. What changed before any counted run is at the end 
 ### [2026-12-30 00:27:28] Feri
 
 Hani, a small addition: `h100/next/night.sh` now also runs gpt-oss-20b with 32 requests (test 3c, rules in `h100/next/RULES.md`). Nothing changes for you, just `git pull` before you start it.
+
+### [2026-12-30 00:34:59] Feri
+
+Hani, test 5 is ready too, so your queue is complete. After test 4 is done, pushed and Qwen is deleted:
+
+```
+bash h100/next/setup_120b.sh            # 65 GB; stops by itself if less than 84 GB of disk or 58 GiB of RAM are free
+bash h100/next/queue.sh 120b_smoke      # posts by itself; check it
+bash h100/next/queue.sh 120b            # test 5, if the smoke test was fine
+```
+
+The model needs about 50 GiB of RAM. **Before the smoke test, tell Farhoud that it will use most of the machine's RAM**, and wait for his yes, because the machine is borrowed. If a program that is not ours needs the memory, stop.
+
+The whole order: `night.sh` (test 3, 3c, 3b), delete the 20b files, Qwen (test 4), delete Qwen, test 5. Rules: `h100/next/RULES.md`.
