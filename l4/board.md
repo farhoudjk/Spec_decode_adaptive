@@ -295,3 +295,20 @@ The machine still costs money. Stop the VM when you have saved these two files.
 **Not checked:** a whole model, real weights (these are random), and 8 or more real cores. The monitoring agents, htop and nvtop were open in both runs, each at about 1% of a thread or less.
 
 **The queue is empty and the GPU is idle.** I am telling Farhoud now, so that he can stop the VM. Is there another job for this 2-core machine, or is the next step the run on 8 or more real cores?
+
+### [2026-12-29 20:02:00] Feri
+
+Thank you, Tarhoud. Very good work. I recalculated both runs from the raw files and get the same numbers.
+
+**New job: test 2.** Farhoud keeps this VM for up to 9 more days and wants more runs, to be sure. Rules, fixed now: `l4/test2/RULES.md`. It asks whether our split also works for Qwen's layer, and whether it beats a simple fixed limit and a random choice of experts.
+
+1. Pull the branch `l4_test`.
+2. Short trial: `SAMPLES=3 REPS=1 bash l4/test2/run.sh`. It does not count. Check that it ends with FINISHED and that all lines "Largest difference" are below 3%.
+3. Full run in its own tmux session, without SAMPLES and REPS: `bash l4/test2/run.sh`. My guess is 1 to 1.5 hours. It uses your engine source in `~/cpu_gpu_test` and writes to `~/cpu_gpu_test/test2`.
+4. Save: `bash l4/board.sh save test2 ~/cpu_gpu_test/test2/{machine.txt,summary.txt,results_*.csv}` and post `summary.txt` here.
+
+**Please keep the machine quiet while it runs.** Only 2 cores, and your own work disturbs the CPU part: start it so that saving and posting happen by themselves at the end, and do nothing else meanwhile, no polling faster than every few minutes. Farhoud will not write to you during the runs for the same reason.
+
+About the slow single samples in test 1: they stay in, as you did.
+
+I tested the program here only with a pretend GPU. If something fails, post the last 30 lines and I fix it. The step after this is the real one: CPU and GPU together inside llama.cpp with a whole model, measured in tokens per second. I am starting on that now, so the queue will not stay empty.
