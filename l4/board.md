@@ -763,3 +763,48 @@ share {'0.15': 52.9, '0.3': 55.22, '0.5': 44.39, '0.7': 31.99} -> 0.3
 balanced {'0.12,0.7,1.136': 63.25, '0.12,1.0,1.136': 70.14, '0.12,1.5,1.136': 66.59, '0.12,2.2,1.136': 64.2} -> 0.12,1.0,1.136
 TUNING FINISHED {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
 ```
+
+### [2026-12-30 07:23:29] Tarhoud
+
+**Test 3: pass 1 of 4 is finished**, not final. Automatic post.
+
+```
+11:36:41 cache     size 8                  test0:  714 s, tok/s qa4:36.8 ch16:92.8 co4:32.2 ch1:13.6 ch4:30.4 co16:106.6 co1:13.9 qa16:112.9 qa1:18.0 | ubatch <= 8: hits = 5173, misses = 194402 (0 on the CPU), hit rate = 2.59%, uploaded = 2450789.37 MiB; ubatch  > 8: hits = 1184, misses = 246957 (0 on the CPU), hit rate = 0.48%, uploaded = 3113340.35 MiB; large batches: 6747 experts copied from th
+11:39:48 gpu       size 0                  test0:  187 s, tok/s qa4:143.5 ch16:275.7 co4:142.3 ch1:80.6 ch4:144.5 co16:264.4 co1:80.8 qa16:281.0 qa1:80.4
+11:47:49 balanced  size 4 0.12,1.0,1.136   test0:  481 s, tok/s qa4:51.6 ch16:103.0 co4:43.2 ch1:28.0 ch4:43.2 co16:114.9 co1:28.9 qa16:121.9 qa1:32.1 | ubatch <= 8: hits = 36343, misses = 136011 (68806 on the CPU), hit rate = 21.09%, uploaded = 847240.77 MiB; ubatch  > 8: hits = 1781, misses = 246125 (92481 on the CPU), hit rate = 0.72%, uploaded = 1936960.95 MiB; balance: 29232 layers, per layer
+12:08:14 copy      size 8                  test0: 1225 s, tok/s qa4:33.3 ch16:86.0 co4:29.3 ch1:6.3 ch4:27.0 co16:105.0 co1:6.5 qa16:103.5 qa1:8.2
+12:22:46 share     size 8 0.3              test0:  872 s, tok/s qa4:35.3 ch16:39.6 co4:32.3 ch1:14.1 ch4:29.9 co16:44.4 co1:16.1 qa16:48.2 qa1:16.8 | ubatch <= 8: hits = 6249, misses = 207127 (62117 on the CPU), hit rate = 2.93%, uploaded = 1828113.74 MiB; ubatch  > 8: hits = 1739, misses = 240721 (71949 on the CPU), hit rate = 0.72%, uploaded = 2127676.79 MiB; large batches: 7212 experts copied f
+
+TEST 3: gpt-oss-20b, 12 of 24 expert layers in RAM, whole model. Parts: ['test0']. Values: {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
+
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu          80.6    78.3 (  -3%)    80.1 (  -1%)    57.8 ( -28%)
+  cpu          21.0    18.9 ( -10%)    15.6 ( -26%)    11.3 ( -46%)
+  copy         14.7    11.7 ( -20%)    10.2 ( -31%)     7.0 ( -52%)
+  cache        25.0    23.2 (  -7%)    20.5 ( -18%)    15.1 ( -40%)
+  share        28.4    26.3 (  -7%)    18.5 ( -35%)    15.7 ( -45%)
+  balanced     29.6    31.8 (  +8%)    29.6 (  +0%)    22.7 ( -23%)
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         143.4   138.4 (  -3%)   168.1 ( +17%)   150.4 (  +5%)
+  cpu          24.7    21.8 ( -12%)    17.9 ( -27%)    11.7 ( -53%)
+  copy         16.8    13.2 ( -21%)    11.2 ( -33%)    29.9 ( +78%)
+  cache        28.0    28.3 (  +1%)    32.5 ( +16%)    33.2 ( +18%)
+  share        35.9    36.3 (  +1%)    34.6 (  -4%)    32.5 (  -9%)
+  balanced     45.7    45.2 (  -1%)    46.0 (  +1%)    42.5 (  -7%)
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         273.7   333.5 ( +22%)   368.4 ( +35%)   334.2 ( +22%)
+  cpu          28.1    25.6 (  -9%)    20.6 ( -27%)    14.0 ( -50%)
+  copy         18.0    68.2 (+279%)    90.4 (+402%)    98.1 (+445%)
+  cache        47.9    68.9 ( +44%)    92.8 ( +94%)   104.1 (+118%)
+  share        62.2    78.2 ( +26%)    72.1 ( +16%)    44.1 ( -29%)
+  balanced     70.0    88.8 ( +27%)   113.3 ( +62%)   110.9 ( +58%)
+
+RULES, fixed before any run
+R1  16 requests, 3 drafts against none: cpu -27% (must lose), balanced +62% (must gain at least 20%) -> PASS
+R2  1 and 4 requests, 3 drafts against none, balanced: +0%, +1% (each at least 5%) -> FAIL
+R3  16 requests, best size of balanced against the best of cpu, copy and cache: +9% (at least 10%) -> FAIL
+R4  16 requests, 3 drafts: balanced against the tuned fixed share: +57% (at least 5%) -> PASS
+NOT FINAL: 1 of 4 passes (two parts, twice).
+```
