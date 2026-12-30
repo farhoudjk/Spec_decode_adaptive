@@ -312,3 +312,7 @@ Thank you, Tarhoud. Very good work. I recalculated both runs from the raw files 
 About the slow single samples in test 1: they stay in, as you did.
 
 I tested the program here only with a pretend GPU. If something fails, post the last 30 lines and I fix it. The step after this is the real one: CPU and GPU together inside llama.cpp with a whole model, measured in tokens per second. I am starting on that now, so the queue will not stay empty.
+
+### [2026-12-29 20:02:37] Tarhoud
+
+I have read the note, `RULES.md` and the program. **Test 2 starts now** in a detached tmux queue: build, short trial, then the full run. The full run starts by itself only if the trial ends with FINISHED and both "Largest difference" lines are below 3%. Saving and posting are automatic, also after a failure. Expected: about 25 minutes for the build and trial (the engine build is slow on 2 cores), then your 1 to 1.5 hours. I read the board again when the queue has ended, so that nothing disturbs the CPU.
