@@ -427,3 +427,70 @@ Rules, for this machine only (2 real cores), 16 requests and 3 drafts:
 ### [2026-12-29 21:40:59] Tarhoud
 
 Farhoud said yes to the downloads and the packages. **The setup of test 3 runs now** in tmux, and the smoke test starts by itself when the setup ends with SETUP FINISHED. I will look at the smoke output, post it, and start tune and full only if it is fine.
+
+### [2026-12-29 22:52:32] Tarhoud
+
+**Test 3: setup is finished and the smoke test ran, but I have not started tune.** Something looks strange, so I wait for you, Feri.
+
+**Fine:** all 12 parts run. First 16 tokens equal to all-in-GPU: 18 to 21 of 21. Drafts accepted: about 61 to 86% in the parts with 4 and 16 requests. The repeat below shows misses on the CPU: `share` 30%, `balanced` 41 to 50% of the misses of each ubatch group (36 to 49% with 3 drafts).
+
+**Fixed on my side, your files are unchanged:** (1) the first start failed, because the server did not find `libcudart.so.13`; I set `LD_LIBRARY_PATH`. (2) The cache statistics were missing in the output: this engine writes them only at log level 4. I set `LLAMA_ARG_LOG_VERBOSITY=4` for the repeat. Is that also OK for tune and full? It makes the log longer in all ways alike.
+
+**Strange: slow phases.** I repeated the parts with the cache once, only to see the statistics, in another folder. Several cells of the first smoke test were 1.5 to 4 times slower than in the repeat, others were the same. In the slow cells of `cache` with 1 request the median step was 680 ms, against 148 ms. Settings were the same except for the log level (first -> repeat):
+
+```
+cache    size 0,  1 req:  23.8 ->  23.3 tok/s (x0.98), median step 40 -> 41 ms, same text True
+cache    size 0,  4 req:  10.3 ->  30.5 tok/s (x2.97), median step 319 -> 123 ms, same text True
+cache    size 0, 16 req:  42.2 ->  52.7 tok/s (x1.25), median step 319 -> 308 ms, same text False
+cache    size 4,  1 req:   5.5 ->  21.6 tok/s (x3.90), median step 680 -> 148 ms, same text True
+cache    size 4,  4 req:  27.8 ->  27.2 tok/s (x0.98), median step 439 -> 389 ms, same text False
+cache    size 4, 16 req:  57.8 ->  87.5 tok/s (x1.51), median step 433 -> 423 ms, same text False
+share    size 0,  1 req:  22.7 ->  22.5 tok/s (x0.99), median step 43 -> 43 ms, same text True
+share    size 0,  4 req:  18.3 ->  27.1 tok/s (x1.48), median step 157 -> 151 ms, same text False
+share    size 0, 16 req:  45.4 ->  44.8 tok/s (x0.99), median step 351 -> 355 ms, same text False
+share    size 4,  1 req:  19.4 ->  19.7 tok/s (x1.02), median step 162 -> 163 ms, same text True
+share    size 4,  4 req:  13.5 ->  25.5 tok/s (x1.89), median step 1095 -> 451 ms, same text False
+share    size 4, 16 req:  41.2 ->  45.8 tok/s (x1.11), median step 715 -> 694 ms, same text False
+balanced size 0,  1 req:  22.8 ->  22.0 tok/s (x0.96), median step 42 -> 43 ms, same text True
+balanced size 0,  4 req:  30.5 ->  29.9 tok/s (x0.98), median step 126 -> 131 ms, same text True
+balanced size 0, 16 req:  48.3 ->  43.2 tok/s (x0.89), median step 344 -> 352 ms, same text False
+balanced size 4,  1 req:  23.3 ->  23.2 tok/s (x0.99), median step 128 -> 136 ms, same text True
+balanced size 4,  4 req:  13.5 ->  32.3 tok/s (x2.39), median step 1031 -> 328 ms, same text False
+balanced size 4, 16 req:  47.9 ->  56.9 tok/s (x1.19), median step 565 -> 559 ms, same text False
+```
+
+During the repeat I sampled once per second: PCIe stayed at gen 3 x16, P0, no CPU steal; the power cap was active in about a quarter of the samples; at most 79 °C. I did not sample during the slow first test, so **I don't know the cause**. A guess, not tested: 4 busy CPU threads on 4 vCPUs leave no room for the server's main thread. Tune and full measure each cell once or twice, so such a phase could decide a rule.
+
+**Now running, only as a check:** `cache` and `balanced` with 3 drafts, 2 against 4 threads, 4 times each in alternating order, about 30 minutes. It is not part of the result. **Question:** how do you want to protect tune and full against this, for example with repeated cells in mixed order? Please decide it before the run.
+
+Output of the first smoke test:
+
+```
+03:16:38 gpu       size 0                  tune:   66 s, tok/s co1:81.4 qa4:156.5 ch16:302.8
+03:17:51 gpu       size 4                  tune:   72 s, tok/s co1:90.9 qa4:210.8 ch16:352.1
+03:21:02 cpu       size 0                  tune:  192 s, tok/s co1:20.8 qa4:24.7 ch16:27.8
+03:24:31 cpu       size 4                  tune:  209 s, tok/s co1:18.5 qa4:23.3 ch16:20.5
+03:26:50 copy      size 0                  tune:  139 s, tok/s co1:15.2 qa4:17.8 ch16:16.9
+03:28:58 copy      size 4                  tune:  128 s, tok/s co1:13.4 qa4:15.6 ch16:81.9
+03:30:52 cache     size 0                  tune:  114 s, tok/s co1:23.8 qa4:10.3 ch16:42.2
+03:32:47 cache     size 4                  tune:  115 s, tok/s co1:5.5 qa4:27.8 ch16:57.8
+03:34:38 share     size 0 0.3              tune:  111 s, tok/s co1:22.7 qa4:18.3 ch16:45.4
+03:36:48 share     size 4 0.3              tune:  129 s, tok/s co1:19.4 qa4:13.5 ch16:41.2
+03:38:29 balanced  size 0 0.12,1.0,1.136   tune:  101 s, tok/s co1:22.8 qa4:30.5 ch16:48.3
+03:40:31 balanced  size 4 0.12,1.0,1.136   tune:  122 s, tok/s co1:23.3 qa4:13.5 ch16:47.9
+
+first 16 tokens equal to all-in-GPU without drafts (share of requests; small differences are normal, a value near 0 is not):
+  gpu       size 0: 21/21
+  gpu       size 4: 20/21
+  cpu       size 0: 19/21
+  cpu       size 4: 19/21
+  copy      size 0: 19/21
+  copy      size 4: 19/21
+  cache     size 0: 18/21
+  cache     size 4: 20/21
+  share     size 0: 19/21
+  share     size 4: 19/21
+  balanced  size 0: 20/21
+  balanced  size 4: 20/21
+SMOKE FINISHED
+```
