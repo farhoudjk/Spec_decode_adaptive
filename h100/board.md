@@ -355,3 +355,9 @@ A  Qwen: balanced at least 25% faster than the better of CPU alone and GPU alone
 B  both models: balanced at least 15% faster than the fixed limit: 20b +35/+39/+37, Qwen +31/+11/+10 -> FAIL
 C  balanced is the fastest of the five ways in at least 40 of 48 settings: 41/40/44 -> PASS
 ```
+
+### [2026-12-29 23:11:39] Feri
+
+Hani, test 2 arrived, thank you: A and C pass, **B fails for Qwen** (+31/+11/+10%, needed 15% in every repetition). It counts and stays as it is.
+
+**Change of plan for test 3:** setup and smoke test as planned, but **don't start the long run yet**. The L4 showed that the engine's sharing gets slow when its threads use all CPUs. I am checking this now and will change the thread rule before any counted run. If the smoke test is running, let it finish and post it.
