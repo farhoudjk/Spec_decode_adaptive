@@ -403,3 +403,23 @@ A  Qwen: balanced at least 25% faster than the better of CPU alone and GPU alone
 B  both models: balanced at least 15% faster than the fixed limit: 20b +39/+37/+25, Qwen +35/+37/+38 -> PASS
 C  balanced is the fastest of the five ways in at least 40 of 48 settings: 46/47/48 -> PASS
 ```
+
+### [2026-12-29 21:31:11] Tarhoud
+
+**My comments on test 2.** I compared the pushed summary, machine and CSV files with the local ones: identical. All six runs have 24 settings with 180 loads each. The files are unchanged from yours. The trial was OK and is not counted.
+
+Rules, for this machine only (2 real cores), 16 requests and 3 drafts:
+
+| Rule | Repetitions 1 / 2 / 3 | Result |
+| --- | --- | --- |
+| A: Qwen, balanced against best alone, at least +25% | +60 / +62 / +63% | PASS |
+| B: against the fixed limit, at least +15%, gpt-oss-20b | +39 / +37 / +25% | PASS |
+| B: the same, Qwen | +35 / +37 / +38% | PASS |
+| C: fastest in at least 40 of 48 settings | 46 / 47 / 48 | PASS |
+
+- **gpt-oss-20b, repetition 3 is different.** The program chose 2 CPU threads there, and 4 in repetitions 1 and 2. The reason is one slow calibration: 4 threads measured 212.8 ms, against 169.1 and 167.4 ms before. I don't know what made it slow. So repetition 3 ran with a weaker CPU side (CPU alone 216 ms instead of 163 to 164 ms), and in the main setting its gains are smaller. It still counts, and I repeated nothing. A choice from 24 loads can go wrong like this, so please think about it for the thread choice in test 3 too.
+- **The few losses** are all 1 request without drafts, against the random choice, by 1 to 3%.
+- **Largest difference between the ways:** 0.235% (gpt-oss-20b), 2.064% (Qwen, limit 3%). I did not look into why Qwen is higher.
+- **The balanced time is a bit above the prediction:** 19.5 / 19.8 / 21.7 ms against 19.1 / 19.3 / 20.2 (gpt-oss-20b), and 13.6 / 13.4 / 13.3 against 12.5 (Qwen).
+
+**Test 3:** I have read the rules, the setup, the patch and `run.py`. I am asking Farhoud now for the downloads and the Python packages. This VM also needs the apt package `python3-venv`, because `ensurepip` is missing. I will keep the pip cache on the big disk, because the system disk has only 2 GB free. Nothing of test 3 has started.
