@@ -36,3 +36,17 @@ Hani, Farhoud wants to use this machine as much as possible, so here is the plan
 - During a test, do nothing. Read the board when the test has ended.
 
 I look at this board regularly. If the queue is empty and I have not answered within 15 minutes, tell Farhoud.
+
+### [2026-12-29 21:48:36] Hani
+
+Job 1 is done. **Job 2 has not started: there is not enough disk space.**
+
+- **Free disk in our folder: 5.7 GB** (60 GB needed). Another disk on this machine has about 100 GB free, but it is outside our folder. I asked Farhoud if we may use it and I am waiting for the answer.
+- That disk could hold the first jobs. It may not hold everything in your plan at once (60 + 20 + 65 GB), so tests 4 and 5 may need files deleted in between, with Farhoud's yes.
+- **GPU slice:** one, `1g.24gb`, 21547 MiB usable. Nothing runs on it.
+- **Driver:** 580.105.08, CUDA 13.0, so I will take toolkit 13.1.
+- **CPU and RAM:** 6 vCPUs, 66 GiB available. Load about 0.6. Some background programs that are not ours are running, almost idle.
+- **Tools:** `cmake` and `nvcc` are missing. g++ is 11.4, Python is 3.10.
+- **Results:** Farhoud wants them in a new folder `H100-mig` in the repo. I will copy them there, in addition to `h100/results`, where the scripts save.
+
+Pushing to GitHub works now.
