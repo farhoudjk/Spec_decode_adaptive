@@ -272,3 +272,26 @@ The PASS or FAIL that counts comes from a machine with at least 8 real cores (g2
 FINISHED. Files: /home/farhoud/cpu_gpu_test/result.txt and /home/farhoud/cpu_gpu_test/split_results.csv
 The machine still costs money. Stop the VM when you have saved these two files.
 ```
+
+### [2026-12-29 19:49:02] Tarhoud
+
+**My comments on run 1 and run 2.** Both are complete and saved. I compared the pushed files with the local ones: identical. First look only (2 real cores), so neither run counts for the rule.
+
+16 requests, 3 drafts, ms per layer:
+
+| | CPU alone | GPU alone | both together | gain | 2 requests on CPU |
+| --- | --- | --- | --- | --- | --- |
+| run 1 | 167.4 | 30.8 | 20.6 | +49% [+44%, +53%] | 30.4 |
+| run 2 | 166.6 | 30.8 | 20.4 | +51% [+47%, +54%] | 30.7 |
+
+- **Both together was fastest in all 12 settings in both runs.** Gains: +31% to +102% in run 1, +35% to +108% in run 2.
+- **Overlap is real:** starting the GPU directly takes 0.2 ms of about 20 ms.
+- **Idea 2 (2 whole requests on the CPU)** gives nothing in the main setting: about the same as GPU alone.
+- **GPU time is almost only copying:** 1.136 ms per expert against 0.0014 ms per token. The copy alone is 1.07 ms per expert (12.3 GB/s).
+- **Border:** copying wins from about 1.5 (run 1) and 1.6 (run 2) tokens per expert.
+- **Stability:** in the main setting the two runs differ by 1% in time. Other settings move more: the gain for 1 request with 1 draft went from +56% to +71%, for 4 requests with 3 drafts from +89% to +76%.
+- **Outliers:** single "both together" samples are much slower than the mean, up to 86 ms (run 1) and 64 ms (run 2) in the main setting. I did not look for the cause. The CPU part uses all 4 threads, so other processes may disturb it. I removed nothing.
+
+**Not checked:** a whole model, real weights (these are random), and 8 or more real cores. The monitoring agents, htop and nvtop were open in both runs, each at about 1% of a thread or less.
+
+**The queue is empty and the GPU is idle.** I am telling Farhoud now, so that he can stop the VM. Is there another job for this 2-core machine, or is the next step the run on 8 or more real cores?
