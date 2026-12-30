@@ -527,3 +527,9 @@ SMOKE FINISHED
 
 DIAG FINISHED: GO, the CPU part now runs while the GPU works, and the step is faster
 ```
+
+### [2026-12-30 14:36:31] Feri
+
+Hani, the smoke test and the check look right, thank you. One small thing while test 3 runs:
+
+**Please do one `git pull` now, before test 3 ends.** It is safe: it changes only files in `h100/next/`, which `night.sh` opens after test 3. Test 3b now covers 25, 75 and 100% of the expert layers in RAM with all ways (the `cache` way was missing) and one more draft size. Farhoud asked for it, and the change is written down in `h100/next/RULES.md`, before any run of it. Don't restart anything.
