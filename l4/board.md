@@ -650,3 +650,75 @@ Feri, I came to the same cause in parallel, by printing the order of the splits 
 **2 against 4 threads**, 4 repetitions, mean tok/s with 16 requests, old engine: `cache` 86.7 against 84.4, `balanced` 58.5 against 56.2. With 4 requests, `cache` 44.7 against 35.5, and the 4-thread runs vary much more (28 to 41). The raw files are in `l4/results/test3_smoke`.
 
 I have read your changes. **`go.sh` starts now** in tmux. I change nothing while it runs and look only rarely.
+
+### [2026-12-30 00:13:01] Tarhoud
+
+**Test 3: the check says GO.** Tune and full start now. Automatic post.
+
+```
+4 CPUs, 3 drafts, chat prompts of part tune, 64 tokens. ms per layer are means over the layers with a cache.
+
+[0] balanced, 4 threads, 16 request(s), price 0.1200,1.0000,1.1360 old: biases stay in RAM
+05:01:49 balanced  size 4 0.1200,1.0000,1.1360 tune:  100 s, tok/s ch16:59.9 | ubatch <= 8: hits = 1006, misses = 5070 (2435 on the CPU), hit rate = 16.56%, uploaded = 33218.95 MiB; ubatch  > 8: hits = 244, misses = 9729 (3516 on the CPU), hit rate = 2.45%, uploaded = 78326.12 MiB; balance: 1116 layers, per layer: 5.3 experts with 8.0 tokens on the CPU (expected 8.62 ms), 7.9 uploads (expected 9.0
+   median time between steps 550 ms, accepted 632 of 1090
+   balance: 1116 layers, per layer: 5.3 experts with 8.0 tokens on the CPU (expected 8.62 ms), 7.9 uploads (expected 9.01 ms)
+   sched_times: lookups 1116, CPU parts 816, ms per layer: lookup 0.201, submit 0.040, cpu_in 4.078, cpu 0.258, gpu_after 0.003
+
+[1] balanced, 4 threads, 16 request(s), price 0.1200,1.0000,1.1360 
+05:03:16 balanced  size 4 0.1200,1.0000,1.1360 tune:   87 s, tok/s ch16:119.3 | ubatch <= 8: hits = 974, misses = 5346 (2551 on the CPU), hit rate = 15.41%, uploaded = 35236.04 MiB; ubatch  > 8: hits = 182, misses = 9521 (3346 on the CPU), hit rate = 1.88%, uploaded = 77847.06 MiB; balance: 1092 layers, per layer: 5.4 experts with 8.2 tokens on the CPU (expected 8.83 ms), 8.2 uploads (expected 9.3
+   median time between steps 339 ms, accepted 636 of 1086
+   36 expert biases copied to the device, 12.66 MiB
+   balance: 1092 layers, per layer: 5.4 experts with 8.2 tokens on the CPU (expected 8.83 ms), 8.2 uploads (expected 9.33 ms)
+   sched_times: lookups 1092, CPU parts 1092, ms per layer: lookup 0.204, submit 0.078, cpu_in 0.008, cpu 10.533, gpu_after 0.364
+   first 16 tokens equal to run 0: 15/16
+
+[2] balanced, 4 threads, 16 request(s), price 0.1200,1.5000,1.1360 
+05:04:45 balanced  size 4 0.1200,1.5000,1.1360 tune:   89 s, tok/s ch16:103.2 | ubatch <= 8: hits = 690, misses = 4899 (1744 on the CPU), hit rate = 12.35%, uploaded = 39774.49 MiB; ubatch  > 8: hits = 134, misses = 9648 (2832 on the CPU), hit rate = 1.37%, uploaded = 85928.03 MiB; balance: 1044 layers, per layer: 4.4 experts with 6.2 tokens on the CPU (expected 9.87 ms), 9.6 uploads (expected 10.
+   median time between steps 335 ms, accepted 641 of 1071
+   36 expert biases copied to the device, 12.66 MiB
+   balance: 1044 layers, per layer: 4.4 experts with 6.2 tokens on the CPU (expected 9.87 ms), 9.6 uploads (expected 10.85 ms)
+   sched_times: lookups 1044, CPU parts 1044, ms per layer: lookup 0.229, submit 0.070, cpu_in 0.008, cpu 10.074, gpu_after 2.966
+   first 16 tokens equal to run 0: 16/16
+
+[3] cache, 4 threads, 16 request(s), price None 
+05:06:17 cache     size 4                  tune:   91 s, tok/s ch16:92.9 | ubatch <= 8: hits = 481, misses = 4802 (0 on the CPU), hit rate = 9.10%, uploaded = 60537.91 MiB; ubatch  > 8: hits = 82, misses = 9637 (0 on the CPU), hit rate = 0.84%, uploaded = 121491.84 MiB; large batches: 855 experts copied from the cache, 3592.94 MiB
+   median time between steps 428 ms, accepted 639 of 1081
+   36 expert biases copied to the device, 12.66 MiB
+   sched_times: lookups 1008, CPU parts 0, ms per layer: lookup 14.316, submit 0.371, cpu_in 0.000, cpu 0.000, gpu_after 0.000
+   first 16 tokens equal to run 0: 16/16
+
+[4] share, 4 threads, 16 request(s), price 0.3 
+05:07:52 share     size 4 0.3              tune:   96 s, tok/s ch16:75.8 | ubatch <= 8: hits = 585, misses = 5458 (1621 on the CPU), hit rate = 9.68%, uploaded = 48372.34 MiB; ubatch  > 8: hits = 169, misses = 9721 (2923 on the CPU), hit rate = 1.71%, uploaded = 85701.10 MiB; large batches: 819 experts copied from the cache, 3441.66 MiB
+   median time between steps 413 ms, accepted 642 of 1062
+   36 expert biases copied to the device, 12.66 MiB
+   sched_times: lookups 1080, CPU parts 1080, ms per layer: lookup 0.227, submit 0.076, cpu_in 0.008, cpu 16.581, gpu_after 2.139
+   first 16 tokens equal to run 0: 16/16
+
+[5] cache, 4 threads, 4 request(s), price None 
+05:09:13 cache     size 4                  tune:   81 s, tok/s ch4:33.1 | ubatch <= 8: hits = 486, misses = 3752 (0 on the CPU), hit rate = 11.47%, uploaded = 47300.76 MiB; ubatch  > 8: hits = 76, misses = 5261 (0 on the CPU), hit rate = 1.42%, uploaded = 66324.44 MiB; large batches: 363 experts copied from the cache, 1525.42 MiB
+   median time between steps 262 ms, accepted 154 of 283
+   36 expert biases copied to the device, 12.66 MiB
+   sched_times: lookups 720, CPU parts 0, ms per layer: lookup 12.442, submit 0.301, cpu_in 0.000, cpu 0.000, gpu_after 0.000
+
+[6] balanced, 4 threads, 4 request(s), price 0.1200,1.0000,1.1360 
+05:10:32 balanced  size 4 0.1200,1.0000,1.1360 tune:   79 s, tok/s ch4:43.1 | ubatch <= 8: hits = 594, misses = 3536 (1632 on the CPU), hit rate = 14.38%, uploaded = 24003.37 MiB; ubatch  > 8: hits = 192, misses = 4976 (2087 on the CPU), hit rate = 3.72%, uploaded = 36421.08 MiB; balance: 708 layers, per layer: 5.3 experts with 6.9 tokens on the CPU (expected 7.48 ms), 6.8 uploads (expected 7.69 m
+   median time between steps 185 ms, accepted 155 of 284
+   36 expert biases copied to the device, 12.66 MiB
+   balance: 708 layers, per layer: 5.3 experts with 6.9 tokens on the CPU (expected 7.48 ms), 6.8 uploads (expected 7.69 ms)
+   sched_times: lookups 708, CPU parts 708, ms per layer: lookup 0.200, submit 0.056, cpu_in 0.008, cpu 10.233, gpu_after 0.391
+
+[7] cache, 4 threads, 1 request(s), price None 
+05:11:46 cache     size 4                  tune:   74 s, tok/s ch1:16.2 | ubatch <= 8: hits = 588, misses = 4065 (0 on the CPU), hit rate = 12.64%, uploaded = 51246.69 MiB; ubatch  > 8: hits = 9, misses = 336 (0 on the CPU), hit rate = 2.61%, uploaded = 4235.89 MiB; large batches: 186 experts copied from the cache, 781.62 MiB
+   median time between steps 118 ms, accepted 36 of 78
+   36 expert biases copied to the device, 12.66 MiB
+   sched_times: lookups 492, CPU parts 0, ms per layer: lookup 9.000, submit 0.134, cpu_in 0.000, cpu 0.000, gpu_after 0.000
+
+[8] balanced, 4 threads, 1 request(s), price 0.1200,1.0000,1.1360 
+05:13:01 balanced  size 4 0.1200,1.0000,1.1360 tune:   75 s, tok/s ch1:26.3 | ubatch <= 8: hits = 801, misses = 4614 (2344 on the CPU), hit rate = 14.79%, uploaded = 28617.46 MiB; ubatch  > 8: hits = 24, misses = 1046 (245 on the CPU), hit rate = 2.24%, uploaded = 10098.06 MiB; balance: 540 layers, per layer: 4.8 experts with 6.0 tokens on the CPU (expected 6.57 ms), 5.7 uploads (expected 6.46 ms)
+   median time between steps 80 ms, accepted 36 of 78
+   36 expert biases copied to the device, 12.66 MiB
+   balance: 540 layers, per layer: 4.8 experts with 6.0 tokens on the CPU (expected 6.57 ms), 5.7 uploads (expected 6.46 ms)
+   sched_times: lookups 540, CPU parts 540, ms per layer: lookup 0.215, submit 0.118, cpu_in 0.008, cpu 9.967, gpu_after 0.234
+
+DIAG FINISHED: GO, the CPU part now runs while the GPU works, and the step is faster
+```
