@@ -1,0 +1,5 @@
+== Test 2 ==
+Wed Dec 30 03:12:30 UTC 2026
+model name	: Intel Xeon Processor (Icelake)
+Real cores: 6, vCPUs: 6, free RAM: 66 GB, layers in the test: 4
+ 03:12:30 up 41 days,  6:04,  1 user,  load average: 4.92, 5.03, 3.68

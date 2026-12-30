@@ -1,0 +1,42 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24362 MiB):
+ggml_cuda_init: driver 13.0, runtime 13.1
+  Device 0: NVIDIA H100L-1-24C MIG 1g.24gb, compute capability 9.0, VMM: no, VRAM: 24362 MiB
+Layer: 128 experts, 8 per token, 2048 x 768, q4_K
+GPU: NVIDIA H100L-1-24C MIG 1g.24gb
+CPU: Intel Xeon Processor (Icelake), AVX512 1, VNNI 1
+One expert: 2.7 MB in 4-bit. Copy RAM -> GPU: 27.8 GB/s, 0.10 ms per expert
+CPU alone, 16 requests with 3 drafts,  6 threads, plain    weights:   19.5 ms per layer
+CPU alone, 16 requests with 3 drafts,  6 threads, repacked weights:   24.2 ms per layer
+Chosen for all CPU work: 6 threads, plain weights
+CPU time  = 0.08 ms + 0.047 per expert + 0.0315 per token
+GPU time  = 0.04 ms + 0.110 per expert + 0.0006 per token (copy included)
+The bus (copy) beats the taxi (CPU) from about 2.0 tokens per expert
+Both together, GPU started directly 7.1 ms (starting takes 0.2 ms), from its own thread 12.7 ms -> directly
+Largest difference between the results of the three ways: 2.064%
+
+ms per layer, mean of 180 loads
+requests drafts |  CPU alone  GPU alone |  balanced  fixed limit  random choice | balanced against: best alone, limit, random
+       1      0 |       0.67       0.90 |      0.56         0.71           0.51 |               +20%   +28%     -8%
+       1      1 |       1.14       1.45 |      0.76         1.15           0.76 |               +51%   +53%     +1%
+       1      3 |       2.16       2.32 |      1.20         1.65           1.33 |               +79%   +37%    +11%
+       1      7 |       3.90       3.50 |      1.82         2.30           2.20 |               +92%   +27%    +21%
+       2      0 |       1.31       1.71 |      0.88         1.37           0.96 |               +49%   +55%     +8%
+       2      1 |       2.21       2.62 |      1.33         2.05           1.47 |               +66%   +54%    +11%
+       2      3 |       3.78       3.80 |      2.12         2.52           2.46 |               +78%   +19%    +16%
+       2      7 |       6.91       5.44 |      2.88         3.22           3.61 |               +89%   +12%    +25%
+       4      0 |       2.30       2.91 |      1.52         2.39           1.56 |               +52%   +57%     +3%
+       4      1 |       3.92       4.17 |      2.20         3.02           2.49 |               +78%   +37%    +13%
+       4      3 |       6.89       5.58 |      2.96         3.27           3.55 |               +89%   +10%    +20%
+       4      7 |      11.81       7.44 |      4.36         4.43           5.36 |               +71%    +2%    +23%
+       8      0 |       4.08       4.76 |      2.34         3.41           2.55 |               +75%   +46%     +9%
+       8      1 |       7.33       6.37 |      3.30         4.06           4.11 |               +93%   +23%    +24%
+       8      3 |      12.36       8.17 |      4.40         4.83           5.69 |               +86%   +10%    +29%
+       8      7 |      18.88       9.56 |      6.02         6.98           7.10 |               +59%   +16%    +18%
+      16      0 |       7.52       7.12 |      3.61         4.67           4.18 |               +97%   +30%    +16%
+      16      1 |      12.87       8.81 |      4.76         5.01           6.05 |               +85%    +5%    +27%
+      16      3 |      20.40      10.29 |      6.83         7.48           7.68 |               +51%   +10%    +12%
+      16      7 |      28.30      11.73 |      8.50        10.23           9.40 |               +38%   +20%    +11%
+      32      0 |      13.17       9.21 |      4.89         5.09           6.29 |               +88%    +4%    +29%
+      32      1 |      20.62      10.58 |      6.76         7.67           7.84 |               +57%   +14%    +16%
+      32      3 |      29.19      11.92 |      8.52        10.28           9.60 |               +40%   +21%    +13%
+      32      7 |      42.01      13.50 |      9.95        12.61          12.05 |               +36%   +27%    +21%
