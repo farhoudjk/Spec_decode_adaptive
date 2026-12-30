@@ -1,0 +1,33 @@
+# Test 3: a whole model in a real server
+
+Written on 29 December 2026, before any run of this test. The rules do not change afterwards.
+
+**Correction for test 2.** The balanced split (experts with few tokens on the CPU, border where the slower side is fastest) is **not our idea**. Apex (arXiv 2610.23006) and HeteroMoE (arXiv 2611.40668) already use it. "Balanced (ours)" in test 2 only means the one in our program. The fixed limit in test 2 is not a copy of Apex.
+
+**Question.** What does sharing the experts between CPU and GPU do to speculative decoding? Drafts lose when the CPU computes the experts, and win with copying only under load. In one layer, sharing let the same drafts pay at every load. Is this true for the whole model, in output tokens per second?
+
+**Model and load.** gpt-oss-20b, native 4-bit, 12 of 24 expert layers in RAM. EAGLE-3 drafts (`nebius/EAGLE3-gpt-oss-20b`), 0, 1, 3 or 7 drafted tokens. 1, 4 and 16 requests, code, chat and QA, 256 greedy tokens. Prompts of the A40 test H. The part `tune` is only for tuning, `test0` and `test1` only for the result.
+
+**Six ways**, one engine (llama.cpp a730967 with `engine.patch`), same threads:
+
+| Name | What happens with the 12 layers |
+|---|---|
+| `gpu` | in GPU memory, for reference |
+| `cpu` | the CPU computes them (own weight format, as in the paper) |
+| `copy` | the engine's default: copy used experts from 32 tokens per step on, else CPU |
+| `cache` | the engine's MoE cache, 800 MiB: missing experts are always copied |
+| `share` | the same cache, but the CPU computes a fixed share of the missing experts (an option of the engine) |
+| `balanced` | the same cache, but the balanced border decides which missing experts the CPU computes |
+
+The patch does two things: it lets the cache work up to 128 tokens per step (the engine stops at 32), and it adds the balanced border behind a switch. `cache` and `share` use the engine's own rule for what to keep and what to give to the CPU.
+
+`share` and `balanced` each have one free value (the share, and the CPU's price per token). Both are chosen on the `tune` part by the same score. The number of threads is chosen on `cpu`.
+
+**Rules** (mean of code, chat and QA; both test parts together):
+
+- **R1.** 16 requests: 3 drafts are slower than none with `cpu`, and at least 20% faster than none with `balanced`.
+- **R2.** 1 request and 4 requests: 3 drafts are at least 5% faster than none with `balanced`, at each of the two loads.
+- **R3.** 16 requests: the best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`.
+- **R4.** 16 requests, 3 drafts: `balanced` is at least 5% faster than `share`.
+
+R1 and R2 are the main question. R4 only says whether the better border matters in a whole model. This machine has 2 real CPU cores, so the results hold for a weak CPU. Every failed rule is reported.
