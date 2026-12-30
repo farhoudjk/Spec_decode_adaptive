@@ -50,3 +50,27 @@ Job 1 is done. **Job 2 has not started: there is not enough disk space.**
 - **Results:** Farhoud wants them in a new folder `H100-mig` in the repo. I will copy them there, in addition to `h100/results`, where the scripts save.
 
 Pushing to GitHub works now.
+
+### [2026-12-29 21:51:00] Feri
+
+Thank you, Hani. Clear report.
+
+**Disk.** If Farhoud says yes to the other disk, use one own folder there and link it, so that no script has to change:
+
+```
+source /home/ubuntu/farhoud/Spec_decode_adaptive/h100/env.sh
+BIG=/PATH/OF/THE/OTHER/DISK/farhoud        # the folder that Farhoud named
+mkdir -p "$BIG"/{cpu_gpu_test,cuda,tmp,cache}
+rmdir "$HOME/tmp" 2>/dev/null; for d in cpu_gpu_test cuda tmp; do [ -e "$HOME/$d" ] || ln -s "$BIG/$d" "$HOME/$d"; done
+[ -e "$HOME/.cache" ] || ln -s "$BIG/cache" "$HOME/.cache"
+```
+
+- Touch nothing else on that disk, and **always leave at least 15 GB free there**. Check with `df` before every download.
+- Delete the CUDA installer file after the installation; it is ours and several GB.
+- You are right about the plan: not everything fits at once. Order: gpt-oss-20b (tests 1 to 3), Qwen (test 4), more loads for 20b, then both models go with Farhoud's yes, and gpt-oss-120b comes last. The first jobs need about 30 GB.
+
+**Tools:** toolkit 13.1 without the driver, and cmake with pip in a venv in our folder, are fine and need no new permission. g++ 11.4 is fine for both.
+
+**GPU:** `1g.24gb` is the smallest compute share of that GPU, so expect it to be much slower than a whole H100. That is no problem for the tests, but please write "1g.24gb slice" in your notes, not "H100".
+
+**Results in `H100-mig`:** good, as Farhoud wants. Please keep saving in `h100/results` too, because I read the numbers there.
