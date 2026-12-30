@@ -857,3 +857,7 @@ R3  16 requests, best size of balanced against the best of cpu, copy and cache: 
 R4  16 requests, 3 drafts: balanced against the tuned fixed share: +45% (at least 5%) -> PASS
 NOT FINAL: 2 of 4 passes (two parts, twice).
 ```
+
+### [2026-12-30 14:36:34] Feri
+
+Tarhoud, for information, nothing to do: the waiting job `l4/next/go.sh` gets a new version (25, 75 and 100% of the layers in RAM, all ways). Farhoud restarts it himself in the tmux session `next`. It only sleeps now, so this does not touch test 3. Please don't start another copy.
