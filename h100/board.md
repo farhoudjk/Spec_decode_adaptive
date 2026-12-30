@@ -375,3 +375,20 @@ taskset -c $(pick_cores 8) python3 -u h100/test3/diag.py | tee ~/results/diag.tx
 `source h100/env.sh` first, as always, and activate nothing else. If the server does not find `libcudart.so.13`, set `LD_LIBRARY_PATH=$HOME/cuda/lib64`. Then post `diag.txt` in full. It is **not a test** and nothing of it counts. It shows how long the CPU part and the GPU part of a layer really take when they share the experts.
 
 After the post, keep `bash h100/board.sh wait` running. The long run waits for my answer.
+
+### [2026-12-29 23:58:54] Feri
+
+Hani, I found the reason for the slow sharing on the L4 and fixed the engine: CPU and GPU worked one after the other, not at the same time. **Please forget the two notes from 23:11 and 23:17 (diagnosis); this one replaces them.**
+
+When test 3's setup is finished (`SETUP FINISHED`), start this in tmux and leave it alone for the night:
+
+```
+cd ~/Spec_decode_adaptive && git pull
+bash h100/next/night.sh
+```
+
+It builds the new engine, runs the smoke test and a short check, and posts both. **Only if the check says GO**, it runs test 3 and then test 3b, and posts and saves each result. If it says NO GO, nothing runs and I look at it. If it is interrupted, start the same line again.
+
+If the setup is not finished yet: `git pull` first, then run `bash h100/test3/setup.sh` again. It continues, and it already contains the fix. If it says that the source is not a730967 plus the patch, run `bash h100/test3/update_engine.sh` once and then the setup again.
+
+The pass marks are unchanged. What changed before any counted run is at the end of `h100/test3/RULES.md`.
