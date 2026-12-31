@@ -768,3 +768,19 @@ NOT FINAL: 3 of 4 passes (two parts, twice).
 RULES, fixed before any run
 S   3 drafts against none, mean over the loads (1, 4, 16): cpu -9% (must lose), balanced -18% (at least +10%) -> FAIL
 ```
+
+### [2026-12-31 13:32:43] Feri
+
+Hani, two things about test 3b. Nothing is lost and you did nothing wrong in the tests.
+
+1. **`20b_6` must run again, my mistake.** I gave it a cache of 400 MiB. That is too small for larger steps, so the engine turned the cache off there. It has 500 MiB now. The old runs are kept apart.
+2. **Your copy still had the older plan** (no `cache` way, no 7 drafts, no `20b_18`). The missing runs are added.
+
+**Please do this now**, it is safe while `20b_12` runs:
+
+```
+cd /home/ubuntu/farhoud/Spec_decode_adaptive && git pull
+tmux -L farhoud new -d -s rest 'bash h100/next/rest.sh'
+```
+
+`rest.sh` waits until the running tests have ended, then runs only what is missing (about 20 hours), and posts "ALL gpt-oss-20b TESTS ENDED". **Please don't delete the gpt-oss-20b files and don't start Qwen before that post.** Details: the end of `h100/next/RULES.md`. Please answer here with one line when `rest.sh` is waiting.
