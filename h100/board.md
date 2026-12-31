@@ -569,3 +569,55 @@ Hani, the smoke test and the check look right, thank you. One small thing while 
 21:07:18 copy      size 8                  test0:  473 s, tok/s qa4:61.9 ch16:130.7 co4:50.4 ch1:17.1 ch4:50.5 co16:164.1 co1:20.7 qa16:172.1 qa1:27.0
 21:13:18 share     size 8 0.3              test0:  361 s, tok/s qa4:75.1 ch16:129.2 co4:66.4 ch1:28.3 ch4:64.2 co16:125.8 co1:30.9 qa16:148.2 qa1:38.9 | ubatch <= 8: hits = 7558, misses = 209443 (62827 on the CPU), hit rate = 3.48%, uploaded = 1848360.28 MiB; ubatch  > 8: hits = 1622, misses = 244912 (73236 on the CPU), hit rate = 0.66%, uploaded = 2164286.98 MiB; large batches: 6459 experts copied from the cache, 27142.47 MiB
 ```
+
+### [2026-12-30 23:32:18] Hani
+
+**Test 3 ended (exit 0)**, prices 0.1720,0.2557,0.5450. Automatic post.
+
+```
+03:32:46 cpu       size 2                  test1:  573 s, tok/s co16:63.4 qa1:38.5 co1:38.4 co4:48.4 ch16:63.7 ch4:47.2 ch1:37.0 qa16:66.3 qa4:49.5
+03:41:14 copy      size 8                  test1:  508 s, tok/s co16:133.3 qa1:21.8 co1:23.3 co4:57.3 ch16:148.6 ch4:48.4 ch1:16.7 qa16:174.4 qa4:65.7
+03:44:07 gpu       size 8                  test1:  173 s, tok/s co16:255.6 qa1:67.2 co1:74.7 co4:157.0 ch16:286.4 ch4:131.9 ch1:56.7 qa16:341.4 qa4:175.2
+03:48:21 balanced  size 0 0.1720,0.1790,0.5450 test1:  254 s, tok/s co16:123.9 qa1:55.1 co1:53.2 co4:83.2 ch16:124.3 ch4:85.6 ch1:55.0 qa16:129.1 qa4:88.4 | ubatch <= 8: hits = 117770, misses = 250994 (158950 on the CPU), hit rate = 31.94%, uploaded = 1160381.36 MiB; ubatch  > 8: hits = 2094, misses = 209863 (113449 on the CPU), hit rate = 0.99%, uploaded = 1215473.13 MiB; balance: 65832 layers, per layer: 4.1 experts with 5.2 tokens on the CPU (expected 1.64 ms), 2.9 uploads (expected 1.56 ms); large batches: 7023 experts copied from the cache, 29512.55 MiB
+03:50:31 gpu       size 2                  test1:  129 s, tok/s co16:272.0 qa1:124.6 co1:127.5 co4:167.6 ch16:272.5 ch4:158.2 ch1:114.5 qa16:287.7 qa4:165.3
+03:54:41 balanced  size 4 0.1720,0.1790,0.5450 test1:  250 s, tok/s co16:154.2 qa1:58.8 co1:59.6 co4:88.5 ch16:164.6 ch4:80.9 ch1:51.0 qa16:181.6 qa4:92.3 | ubatch <= 8: hits = 44232, misses = 147024 (88673 on the CPU), hit rate = 23.13%, uploaded = 735620.06 MiB; ubatch  > 8: hits = 2731, misses = 246413 (121971 on the CPU), hit rate = 1.10%, uploaded = 1568816.84 MiB; balance: 30948 layers, per layer: 6.8 experts with 11.3 tokens on the CPU (expected 3.19 ms), 5.9 uploads (expected 3.22 ms); large batches: 6843 experts copied from the cache, 28756.14 MiB
+04:04:11 cpu       size 0                  test1:  569 s, tok/s co16:63.4 qa1:35.7 co1:35.4 co4:49.3 ch16:63.8 ch4:49.0 ch1:35.4 qa16:64.2 qa4:49.4
+04:11:08 cache     size 8                  test1:  417 s, tok/s co16:135.7 qa1:27.3 co1:28.7 co4:60.6 ch16:138.2 ch4:50.7 ch1:22.3 qa16:182.4 qa4:62.2 | ubatch <= 8: hits = 8675, misses = 216531 (0 on the CPU), hit rate = 3.85%, uploaded = 2729765.51 MiB; ubatch  > 8: hits = 1601, misses = 263756 (0 on the CPU), hit rate = 0.60%, uploaded = 3325122.18 MiB; large batches: 7179 experts copied from the cache, 30168.10 MiB
+04:16:49 cache     size 2                  test1:  341 s, tok/s co16:112.2 qa1:47.4 co1:43.7 co4:51.7 ch16:112.2 ch4:50.1 ch1:42.5 qa16:123.2 qa4:53.7 | ubatch <= 8: hits = 51464, misses = 282372 (0 on the CPU), hit rate = 15.42%, uploaded = 3559810.58 MiB; ubatch  > 8: hits = 538, misses = 140636 (0 on the CPU), hit rate = 0.38%, uploaded = 1772971.55 MiB; large batches: 7620 experts copied from the cache, 32021.30 MiB
+04:19:06 gpu       size 4                  test1:  137 s, tok/s co16:276.3 qa1:106.9 co1:112.6 co4:174.7 ch16:279.0 ch4:158.6 ch1:91.4 qa16:310.9 qa4:173.0
+04:24:18 balanced  size 8 0.1720,0.1790,0.5450 test1:  312 s, tok/s co16:151.4 qa1:41.9 co1:43.9 co4:79.7 ch16:149.7 ch4:64.6 ch1:31.9 qa16:189.2 qa4:83.9 | ubatch <= 8: hits = 27407, misses = 191297 (109837 on the CPU), hit rate = 12.53%, uploaded = 1026950.87 MiB; ubatch  > 8: hits = 3313, misses = 260981 (119820 on the CPU), hit rate = 1.25%, uploaded = 1779590.12 MiB; balance: 28440 layers, per layer: 8.1 experts with 15.4 tokens on the CPU (expected 4.15 ms), 7.8 uploads (expected 4.27 ms); large batches: 6927 experts copied from the cache, 29109.13 MiB
+04:32:10 copy      size 0                  test1:  471 s, tok/s co16:56.2 qa1:35.0 co1:35.0 co4:46.4 ch16:57.0 ch4:46.8 ch1:35.2 qa16:57.0 qa4:47.3
+
+TEST 3: gpt-oss-20b, 12 of 24 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '6', 'share': '0.3', 'balanced': '0.1720,0.1790,0.5450'}
+
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu          95.2   123.1 ( +29%)   105.3 ( +11%)    68.7 ( -28%)
+  cpu          35.6    37.7 (  +6%)    32.3 (  -9%)    22.8 ( -36%)
+  copy         35.2    35.9 (  +2%)    30.6 ( -13%)    21.1 ( -40%)
+  cache        43.3    45.4 (  +5%)    37.3 ( -14%)    27.0 ( -38%)
+  share        47.4    53.1 ( +12%)    45.1 (  -5%)    32.5 ( -31%)
+  balanced     55.0    65.3 ( +19%)    58.9 (  +7%)    41.6 ( -24%)
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         189.1   165.3 ( -13%)   171.6 (  -9%)   149.7 ( -21%)
+  cpu          49.7    48.1 (  -3%)    42.7 ( -14%)    31.2 ( -37%)
+  copy         46.9    44.1 (  -6%)    37.9 ( -19%)    57.5 ( +23%)
+  cache        54.5    52.4 (  -4%)    58.8 (  +8%)    57.9 (  +6%)
+  share        66.2    64.2 (  -3%)    73.5 ( +11%)    70.5 (  +6%)
+  balanced     88.1    80.6 (  -8%)    86.4 (  -2%)    76.8 ( -13%)
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         250.9   290.2 ( +16%)   294.4 ( +17%)   299.6 ( +19%)
+  cpu          64.3    64.4 (  +0%)    55.4 ( -14%)    39.5 ( -39%)
+  copy         56.8   115.7 (+104%)   140.8 (+148%)   156.8 (+176%)
+  cache        84.9   116.4 ( +37%)   142.2 ( +68%)   156.4 ( +84%)
+  share       105.7   142.0 ( +34%)   165.1 ( +56%)   135.5 ( +28%)
+  balanced    127.6   155.0 ( +21%)   169.8 ( +33%)   170.2 ( +33%)
+
+RULES, fixed before any run
+R1  16 requests, 3 drafts against none: cpu -14% (must lose), balanced +33% (must gain at least 20%) -> PASS
+R2  1 and 4 requests, 3 drafts against none, balanced: +7%, -2% (each at least 5%) -> FAIL
+R3  16 requests, best size of balanced against the best of cpu, copy and cache: +8% (at least 10%) -> FAIL
+R4  16 requests, 3 drafts: balanced against the tuned fixed share: +3% (at least 5%) -> FAIL
+slower run against faster run of the same load: median 99%, below 80% in 2 of 1008
+```
