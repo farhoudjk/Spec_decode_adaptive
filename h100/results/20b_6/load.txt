@@ -1,0 +1,8 @@
+03:06:28 load before test 1 run 1: 3.43 4.80 2.99, GPU programs: 0
+03:09:29 load before test 1 run 2: 4.61 4.84 3.32, GPU programs: 0
+03:12:30 load before test 2: 4.92 5.03 3.68, GPU programs: 0
+18:01:45 load before smoke: 2.19 2.89 2.74, GPU programs: 0
+18:09:57 load before test 3: 2.81 3.12 2.99, GPU programs: 0
+04:32:20 load before 20b_32users: 5.01 5.16 4.18, GPU programs: 0
+09:24:23 load before 20b_24: 3.17 3.50 3.65, GPU programs: 0
+15:17:18 load before 20b_6: 5.24 5.89 6.12, GPU programs: 0
