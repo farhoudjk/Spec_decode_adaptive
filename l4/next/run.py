@@ -13,8 +13,9 @@ spec = importlib.util.spec_from_file_location("test3", f"{HERE}/../test3/run.py"
 t = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(t)
 # setting: model file, draft file, expert layers in RAM, cache in MiB (a sixth of the experts in RAM, as in test 3), ways, sizes, requests
+# 20b_6 has more than a sixth: a step can use all 32 experts of a layer, and with fewer than 32 places the engine turns the cache off for this step (RULES.md, 31 December)
 FEW, ALL = ("cpu", "copy", "cache", "share", "balanced"), t.WAYS
-SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 400, FEW, (0, 4, 8), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4, 8), (1, 4, 16)),
+SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 500, FEW, (0, 4, 8), (1, 4, 16)), "20b_24": ("gpt-oss-20b", "eagle3-20b", 24, 1600, FEW, (0, 4, 8), (1, 4, 16)),
        "20b_18": ("gpt-oss-20b", "eagle3-20b", 18, 1200, FEW, (0, 4, 8), (1, 4, 16)),
        "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4, 8), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16)),
        "120b": ("gpt-oss-120b", "eagle3-120b", 32, 6000, ALL[1:], (0, 2, 4), (1, 4, 16))}
@@ -116,4 +117,8 @@ if __name__ == "__main__":
     if NAME != "qwen":
         assert WHAT in ("full", "report") or (NAME, WHAT) == ("120b", "smoke"), "the gpt-oss settings use the values chosen in test 3: only full and report"
         shutil.copy(f"{TEST3}/chosen.json", f"{OUT}/chosen.json")
+    if NAME == "20b_6" and WHAT == "full" and not os.path.exists(f"{OUT}/cache_500"):   # keep the runs with the too small cache apart
+        if os.path.exists(f"{OUT}/raw.full.jsonl"):
+            os.rename(f"{OUT}/raw.full.jsonl", f"{OUT}/raw.full.cache_400.jsonl")
+        open(f"{OUT}/cache_500", "w").close()
     {"smoke": smoke_120b if NAME == "120b" else t.smoke, "tune": t.tune, "full": t.full, "report": report}[WHAT]()
