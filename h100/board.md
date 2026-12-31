@@ -797,3 +797,50 @@ tmux -L farhoud new -d -s rest 'bash h100/next/rest.sh'
 After `20b_12` it runs by itself, about 50 hours: test 6 (no drafts with 1 to 128 users; 2 and 5 drafts), the repairs of test 3b, Qwen with its setup and smoke test, larger caches, and half of the CPUs. **Please don't start Qwen by hand.** Every part posts by itself. At the end it posts "THE WHOLE LIST ENDED".
 
 Please keep the gpt-oss-20b files until then. Qwen's download needs 40 GB of free disk; the script stops by itself if there is less. Rules and predictions are fixed: "Test 6" in `h100/next/RULES.md`. Please answer with one line when it is waiting.
+
+### [2026-12-31 16:06:49] Hani
+
+**Test 3b, 20b_12 ended (exit 0).** Automatic post.
+
+```
+2 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          44.2    38.2 ( -14%)
+  copy         42.8    34.2 ( -20%)
+  share        60.1    51.7 ( -14%)
+  balanced     76.2    65.4 ( -14%)
+
+8 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          55.4    50.6 (  -9%)
+  copy         50.6    92.2 ( +82%)
+  share        71.8   112.3 ( +56%)
+  balanced     92.0   122.7 ( +33%)
+
+RULES, fixed before any run
+S   3 drafts against none, mean over the loads (2, 8): cpu -11% (must lose), balanced +10% (at least +10%) -> FAIL
+NOT FINAL: 3 of 4 passes (two parts, twice).
+20:27:03 balanced  size 0 0.1720,0.1790,0.5450 test1:  219 s, tok/s ch2:73.5 co2:74.4 co8:91.4 qa8:93.4 qa2:75.2 ch8:92.1 | ubatch <= 8: hits = 77308, misses = 428782 (258156 on the CPU), hit rate = 15.28%, uploaded = 2151049.82 MiB; ubatch  > 8: hits = 596, misses = 11704 (5074 on the CPU), hit rate = 4.85%, uploaded = 83583.16 MiB; balance: 47328 layers, per layer: 5.6 experts with 6.4 tokens on the CPU (expected 2.11 ms), 3.7 uploads (expected 2.04 ms); large batches: 4263 experts copied from the cache, 17914.28 MiB
+20:30:34 balanced  size 4 0.1720,0.1790,0.5450 test1:  211 s, tok/s ch2:59.7 co2:62.8 co8:117.0 qa8:133.7 qa2:69.2 ch8:119.3 | ubatch <= 8: hits = 16765, misses = 175056 (101497 on the CPU), hit rate = 8.74%, uploaded = 927344.45 MiB; ubatch  > 8: hits = 1505, misses = 170205 (83071 on the CPU), hit rate = 0.88%, uploaded = 1098481.92 MiB; balance: 22032 layers, per layer: 8.4 experts with 13.8 tokens on the CPU (expected 3.91 ms), 7.3 uploads (expected 3.97 ms); large batches: 4239 experts copied from the cache, 17813.42 MiB
+20:38:51 cpu       size 4                  test1:  497 s, tok/s ch2:35.0 co2:37.5 co8:51.3 qa8:54.7 qa2:40.0 ch8:48.3
+20:44:16 copy      size 4                  test1:  325 s, tok/s ch2:32.0 co2:34.6 co8:88.8 qa8:99.8 qa2:35.5 ch8:91.3
+20:51:43 cpu       size 0                  test1:  448 s, tok/s ch2:44.4 co2:43.8 co8:54.5 qa8:55.7 qa2:44.5 ch8:56.0
+20:55:50 share     size 4 0.3              test1:  247 s, tok/s ch2:46.2 co2:50.2 co8:107.3 qa8:126.5 qa2:54.2 ch8:109.4 | ubatch <= 8: hits = 5398, misses = 188515 (56535 on the CPU), hit rate = 2.78%, uploaded = 1663846.98 MiB; ubatch  > 8: hits = 1083, misses = 173577 (52058 on the CPU), hit rate = 0.62%, uploaded = 1531967.13 MiB; large batches: 4437 experts copied from the cache, 18645.47 MiB
+21:02:09 copy      size 0                  test1:  379 s, tok/s ch2:42.7 co2:42.3 co8:50.3 qa8:50.8 qa2:42.8 ch8:51.1
+21:06:42 share     size 0 0.3              test1:  273 s, tok/s ch2:59.2 co2:57.2 co8:70.2 qa8:74.0 qa2:61.5 ch8:73.9 | ubatch <= 8: hits = 68448, misses = 435455 (130628 on the CPU), hit rate = 13.58%, uploaded = 3842896.54 MiB; ubatch  > 8: hits = 381, misses = 10736 (3185 on the CPU), hit rate = 3.43%, uploaded = 95194.03 MiB; large batches: 4662 experts copied from the cache, 19590.99 MiB
+
+20b_12: gpt-oss-20b, 12 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '6', 'share': '0.3', 'balanced': '0.1720,0.1790,0.5450'}
+
+2 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          44.3    38.5 ( -13%)
+  copy         42.9    34.2 ( -20%)
+  share        60.2    51.9 ( -14%)
+  balanced     76.3    66.2 ( -13%)
+
+8 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          55.4    50.8 (  -8%)
+  copy         50.7    92.5 ( +82%)
+  share        72.1   113.1 ( +57%)
+  balanced     92.1   122.8 ( +33%)
+
+RULES, fixed before any run
+S   3 drafts against none, mean over the loads (2, 8): cpu -11% (must lose), balanced +10% (at least +10%) -> PASS
+```
