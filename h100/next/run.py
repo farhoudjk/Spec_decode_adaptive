@@ -19,6 +19,11 @@ SET = {"20b_6": ("gpt-oss-20b", "eagle3-20b", 6, 500, FEW, (0, 4, 8), (1, 4, 16)
        "20b_18": ("gpt-oss-20b", "eagle3-20b", 18, 1200, FEW, (0, 4, 8), (1, 4, 16)),
        "20b_12": ("gpt-oss-20b", "eagle3-20b", 12, 800, FEW, (0, 4, 8), (2, 8)), "20b_32users": ("gpt-oss-20b", "eagle3-20b", 12, 800, ALL, (0, 2, 4), (32,)), "qwen": ("qwen3-30b-a3b-q4_k_m", "eagle3-qwen", 24, 1400, ALL, t.SIZES, (1, 4, 16)),
        "120b": ("gpt-oss-120b", "eagle3-120b", 32, 6000, ALL[1:], (0, 2, 4), (1, 4, 16))}
+# test 6 (31 December): one curve for drafts and users. 20b_curve and 20b_big: no drafts, many loads. 20b_drafts: 2 and 5 drafts. 20b_cache2, 20b_cache4: larger caches. 20b_3cpu: half of the CPUs
+G = ("gpt-oss-20b", "eagle3-20b", 12)
+SET |= {"20b_curve": (*G, 800, ALL, (0,), (1, 2, 4, 8, 16)), "20b_big": (*G, 800, ALL, (0,), (64, 128)), "20b_drafts": (*G, 800, ALL, (3, 6), (1, 4, 16)),
+        "20b_cache2": (*G, 1600, FEW[2:], (0, 4, 8), (1, 4, 16)), "20b_cache4": (*G, 3200, FEW[2:], (0, 4, 8), (1, 4, 16)), "20b_3cpu": (*G, 800, FEW, (0, 4), (1, 4, 16))}
+NEW = ("20b_curve", "20b_big", "20b_drafts", "20b_cache2", "20b_cache4", "20b_3cpu")
 NAME, WHAT = sys.argv[1], sys.argv[2]
 MODEL, DRAFT, LAYERS, CACHE, WAYS, SIZES, REQS = SET[NAME]
 TEST3, OUT = t.OUT, f"{t.OUT}/{NAME}"
@@ -26,8 +31,21 @@ t.OUT, t.CACHE, t.WAYS, t.SIZES, t.REQS = OUT, str(CACHE), WAYS, SIZES, REQS
 if NAME == "qwen":
     _open = open
     t.open = lambda f, *a, **k: _open(f"{HERE}/prompts_qwen.json" if str(f).endswith("/prompts.json") else f, *a, **k)
+if NAME == "20b_big":         # code, chat and QA mixed: 64 and 128 different prompts per part
+    import io
+    t.WORK, t.BATCHES, _open2 = ("mix",), {64: 1, 128: 1}, open
+
+    def with_mix(f, *a, **k):
+        if not str(f).endswith("/prompts.json"):
+            return _open2(f, *a, **k)
+        ps = json.load(_open2(f))
+        mix = {part: [x for three in zip(*(ps[w][part] for w in ("code", "chat", "qa"))) for x in three] for part in ("tune", "test0", "test1")}
+        return io.StringIO(json.dumps(ps | {"mix": {part: x[:64] + x[:128] for part, x in mix.items()}}))
+
+    t.open = with_mix
 if NAME == "20b_32users":
     t.BATCHES = {32: 1}      # the first 32 prompts of each part (they are also used one by one in smaller loads)
+if NAME in ("20b_32users", "20b_big"):
     _one = t.one
 
     def one(ids, gen, res, i):   # 32 connections in the same instant are too many for a small listen queue
@@ -45,8 +63,9 @@ def command(*a):
     cmd = [new.get(x, x) for x in cmd]
     if "--n-cpu-moe" in cmd:
         cmd[cmd.index("--n-cpu-moe") + 1] = str(LAYERS)
-    if NAME == "20b_32users":
-        cmd[cmd.index("-np") + 1], cmd[cmd.index("-c") + 1] = "32", str(32 * 768)
+    if NAME in ("20b_32users", "20b_big"):
+        n = max(REQS)
+        cmd[cmd.index("-np") + 1], cmd[cmd.index("-c") + 1] = str(n), str(n * 768)
     return cmd, env
 
 
@@ -81,7 +100,10 @@ def report():
         for way in WAYS:
             for z in SIZES:
                 v[way, n, z] = t.mean(rows, (n,), way=way, size=z)
-            print(f"  {way:9s}" + "".join(f"{v[way, n, z]:8.1f}" + (f" ({100 * (v[way, n, z] / v[way, n, 0] - 1):+4.0f}%)" if z else "") for z in SIZES))
+            print(f"  {way:9s}" + "".join(f"{v[way, n, z]:8.1f}" + (f" ({100 * (v[way, n, z] / v[way, n, 0] - 1):+4.0f}%)" if z and 0 in SIZES else "") for z in SIZES))
+    if NAME in NEW:
+        print("Rules: test 6 in RULES.md, judged by law.py." + ("" if passes >= 4 else f"\nNOT FINAL: {passes} of 4 passes (two parts, twice)."))
+        return
     ok, g = lambda b: "PASS" if b else "FAIL", lambda way, n: v[way, n, 4] / v[way, n, 0] - 1
     avg = lambda way: statistics.mean(g(way, n) for n in REQS)
     top = lambda way, n: max(v[way, n, z] for z in SIZES)
@@ -114,7 +136,7 @@ def report():
 t.report = report
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    if NAME != "qwen":
+    if NAME not in ("qwen", "20b_3cpu"):
         assert WHAT in ("full", "report") or (NAME, WHAT) == ("120b", "smoke"), "the gpt-oss settings use the values chosen in test 3: only full and report"
         shutil.copy(f"{TEST3}/chosen.json", f"{OUT}/chosen.json")
     if NAME == "20b_6" and WHAT == "full" and not os.path.exists(f"{OUT}/cache_500"):   # keep the runs with the too small cache apart
