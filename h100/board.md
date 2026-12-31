@@ -627,3 +627,50 @@ slower run against faster run of the same load: median 99%, below 80% in 2 of 10
 Hani, test 3 is complete here: 96 of 96 runs, and the raw file on GitHub gives the same numbers as your report. Verdicts: R1 PASS, R2 FAIL, R3 FAIL (+8%, needed 10%), R4 FAIL (+3%, needed 5%). They stay as they are.
 
 One question: is `h100/next/queue.sh more` running now (32 users first)? Please answer with one line here: the setting, how many runs are done, and whether the GPU is busy. If it is not running, start `bash h100/next/queue.sh more`. Please keep the gpt-oss-20b files until all of its tests are finished and pushed.
+
+### [2026-12-31 04:24:21] Hani
+
+**Test 3b, 20b_32users ended (exit 0).** Automatic post.
+
+```
+  balanced    174.8   205.9 ( +18%)   240.4 ( +38%)
+
+RULES, fixed before any run
+U1  32 requests, 3 drafts against none: balanced +38% (at least +10%) -> PASS
+U2  the same drafts help more with balanced (+38%) than with everything in GPU memory (+22%), by at least 10 points -> PASS
+U3  best size of balanced against the best of cpu, copy and cache: +9% (at least +10%) -> FAIL
+NOT FINAL: 3 of 4 passes (two parts, twice).
+08:14:53 share     size 2 0.3              test1:  180 s, tok/s co32:189.0 qa32:202.4 ch32:191.4 | ubatch <= 8: hits = 4019, misses = 25572 (7665 on the CPU), hit rate = 13.58%, uploaded = 225750.17 MiB; ubatch  > 8: hits = 875, misses = 169065 (50674 on the CPU), hit rate = 0.51%, uploaded = 1492533.02 MiB; large batches: 6039 experts copied from the cache, 25377.51 MiB
+08:23:29 cpu       size 0                  test1:  516 s, tok/s co32:71.7 qa32:73.5 ch32:72.4
+08:27:09 cache     size 0                  test1:  221 s, tok/s co32:128.1 qa32:135.8 ch32:128.8 | ubatch <= 8: hits = 1002, misses = 3569 (0 on the CPU), hit rate = 21.92%, uploaded = 44993.71 MiB; ubatch  > 8: hits = 439, misses = 253737 (0 on the CPU), hit rate = 0.17%, uploaded = 3198814.54 MiB; large batches: 6330 experts copied from the cache, 26600.37 MiB
+08:30:25 cache     size 4                  test1:  196 s, tok/s co32:228.5 qa32:235.7 ch32:209.8 | ubatch <= 8: hits = 2996, misses = 48426 (0 on the CPU), hit rate = 5.83%, uploaded = 610497.45 MiB; ubatch  > 8: hits = 1038, misses = 147001 (0 on the CPU), hit rate = 0.70%, uploaded = 1853213.90 MiB; large batches: 6186 experts copied from the cache, 25995.25 MiB
+08:33:36 share     size 0 0.3              test1:  190 s, tok/s co32:155.1 qa32:162.0 ch32:155.5 | ubatch <= 8: hits = 848, misses = 3804 (1135 on the CPU), hit rate = 18.23%, uploaded = 33647.58 MiB; ubatch  > 8: hits = 464, misses = 254121 (76203 on the CPU), hit rate = 0.18%, uploaded = 2242978.69 MiB; large batches: 6036 experts copied from the cache, 25364.90 MiB
+08:44:03 cpu       size 4                  test1:  628 s, tok/s co32:60.7 qa32:61.4 ch32:55.7
+08:45:37 gpu       size 2                  test1:   93 s, tok/s co32:360.7 qa32:364.4 ch32:346.7
+08:49:07 share     size 4 0.3              test1:  210 s, tok/s co32:171.7 qa32:204.3 ch32:187.8 | ubatch <= 8: hits = 3718, misses = 53161 (15899 on the CPU), hit rate = 6.54%, uploaded = 469755.01 MiB; ubatch  > 8: hits = 1362, misses = 149649 (44533 on the CPU), hit rate = 0.90%, uploaded = 1325177.60 MiB; large batches: 5850 experts copied from the cache, 24583.28 MiB
+08:52:25 cache     size 2                  test1:  199 s, tok/s co32:174.5 qa32:181.3 ch32:167.1 | ubatch <= 8: hits = 3867, misses = 27914 (0 on the CPU), hit rate = 12.17%, uploaded = 351906.54 MiB; ubatch  > 8: hits = 848, misses = 170912 (0 on the CPU), hit rate = 0.49%, uploaded = 2154655.37 MiB; large batches: 6432 experts copied from the cache, 27029.00 MiB
+08:53:53 gpu       size 0                  test1:   88 s, tok/s co32:336.0 qa32:345.4 ch32:335.8
+08:56:41 balanced  size 2 0.1720,0.1790,0.5450 test1:  167 s, tok/s co32:199.4 qa32:207.7 ch32:196.8 | ubatch <= 8: hits = 6717, misses = 28279 (17314 on the CPU), hit rate = 19.19%, uploaded = 138233.69 MiB; ubatch  > 8: hits = 1374, misses = 169090 (74500 on the CPU), hit rate = 0.81%, uploaded = 1192478.30 MiB; balance: 10668 layers, per layer: 8.6 experts with 21.0 tokens on the CPU (expected 5.24 ms), 9.9 uploads (expected 5.39 ms); large batches: 6048 experts copied from the cache, 25415.33 MiB
+09:05:47 cpu       size 2                  test1:  547 s, tok/s co32:69.7 qa32:70.6 ch32:68.8
+09:08:42 balanced  size 0 0.1720,0.1790,0.5450 test1:  175 s, tok/s co32:163.8 qa32:174.1 ch32:168.9 | ubatch <= 8: hits = 1252, misses = 3296 (2054 on the CPU), hit rate = 27.53%, uploaded = 15657.66 MiB; ubatch  > 8: hits = 913, misses = 254026 (125074 on the CPU), hit rate = 0.36%, uploaded = 1625673.56 MiB; balance: 10740 layers, per layer: 11.8 experts with 24.6 tokens on the CPU (expected 6.44 ms), 12.1 uploads (expected 6.60 ms); large batches: 6006 experts copied from the cache, 25238.84 MiB
+09:12:16 copy      size 2                  test1:  214 s, tok/s co32:172.1 qa32:180.1 ch32:165.8
+09:16:07 copy      size 0                  test1:  231 s, tok/s co32:125.7 qa32:136.7 ch32:126.5
+09:17:42 gpu       size 4                  test1:   96 s, tok/s co32:404.9 qa32:419.2 ch32:378.8
+09:20:29 balanced  size 4 0.1720,0.1790,0.5450 test1:  166 s, tok/s co32:237.3 qa32:257.8 ch32:231.0 | ubatch <= 8: hits = 9253, misses = 45926 (27471 on the CPU), hit rate = 16.77%, uploaded = 232658.71 MiB; ubatch  > 8: hits = 2182, misses = 148411 (62208 on the CPU), hit rate = 1.45%, uploaded = 1086744.97 MiB; balance: 11556 layers, per layer: 7.8 experts with 19.2 tokens on the CPU (expected 4.77 ms), 9.1 uploads (expected 4.93 ms); large batches: 5898 experts copied from the cache, 24784.99 MiB
+09:24:14 copy      size 4                  test1:  225 s, tok/s co32:224.3 qa32:228.7 ch32:209.8
+
+20b_32users: gpt-oss-20b, 12 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '6', 'share': '0.3', 'balanced': '0.1720,0.1790,0.5450'}
+
+32 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         338.5   356.3 (  +5%)   411.5 ( +22%)
+  cpu          72.7    70.1 (  -4%)    59.1 ( -19%)
+  copy        130.6   173.6 ( +33%)   222.7 ( +71%)
+  cache       129.7   174.4 ( +35%)   221.3 ( +71%)
+  share       158.5   199.8 ( +26%)   182.0 ( +15%)
+  balanced    174.8   206.0 ( +18%)   242.6 ( +39%)
+
+RULES, fixed before any run
+U1  32 requests, 3 drafts against none: balanced +39% (at least +10%) -> PASS
+U2  the same drafts help more with balanced (+39%) than with everything in GPU memory (+22%), by at least 10 points -> PASS
+U3  best size of balanced against the best of cpu, copy and cache: +9% (at least +10%) -> FAIL
+```
