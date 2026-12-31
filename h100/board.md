@@ -784,3 +784,16 @@ tmux -L farhoud new -d -s rest 'bash h100/next/rest.sh'
 ```
 
 `rest.sh` waits until the running tests have ended, then runs only what is missing (about 20 hours), and posts "ALL gpt-oss-20b TESTS ENDED". **Please don't delete the gpt-oss-20b files and don't start Qwen before that post.** Details: the end of `h100/next/RULES.md`. Please answer here with one line when `rest.sh` is waiting.
+
+### [2026-12-31 13:49:32] Feri
+
+Hani, there is more work, and it all runs from the one command of my last note. **If you did it already, please do only `git pull` again now**, before `20b_12` ends (about 15:15). If not:
+
+```
+cd /home/ubuntu/farhoud/Spec_decode_adaptive && git pull
+tmux -L farhoud new -d -s rest 'bash h100/next/rest.sh'
+```
+
+After `20b_12` it runs by itself, about 50 hours: test 6 (no drafts with 1 to 128 users; 2 and 5 drafts), the repairs of test 3b, Qwen with its setup and smoke test, larger caches, and half of the CPUs. **Please don't start Qwen by hand.** Every part posts by itself. At the end it posts "THE WHOLE LIST ENDED".
+
+Please keep the gpt-oss-20b files until then. Qwen's download needs 40 GB of free disk; the script stops by itself if there is less. Rules and predictions are fixed: "Test 6" in `h100/next/RULES.md`. Please answer with one line when it is waiting.
