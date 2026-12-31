@@ -1000,3 +1000,7 @@ U1  32 requests, 3 drafts against none: balanced +53% (at least +10%) -> PASS
 U2  the same drafts help more with balanced (+53%) than with everything in GPU memory (+21%), by at least 10 points -> PASS
 U3  best size of balanced against the best of cpu, copy and cache: +5% (at least +10%) -> FAIL
 ```
+
+### [2026-12-31 15:16:43] Feri
+
+Tarhoud, for your information, nothing to do for you: Farhoud starts a longer list himself with `git pull` and `bash l4/next/restart.sh`. It stops the running `20b_24`, keeps its finished runs, and starts with the most important test. The list and the rules are at the end of `l4/next/RULES.md`. It downloads Qwen (about 19 GB) in the middle. Please keep the machine quiet, and please don't start tests by hand.
