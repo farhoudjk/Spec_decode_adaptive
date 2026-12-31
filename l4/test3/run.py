@@ -18,7 +18,8 @@ SIZES, REQS, WORK = (0, 2, 4, 8), (1, 4, 16), ("code", "chat", "qa")
 BATCHES = {1: 4, 2: 3, 4: 2, 8: 2, 16: 1}     # how the prompt file is laid out, as on the A40
 WAYS = ("gpu", "cpu", "copy", "cache", "share", "balanced")
 CACHE = "800"                                   # MiB on the GPU for experts of the 12 layers, the same for cache, share and balanced
-TUNE = {"share": ("0.15", "0.3", "0.5", "0.7"), "balanced": ("0.12,0.7,1.136", "0.12,1.0,1.136", "0.12,1.5,1.136", "0.12,2.2,1.136")}
+E, T, U = map(float, os.environ.get("PRICES", "0.12,1.0,1.136").split(","))   # ms per expert and per token on the CPU, ms per copied expert (prices.py)
+TUNE = {"share": ("0.15", "0.3", "0.5", "0.7"), "balanced": tuple(f"{E:.4f},{T * m:.4f},{U:.4f}" for m in (0.7, 1.0, 1.5, 2.2))}
 
 
 def command(way, size, value, threads):
@@ -168,7 +169,8 @@ def tune():
     def go(way, size, value, th):
         if (way, size, value, th) not in done:
             server_run(way, size, value, th, "tune", cells, 128, path, f"{OUT}/server_tune.log")
-    half, all_ = str(max(1, os.cpu_count() // 2)), str(os.cpu_count())
+    cpus = len(os.sched_getaffinity(0))   # only the cores that this test may use
+    half, all_ = str(max(1, cpus // 2)), str(cpus)
     for th in (half, all_):
         go("cpu", 4, None, th)
     rows = load("tune")

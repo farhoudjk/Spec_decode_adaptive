@@ -7,3 +7,7 @@ The same as on the H100 slice, with the same pass marks: see `h100/next/RULES.md
 **Repair on 31 December 2026, 13:45, before any run of `20b_6` here:** the cache of `20b_6` has 500 MiB instead of 400, because with fewer than 32 places the engine does not use it for larger steps. The reason and the results on the H100 slice are at the end of `h100/next/RULES.md` on `h100_test`. Rules and pass marks do not change.
 
 **Test 6 on 31 December 2026, 14:15, before any run:** `20b_curve`, `20b_drafts` and `20b_big` run here too, after test 3b. Rules L1, L2, L3, P and D with the same pass marks: section "Test 6" of `h100/next/RULES.md`. Judged by `law.py` with `L4`.
+
+**More on 31 December 2026, 15:15, before any run of these here:** the same list as on the H100 slice, on Farhoud's wish. New here: `20b_cache2`, `20b_cache4` (rule K), `20b_3cpu` (rule H; here one of the two real cores instead of 3 of 6) and `qwen` (test 4, rules Q1 to Q4, and L1 for Qwen), all with the pass marks of `h100/next/RULES.md`. Qwen's prices come from test 2 on this machine. The earlier line "Qwen does not run here" no longer holds.
+
+**New order,** because this machine may end on 7 January: `20b_curve`, `20b_drafts`, `20b_big`, `20b_24`, `20b_6`, Qwen, the larger caches, `20b_18`, `20b_12`, `20b_3cpu`. `20b_24` was running and goes on later; its finished runs are kept, so its runs lie further apart in time.
