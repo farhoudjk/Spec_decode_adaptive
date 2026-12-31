@@ -11,7 +11,7 @@ case "${1:-}" in
   more)
     [ -f "$OUT/chosen.json" ] && grep -q "^R4" "$R/full.log" && ! tail -3 "$R/full.log" | grep -q "NOT FINAL" || { echo "test 3 must be finished first"; exit 1; }
     PRICES=$(python3 h100/prices.py "$T/test2") || exit 1; export PRICES; bad=0
-    for s in 20b_32users 20b_24 20b_6 20b_18 20b_12; do quiet "$s"; go $s full; e=$?; save $s; note "**Test 3b, $s ended (exit $e).** Automatic post." "$R/${s}_full.log" 40; [ $e = 0 ] || bad=1; done; exit $bad ;;
+    for s in 20b_32users 20b_6 20b_18 20b_24 20b_12; do quiet "$s"; go $s full; e=$?; save $s; note "**Test 3b, $s ended (exit $e).** Automatic post." "$R/${s}_full.log" 40; [ $e = 0 ] || bad=1; done; exit $bad ;;
   qwen_smoke|qwen)
     PRICES=$(python3 h100/next/prices_qwen.py "$T/test2") || { echo "no Qwen prices: test 2 must be finished first"; exit 1; }; export PRICES; echo "prices: $PRICES"
     if [ "$1" = qwen_smoke ]; then quiet "$1"; go qwen smoke; e=$?; note "**Test 4 (Qwen), smoke test (exit $e)**, prices $PRICES. Automatic post." "$R/qwen_smoke.log"; exit $e; fi

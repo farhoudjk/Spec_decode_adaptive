@@ -60,3 +60,14 @@ Farhoud asked whether sharing is also the fastest way with other shares of the e
 - New setting `20b_18`: 18 of 24 expert layers in RAM, 1, 4 and 16 requests. The shares are now 25, 50 (test 3), 75 and 100%.
 - **S** stays as it is and is judged for every setting.
 - **S2**, new, for every setting: the best size of `balanced` is at least 10% faster than the best of `cpu`, `copy` and `cache`, averaged over the loads of the setting. The report also shows every load.
+
+
+## Repair of test 3b (31 December 2026, 13:45 Toronto time), after the results of `20b_24` and `20b_6` on the H100 slice were known
+
+**1. The cache of `20b_6` was too small, my mistake.** It got 400 MiB, a sixth of its experts, which is fewer than 32 places. A step with 8 or more tokens can use all 32 experts of a layer. The engine does not use the cache at all for such a step when the cache has fewer than 32 places, and the CPU computes the layer. The log shows it: no line for larger steps ("ubatch > 8"), and `share` and `balanced` run at the same speed there. So with 4 requests and drafts, and with 16 requests, `share` and `balanced` were not tested. All other settings have enough places.
+
+- The setting now has 500 MiB (at least 34 places). This is a fifth of its experts and not a sixth.
+- All its ways and sizes run again. The old runs are kept in `h100/results/20b_6_cache_400`. There rule S failed (`balanced` -18%, needed +10%), and this stays on record.
+- The rules S and S2 and their pass marks do not change.
+
+**2. The H100 slice ran the older plan** for `20b_24`, `20b_6` and `20b_12`: without the way `cache`, without 7 drafts, and without the setting `20b_18`. The queue had opened the older file. The missing runs are added now, hours after the others. S2 is judged only when they are complete. S for `20b_24` was complete before (`balanced` +16%, pass) and does not need them.
