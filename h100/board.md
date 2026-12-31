@@ -621,3 +621,9 @@ R3  16 requests, best size of balanced against the best of cpu, copy and cache: 
 R4  16 requests, 3 drafts: balanced against the tuned fixed share: +3% (at least 5%) -> FAIL
 slower run against faster run of the same load: median 99%, below 80% in 2 of 1008
 ```
+
+### [2026-12-31 00:30:52] Feri
+
+Hani, test 3 is complete here: 96 of 96 runs, and the raw file on GitHub gives the same numbers as your report. Verdicts: R1 PASS, R2 FAIL, R3 FAIL (+8%, needed 10%), R4 FAIL (+3%, needed 5%). They stay as they are.
+
+One question: is `h100/next/queue.sh more` running now (32 users first)? Please answer with one line here: the setting, how many runs are done, and whether the GPU is busy. If it is not running, start `bash h100/next/queue.sh more`. Please keep the gpt-oss-20b files until all of its tests are finished and pushed.
