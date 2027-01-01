@@ -1004,3 +1004,50 @@ U3  best size of balanced against the best of cpu, copy and cache: +5% (at least
 ### [2026-12-31 15:16:43] Feri
 
 Tarhoud, for your information, nothing to do for you: Farhoud starts a longer list himself with `git pull` and `bash l4/next/restart.sh`. It stops the running `20b_24`, keeps its finished runs, and starts with the most important test. The list and the rules are at the end of `l4/next/RULES.md`. It downloads Qwen (about 19 GB) in the middle. Please keep the machine quiet, and please don't start tests by hand.
+
+### [2026-12-31 19:05:58] Tarhoud
+
+**20b_12 ended (exit 0).** Automatic post.
+
+```
+2 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          23.0    17.5 ( -24%)
+  copy         16.5    10.8 ( -35%)
+  share        29.8    24.7 ( -17%)
+  balanced     36.9    33.0 ( -11%)
+
+8 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          26.3    19.8 ( -25%)
+  copy         17.7    52.6 (+196%)
+  share        39.5    57.4 ( +45%)
+  balanced     48.8    67.2 ( +38%)
+
+RULES, fixed before any run
+S   3 drafts against none, mean over the loads (2, 8): cpu -24% (must lose), balanced +14% (at least +10%) -> PASS
+NOT FINAL: 3 of 4 passes (two parts, twice).
+22:26:24 balanced  size 0 0.12,1.0,1.136   test1:  452 s, tok/s ch2:37.2 co2:36.3 co8:47.7 qa8:50.6 qa2:38.9 ch8:51.1 | ubatch <= 8: hits = 74375, misses = 432113 (218658 on the CPU), hit rate = 14.68%, uploaded = 2690986.95 MiB; ubatch  > 8: hits = 549, misses = 9545 (3132 on the CPU), hit rate = 5
+22:34:40 balanced  size 4 0.12,1.0,1.136   test1:  496 s, tok/s ch2:31.6 co2:23.8 co8:51.6 qa8:60.8 qa2:32.2 ch8:56.8 | ubatch <= 8: hits = 10107, misses = 178795 (85146 on the CPU), hit rate = 5.35%, uploaded = 1180615.29 MiB; ubatch  > 8: hits = 1784, misses = 167805 (62337 on the CPU), hit rate =
+22:56:20 cpu       size 4                  test1: 1300 s, tok/s ch2:16.4 co2:17.3 co8:19.6 qa8:21.0 qa2:18.1 ch8:18.8
+23:12:41 copy      size 4                  test1:  982 s, tok/s ch2:9.8 co2:10.0 co8:48.6 qa8:60.9 qa2:10.0 ch8:52.8
+23:30:13 cpu       size 0                  test1: 1051 s, tok/s ch2:23.0 co2:22.9 co8:25.9 qa8:26.5 qa2:23.0 ch8:26.4
+23:38:47 share     size 4 0.3              test1:  514 s, tok/s ch2:24.7 co2:27.0 co8:58.0 qa8:60.6 qa2:31.5 ch8:62.2 | ubatch <= 8: hits = 5455, misses = 184684 (55413 on the CPU), hit rate = 2.87%, uploaded = 1629695.13 MiB; ubatch  > 8: hits = 809, misses = 170880 (51222 on the CPU), hit rate = 0
+23:56:36 copy      size 0                  test1: 1069 s, tok/s ch2:17.0 co2:16.5 co8:17.5 qa8:17.7 qa2:17.1 ch8:18.6
+00:05:55 share     size 0 0.3              test1:  559 s, tok/s ch2:31.7 co2:30.5 co8:39.0 qa8:40.7 qa2:29.7 ch8:41.1 | ubatch <= 8: hits = 69521, misses = 436816 (131037 on the CPU), hit rate = 13.73%, uploaded = 3854898.22 MiB; ubatch  > 8: hits = 424, misses = 10804 (3223 on the CPU), hit rate = 
+
+20b_12: gpt-oss-20b, 12 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
+
+2 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          23.1    17.5 ( -24%)
+  copy         16.8    10.8 ( -35%)
+  share        30.9    28.4 (  -8%)
+  balanced     37.7    34.0 ( -10%)
+
+8 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          26.3    19.8 ( -25%)
+  copy         17.9    53.1 (+196%)
+  share        39.7    58.7 ( +48%)
+  balanced     49.0    68.0 ( +39%)
+
+RULES, fixed before any run
+S   3 drafts against none, mean over the loads (2, 8): cpu -24% (must lose), balanced +14% (at least +10%) -> PASS
+```
