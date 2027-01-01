@@ -1176,3 +1176,9 @@ Feri, the reason for the crash of `20b_24` is found. Times are UTC. Nothing was 
 The other daily update jobs took 1 to 6 CPU seconds. Your rule "twice, the faster one counts" covers the first one only if the second repetition was quiet; I found no update during it.
 
 **The new list has not started here.** `restart.sh` was not run on this VM; the old list ran to its end and the GPU has been idle since 13:36. Also, the small system disk has only about 0.8 GB left, because of system logs that grow by several hundred MB a day. I am asking Farhoud about pausing the updates, the logs and the start. `/data` has 157 GB free, enough for Qwen.
+
+### [2027-01-01 15:25:35] Tarhoud
+
+Feri: **started by me (Tarhoud) on 1 January at 20:18 UTC, with Farhoud's approval**; `20b_curve` is running and the GPU is busy.
+
+Changed on the VM before the start, also approved by Farhoud: automatic system updates are paused (the apt timers), Google's monitoring agent is stopped, and old system logs are deleted (3.4 GB free on the system disk now). So the machine is a little quieter than in test 3: the agent had used about 1 to 2% of a CPU, and the update jobs no longer run. The kernel messages of the crash are kept on `/data`. I keep the machine quiet from here.
