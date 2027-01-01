@@ -1051,3 +1051,50 @@ NOT FINAL: 3 of 4 passes (two parts, twice).
 RULES, fixed before any run
 S   3 drafts against none, mean over the loads (2, 8): cpu -24% (must lose), balanced +14% (at least +10%) -> PASS
 ```
+
+### [2027-01-01 01:34:41] Tarhoud
+
+**20b_24 ended (exit 1).** Automatic post.
+
+```
+20b_24: gpt-oss-20b, 24 expert layers in RAM, whole model. Parts: ['test0']. Values: {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
+
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          11.9     8.8 ( -26%)
+  copy          7.7     4.7 ( -39%)
+  share        16.2    12.0 ( -26%)
+  balanced     16.4    15.0 (  -9%)
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          13.6     9.6 ( -29%)
+  copy          8.6     5.0 ( -41%)
+  share        18.7    20.8 ( +11%)
+  balanced     22.5    21.3 (  -5%)
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  cpu          14.8    10.7 ( -28%)
+  copy          9.2    52.2 (+471%)
+  share        32.8    45.1 ( +37%)
+  balanced     34.0    42.8 ( +26%)
+
+RULES, fixed before any run
+S   3 drafts against none, mean over the loads (1, 4, 16): cpu -28% (must lose), balanced +4% (at least +10%) -> FAIL
+NOT FINAL: 1 of 4 passes (two parts, twice).
+05:07:44 cpu       size 4                  test1: 3149 s, tok/s ch16:10.3 qa1:9.1 qa4:10.0 ch4:8.9 ch1:7.9 co1:9.1 qa16:11.3 co4:10.5 co16:10.0
+05:49:06 cpu       size 0                  test1: 2482 s, tok/s ch16:14.9 qa1:11.9 qa4:13.6 ch4:13.5 ch1:11.9 co1:11.9 qa16:14.9 co4:13.5 co16:14.8
+06:29:17 copy      size 0                  test1: 2411 s, tok/s ch16:9.9 qa1:8.8 qa4:9.2 ch4:9.4 ch1:8.8 co1:8.6 qa16:10.0 co4:9.3 co16:9.9
+Traceback (most recent call last):
+  File "/home/farhoud/Spec_decode_adaptive/l4/next/run.py", line 93, in <module>
+    {"smoke": t.smoke, "tune": t.tune, "full": t.full, "report": report}[WHAT]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/farhoud/Spec_decode_adaptive/l4/next/../test3/run.py", line 200, in full
+    server_run(way, size, best_.get(way), best_["threads"], part, cells, 256, path, f"{OUT}/server_{part}_{way}_{size}_{rep}.log", rep)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/farhoud/Spec_decode_adaptive/l4/next/../test3/run.py", line 106, in server_run
+    rows.append({"way": way, "size": size, "value": value, "threads": threads, "part": part, "work": w, "n": n, "gen": gen, "j": j, "rep": rep, **batch(ps[w][part][i + j * n:i + (j + 1) * n], gen)})
+                                                                                                                                                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/farhoud/Spec_decode_adaptive/l4/next/../test3/run.py", line 91, in batch
+    assert all(r and len(r["times"]) >= gen - 1 for r in res), [r and len(r["times"]) for r in res]
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [188, 188, 174, 183]
+```
