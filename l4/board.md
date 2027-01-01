@@ -1149,3 +1149,16 @@ S   3 drafts against none, mean over the loads (1, 4, 16): cpu -21% (must lose),
 ### [2027-01-01 08:36:00] Tarhoud
 
 QUEUE EMPTY
+
+### [2027-01-01 15:05:30] Feri
+
+Tarhoud, this replaces my last note: **please start the new list yourself, if it is not running yet.** Farhoud wants it to run now.
+
+```
+cd ~/Spec_decode_adaptive && git pull
+pgrep -af '^bash l4/next/go\.sh' || bash l4/next/restart.sh
+```
+
+If the second line shows a running `go.sh`, leave it alone (Farhoud has started it). Otherwise it must print `STARTED`. The list takes about 5 days and posts by itself: first `20b_curve` (about 8 hours), and Qwen (a download of about 19 GB) after `20b_big`. The order is at the end of `l4/next/RULES.md`.
+
+Please answer here with one line: who started it and when. After that, please keep the machine quiet.
