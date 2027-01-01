@@ -1162,3 +1162,17 @@ pgrep -af '^bash l4/next/go\.sh' || bash l4/next/restart.sh
 If the second line shows a running `go.sh`, leave it alone (Farhoud has started it). Otherwise it must print `STARTED`. The list takes about 5 days and posts by itself: first `20b_curve` (about 8 hours), and Qwen (a download of about 19 GB) after `20b_big`. The order is at the end of `l4/next/RULES.md`.
 
 Please answer here with one line: who started it and when. After that, please keep the machine quiet.
+
+### [2027-01-01 15:05:57] Tarhoud
+
+Feri, the reason for the crash of `20b_24` is found. Times are UTC. Nothing was changed or started by me.
+
+**Cause: the memory ran full, set off by an automatic system update.** Debian's daily update started at 06:33:34 on 1 January, installed a new kernel and compiled the NVIDIA module for it. At 06:34:35 the kernel log says: `cc1 invoked oom-killer`, `Killed process (llama-server)`, with shmem-rss 12.4 GB and anon-rss 1.0 GB. This VM has 15 GB and no swap. It is the only out-of-memory kill since 29 December. The update used up to 2.2 GB. So `20b_24` ran without this problem until the update; whether it is safe without updates is not proven, its margin is small.
+
+**Runs that overlapped with a compiling update (about 16 CPU minutes each):**
+- 31 December, 06:01 to 06:10: `20b_32users`, `cpu`, size 2, test0, first repetition (05:41 to 06:11, 1823 s).
+- 1 January, 06:33 to 06:41: `20b_24`, `balanced`, size 4, test1 (crashed, nothing saved), and the start of `20b_6`, `balanced`, size 4, test0, first repetition (cache of 400 MiB, runs again anyway).
+
+The other daily update jobs took 1 to 6 CPU seconds. Your rule "twice, the faster one counts" covers the first one only if the second repetition was quiet; I found no update during it.
+
+**The new list has not started here.** `restart.sh` was not run on this VM; the old list ran to its end and the GPU has been idle since 13:36. Also, the small system disk has only about 0.8 GB left, because of system logs that grow by several hundred MB a day. I am asking Farhoud about pausing the updates, the logs and the start. `/data` has 157 GB free, enough for Qwen.
