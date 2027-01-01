@@ -11,3 +11,10 @@ The same as on the H100 slice, with the same pass marks: see `h100/next/RULES.md
 **More on 31 December 2026, 15:15, before any run of these here:** the same list as on the H100 slice, on Farhoud's wish. New here: `20b_cache2`, `20b_cache4` (rule K), `20b_3cpu` (rule H; here one of the two real cores instead of 3 of 6) and `qwen` (test 4, rules Q1 to Q4, and L1 for Qwen), all with the pass marks of `h100/next/RULES.md`. Qwen's prices come from test 2 on this machine. The earlier line "Qwen does not run here" no longer holds.
 
 **New order,** because this machine may end on 7 January: `20b_curve`, `20b_drafts`, `20b_big`, `20b_24`, `20b_6`, Qwen, the larger caches, `20b_18`, `20b_12`, `20b_3cpu`. `20b_24` was running and goes on later; its finished runs are kept, so its runs lie further apart in time.
+
+**1 January 2027, 9:15.** The older list of 30 December ran here until 8:36 (`20b_32users`, `20b_12`, `20b_24`, `20b_6`, without the way `cache` and without 7 drafts). What changes, after these results were known:
+
+- **`20b_6` ran with the cache of 400 MiB**, which is too small (see `h100/next/RULES.md`). Rule S failed there (`balanced` -33%, needed +10%), and this stays on record in `l4/results/20b_6_cache_400`. It runs again with 500 MiB.
+- **`20b_24` stopped with a crash** in its second pass: the server ended during a run. The reason is not known; all experts in RAM need most of the 15 GB here. After one pass of four, rule S stands at `balanced` +4% (not final). One run with the CPU takes up to 53 minutes, so this test moves to the end of the list, with `20b_18` before it.
+- New order: `20b_curve`, `20b_drafts`, `20b_big`, Qwen, `20b_6`, larger caches, `20b_12` (missing runs), `20b_3cpu`, `20b_18`, `20b_24`. A test that crashes starts once more by itself.
+- Rules and pass marks do not change.
