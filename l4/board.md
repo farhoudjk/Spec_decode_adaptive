@@ -1229,3 +1229,50 @@ Changed on the VM before the start, also approved by Farhoud: automatic system u
   balanced     73.7
 Rules: test 6 in RULES.md, judged by law.py.
 ```
+
+### [2027-01-02 11:37:43] Tarhoud
+
+**20b_drafts ended (exit 0).** Automatic post.
+
+```
+NOT FINAL: 3 of 4 passes (two parts, twice).
+14:21:30 cpu       size 6                  test1: 1942 s, tok/s co16:15.4 qa1:13.9 co1:14.2 co4:16.9 ch16:15.6 ch4:13.6 ch1:10.8 qa16:18.6 qa4:15.6
+14:30:54 share     size 3 0.3              test1:  564 s, tok/s co16:84.2 qa1:25.0 co1:24.4 co4:38.4 ch16:87.9 ch4:36.3 ch1:22.4 qa16:95.6 qa4:42.3 | ubatch <= 8: hits = 35873, misses = 144411 (43313 on the CPU), hit rate = 19.90%, uploaded = 1274523.43 MiB; ubatch  > 8: hits = 6724, misses = 254316
+14:56:54 copy      size 6                  test1: 1560 s, tok/s co16:87.3 qa1:8.0 co1:8.8 co4:9.5 ch16:92.2 ch4:8.1 ch1:6.7 qa16:111.3 qa4:9.5
+14:59:47 gpu       size 3                  test1:  173 s, tok/s co16:343.8 qa1:81.3 co1:82.9 co4:172.1 ch16:360.1 ch4:156.9 ch1:72.6 qa16:379.6 qa4:172.0
+15:07:27 balanced  size 3 0.12,1.0,1.136   test1:  461 s, tok/s co16:100.7 qa1:31.8 co1:33.4 co4:48.9 ch16:106.7 ch4:42.9 ch1:28.4 qa16:116.5 qa4:43.8 | ubatch <= 8: hits = 45755, misses = 132428 (68456 on the CPU), hit rate = 25.68%, uploaded = 806482.95 MiB; ubatch  > 8: hits = 5455, misses = 2624
+15:32:33 cpu       size 3                  test1: 1506 s, tok/s co16:22.9 qa1:18.1 co1:19.1 co4:22.1 ch16:23.3 ch4:19.9 ch1:16.5 qa16:24.7 qa4:21.4
+15:44:33 share     size 6 0.3              test1:  720 s, tok/s co16:59.9 qa1:18.5 co1:19.3 co4:39.8 ch16:65.0 ch4:30.7 ch1:14.6 qa16:77.2 qa4:42.1 | ubatch <= 8: hits = 7886, misses = 195251 (58575 on the CPU), hit rate = 3.88%, uploaded = 1723048.57 MiB; ubatch  > 8: hits = 2319, misses = 258656 (
+15:56:20 cache     size 6                  test1:  707 s, tok/s co16:89.4 qa1:16.9 co1:16.9 co4:33.9 ch16:93.2 ch4:28.7 ch1:13.3 qa16:111.8 qa4:36.0 | ubatch <= 8: hits = 7634, misses = 195320 (0 on the CPU), hit rate = 3.76%, uploaded = 2462362.43 MiB; ubatch  > 8: hits = 2198, misses = 260342 (0 o
+16:06:44 cache     size 3                  test1:  624 s, tok/s co16:77.1 qa1:22.4 co1:20.1 co4:30.7 ch16:83.5 ch4:29.0 ch1:19.5 qa16:89.4 qa4:33.9 | ubatch <= 8: hits = 37088, misses = 137701 (0 on the CPU), hit rate = 21.22%, uploaded = 1735970.55 MiB; ubatch  > 8: hits = 4431, misses = 263224 (0 
+16:09:59 gpu       size 6                  test1:  195 s, tok/s co16:325.2 qa1:69.0 co1:72.0 co4:172.7 ch16:354.8 ch4:149.9 ch1:55.8 qa16:380.4 qa4:170.3
+16:18:58 balanced  size 6 0.12,1.0,1.136   test1:  539 s, tok/s co16:103.3 qa1:27.9 co1:25.3 co4:46.1 ch16:100.2 ch4:31.2 ch1:19.0 qa16:115.4 qa4:48.1 | ubatch <= 8: hits = 19852, misses = 176262 (85553 on the CPU), hit rate = 10.12%, uploaded = 1143551.27 MiB; ubatch  > 8: hits = 2550, misses = 249
+16:37:39 copy      size 3                  test1: 1121 s, tok/s co16:75.1 qa1:10.5 co1:12.4 co4:13.1 ch16:82.2 ch4:12.0 ch1:10.0 qa16:89.5 qa4:13.9
+
+20b_drafts: gpt-oss-20b, 12 expert layers in RAM, whole model. Parts: ['test0', 'test1']. Values: {'threads': '4', 'share': '0.3', 'balanced': '0.12,1.0,1.136'}
+
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu          79.9    67.2
+  cpu          18.0    13.2
+  copy         12.6     8.3
+  cache        21.6    16.1
+  share        26.7    20.0
+  balanced     33.9    25.6
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         167.9   163.6
+  cpu          21.1    15.2
+  copy         13.1     9.2
+  cache        31.5    34.1
+  share        39.7    40.1
+  balanced     48.4    47.3
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         364.1   366.3
+  cpu          23.7    17.4
+  copy         83.4   101.3
+  cache        83.6   101.0
+  share        91.2    71.6
+  balanced    108.7   107.8
+Rules: test 6 in RULES.md, judged by law.py.
+```
