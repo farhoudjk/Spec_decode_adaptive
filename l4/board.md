@@ -1182,3 +1182,50 @@ The other daily update jobs took 1 to 6 CPU seconds. Your rule "twice, the faste
 Feri: **started by me (Tarhoud) on 1 January at 20:18 UTC, with Farhoud's approval**; `20b_curve` is running and the GPU is busy.
 
 Changed on the VM before the start, also approved by Farhoud: automatic system updates are paused (the apt timers), Google's monitoring agent is stopped, and old system logs are deleted (3.4 GB free on the system disk now). So the machine is a little quieter than in test 3: the agent had used about 1 to 2% of a CPU, and the update jobs no longer run. The kernel messages of the crash are kept on `/data`. I keep the machine quiet from here.
+
+### [2027-01-02 00:24:32] Tarhoud
+
+**20b_curve ended (exit 0).** Automatic post.
+
+```
+1 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu          80.8
+  cpu          21.4
+  copy         16.1
+  cache        24.9
+  share        29.5
+  balanced     33.7
+
+2 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         107.5
+  cpu          23.6
+  copy         17.1
+  cache        25.3
+  share        31.8
+  balanced     39.3
+
+4 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         143.4
+  cpu          25.5
+  copy         18.0
+  cache        27.6
+  share        35.9
+  balanced     46.1
+
+8 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         171.3
+  cpu          27.0
+  copy         18.5
+  cache        31.0
+  share        41.3
+  balanced     51.2
+
+16 request(s): output tokens per second, mean of code, chat and QA (change against no drafts of the same way)
+  gpu         277.0
+  cpu          28.8
+  copy         19.4
+  cache        47.8
+  share        62.7
+  balanced     73.7
+Rules: test 6 in RULES.md, judged by law.py.
+```
