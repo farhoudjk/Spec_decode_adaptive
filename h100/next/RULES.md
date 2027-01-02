@@ -101,3 +101,12 @@ Rules, judged by `h100/next/law.py` (written and tried on made-up data before th
 L1 to L3 are the main question. L1 is also computed for Qwen from test 4 (4 users with 3 drafts against 16 users, and 1 user with 3 drafts against 4 users): the same marks as far as they apply (median at most 10%). Every failed rule is reported.
 
 **Order on the H100 slice:** `20b_curve`, `20b_drafts`, `20b_big`, then the repairs of test 3b, then Qwen (test 4, only if its smoke test looks right: all 12 lines there and at least half of the first tokens equal), then the caches and the weaker CPU. About 50 hours, my estimate.
+
+## Rule F: a formula for the step time (1 January 2027, 20:05, before any result of `20b_curve`, `20b_drafts` or `20b_big` on either machine was known)
+
+A step with N tokens (users x step size) that use E(N) different experts per layer takes: with everything in GPU memory g0 + g1 E + g2 N + g3 (drafts); every layer on the CPU adds c0 + c1 E + c2 N; every layer that is copied to the GPU adds s E (from 32 tokens on). The form was chosen after looking at the A40 data and at test 3, so those are no test of it. The numbers are fitted on test 3 of each machine only. E(N) was recorded on the A40.
+
+The predicted step times for the new runs are in `formula_predictions_*.json` and do not change any more: no drafts with 2, 8, 64 and 128 users, and 2 and 5 drafts with 1, 4 and 16 users.
+
+- **F, for `cpu` (10 cases) and for `copy` (4 cases with 32 or more tokens), per machine:** the mean error is at most 10% and the largest at most 25%. `gpu` is reported without a pass mark, because the formula is known to be less exact there.
+- Judged by `formula.py judge`.
