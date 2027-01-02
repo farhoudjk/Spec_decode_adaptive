@@ -18,3 +18,12 @@ The same as on the H100 slice, with the same pass marks: see `h100/next/RULES.md
 - **`20b_24` stopped with a crash** in its second pass: the server ended during a run. The reason is not known; all experts in RAM need most of the 15 GB here. After one pass of four, rule S stands at `balanced` +4% (not final). One run with the CPU takes up to 53 minutes, so this test moves to the end of the list, with `20b_18` before it.
 - New order: `20b_curve`, `20b_drafts`, `20b_big`, Qwen, `20b_6`, larger caches, `20b_12` (missing runs), `20b_3cpu`, `20b_18`, `20b_24`. A test that crashes starts once more by itself.
 - Rules and pass marks do not change.
+
+## Rule F: a formula for the step time (1 January 2027, 20:05, before any result of `20b_curve`, `20b_drafts` or `20b_big` on either machine was known)
+
+A step with N tokens (users x step size) that use E(N) different experts per layer takes: with everything in GPU memory g0 + g1 E + g2 N + g3 (drafts); every layer on the CPU adds c0 + c1 E + c2 N; every layer that is copied to the GPU adds s E (from 32 tokens on). The form was chosen after looking at the A40 data and at test 3, so those are no test of it. The numbers are fitted on test 3 of each machine only. E(N) was recorded on the A40.
+
+The predicted step times for the new runs are in `formula_predictions_*.json` and do not change any more: no drafts with 2, 8, 64 and 128 users, and 2 and 5 drafts with 1, 4 and 16 users.
+
+- **F, for `cpu` (10 cases) and for `copy` (4 cases with 32 or more tokens), per machine:** the mean error is at most 10% and the largest at most 25%. `gpu` is reported without a pass mark, because the formula is known to be less exact there.
+- Judged by `formula.py judge`.
